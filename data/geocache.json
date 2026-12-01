@@ -406,6 +406,13 @@
 "GCSW Powroźnicza, Gdańsk": null,
 "GCSW Szeroka, Gdańsk": null,
 "GTPS, Gdańsk": null,
+"Gabriela Narutowicza 11/12, Gdańsk": {
+"display_name": "Gmach Główny, 11/12, Gabriela Narutowicza, Wrzeszcz Górny, Gdańsk, województwo pomorskie, 80-233, Polska",
+"district": "Wrzeszcz Górny",
+"lat": 54.3714192,
+"lon": 18.6192758,
+"osm_url": "https://www.openstreetmap.org/way/88442684"
+},
 "Galeria Metropolia, Gdańsk": {
 "display_name": "Galeria Metropolia, 4, Jana Kilińskiego, Kuźniczki, Wrzeszcz Dolny, Gdańsk, województwo pomorskie, 80-452, Polska",
 "district": "Wrzeszcz Dolny",
@@ -1535,6 +1542,7 @@
 "lon": 18.6482484,
 "osm_url": "https://www.openstreetmap.org/way/429384441"
 },
+"Targu Rakowym 11, Gdańsk": null,
 "Teatr Miniatura, Gdańsk": {
 "display_name": "Teatr Miniatura, 16, Aleja Grunwaldzka, Wrzeszcz Górny, Gdańsk, województwo pomorskie, 80-236, Polska",
 "district": "Wrzeszcz Górny",

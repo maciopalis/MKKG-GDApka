@@ -36,6 +36,15 @@ Ręczne odświeżenie (kilka minut, bo pobieramy uprzejmie: 1 zapytanie/s i geok
 python -m scrapers.run_all --days 7     # Linux/macOS: python3 -m scrapers.run_all --days 7
 ```
 
+### Testy
+
+```powershell
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+Testy (`tests/`) sprawdzają: parser poleceń zmiany planu (PL/UA/EN), ceny ze źródeł (bez zgadywania), planer (brak nakładania, dojazd i przerwy, budżet, kolizje i „Zamiast tego możesz”), wyszukiwanie połączeń ZTM (pomijane, gdy rozkład nie jest pobrany) oraz cały przepływ przez API na prawdziwym snapshocie. Uruchom je przed scaleniem zmian do `main`.
+
 ## b) Co to jest i dla kogo
 
 Cyfrowy pomocnik mieszkańca Gdańska, który odpowiada na pytanie *„Mam trochę wolnego czasu. Co ciekawego mogę dziś zrobić?”*. Uwzględnia czas, punkt startu, budżet, zainteresowania i potrzeby (laska/wózek, bez przesiadek, dzieci, senior, język PL/UA/EN).
@@ -69,6 +78,7 @@ Planowane: plan B na deszcz (Open-Meteo), plan tygodniowy, informacje o barierac
 | [Trójmiasto.pl – Imprezy](https://www.trojmiasto.pl/imprezy/) | HTML listingu dziennego (filtr: Gdańsk, „wstęp wolny”, „dla dzieci”) + schema.org JSON-LD | robots.txt zezwala na /imprezy/; nie używamy zablokowanych /_ajax/, /*.ical |
 | [Gdański Archipelag Kultury](https://gak.gda.pl/kalendarz-wydarzen/) | HTML kalendarza + strony wydarzeń (data, godzina, wstęp, adres, dla kogo) | robots.txt bez ograniczeń |
 | [gdansk.pl – Wydarzenia](https://www.gdansk.pl/wydarzenia) | HTML listy + strony szczegółów | API portalu wymaga tokena z przeglądarki, więc go nie używamy |
+| [Politechnika Gdańska – Wydarzenia](https://pg.edu.pl/wydarzenia) | HTML listy + strony wydarzeń (daty w `<time>`, godziny, schema.org Event) | wykłady, warsztaty, konferencje – często bezpłatne; JSON-LD podaje zawsze adres uczelni, więc adres wprost podany w opisie ma pierwszeństwo; ceny brak → „brak danych” |
 | [Rozkład ZTM Gdańsk – GTFS](https://ckan.multimediagdansk.pl/dataset/tristar) (Otwarte Dane Gdańsk, CC-BY) | pobierany raz na dobę do `data/cache/` (poza repo), dzień wczytywany w tle (~2 s) | prawdziwe odjazdy, linie, przesiadki i pojazdy niskopodłogowe w planie dnia; bez rozkładu planer wraca do szacunku oznaczonego „szacunkowo” |
 | [OpenStreetMap / Nominatim](https://nominatim.org/) | geokodowanie adresów i dzielnic | 1 zapytanie/s, cache w `data/geocache.json` |
 

@@ -2137,6 +2137,19 @@
   "website": "https://galeriaprzymorze.pl/",
   "wheelchair": "yes"
  },
+ "way/88442684": {
+  "addr:city": "Gdańsk",
+  "addr:country": "PL",
+  "addr:housenumber": "11/12",
+  "addr:postcode": "80-233",
+  "addr:street": "Gabriela Narutowicza",
+  "building": "university",
+  "building:levels": "6",
+  "name": "Gmach Główny",
+  "operator": "Politechnika Gdańska",
+  "ref": "1",
+  "source:geometry": "gis.gdansk.pl"
+ },
  "way/88444558": {
   "addr:city": "Gdańsk",
   "addr:country": "PL",

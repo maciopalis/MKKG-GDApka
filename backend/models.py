@@ -59,6 +59,7 @@ class Event(BaseModel):
     category: Optional[str] = None
     tags: list[str] = Field(default_factory=list)
     indoor: Optional[bool] = None
+    indoor_source_url: Optional[str] = None
     age_min: Optional[int] = None
     audience: Optional[str] = None  # np. "Dorośli, Młodzież" – dosłownie ze źródła
     languages: list[str] = Field(default_factory=list)
