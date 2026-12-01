@@ -25,6 +25,19 @@ class Accessibility(BaseModel):
     notes: list[str] = Field(default_factory=list)  # dosłowne cytaty ze źródła (np. PJM, pętla)
 
 
+class Venue(BaseModel):
+    id: str
+    name: str
+    address: str
+    source_url: str
+    lat: Optional[float] = None
+    lon: Optional[float] = None
+    district: Optional[str] = None
+    geo_source: Optional[str] = None
+    osm_url: Optional[str] = None
+    accessibility: Accessibility = Field(default_factory=Accessibility)
+
+
 class Event(BaseModel):
     id: str
     title: str
@@ -38,6 +51,7 @@ class Event(BaseModel):
     date_to: Optional[str] = None
     time_text: Optional[str] = None  # surowy zapis godzin ze źródła, np. "09:15, 11:15"
 
+    venue_id: Optional[str] = None
     venue_name: Optional[str] = None
     address: Optional[str] = None
     lat: Optional[float] = None
