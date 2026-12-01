@@ -1177,6 +1177,13 @@
 "lon": 18.6520353,
 "osm_url": "https://www.openstreetmap.org/way/124812372"
 },
+"oliwa, Gdańsk": {
+"display_name": "Oliwa, Gdańsk, województwo pomorskie, Polska",
+"district": "Oliwa",
+"lat": 54.4087889,
+"lon": 18.5568465,
+"osm_url": "https://www.openstreetmap.org/relation/2642950"
+},
 "pl. Dominikański 1, Gdańsk": {
 "display_name": "Piwnica Romańska, 1, Plac Dominikański, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-884, Polska",
 "district": "Śródmieście",

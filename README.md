@@ -14,6 +14,16 @@ copy .env.example .env          # klucze opcjonalne na start
 uvicorn backend.main:app --reload
 ```
 
+Linux / macOS:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env            # klucze opcjonalne na start
+uvicorn backend.main:app --reload
+```
+
 Otwórz http://localhost:8000.
 
 W repo jest gotowy `data/snapshot.json`, więc aplikacja działa od razu, także bez internetu.
@@ -23,7 +33,7 @@ W repo jest gotowy `data/snapshot.json`, więc aplikacja działa od razu, także
 Ręczne odświeżenie (kilka minut, bo pobieramy uprzejmie: 1 zapytanie/s i geokodowanie Nominatim 1/s):
 
 ```powershell
-python -m scrapers.run_all --days 7
+python -m scrapers.run_all --days 7     # Linux/macOS: python3 -m scrapers.run_all --days 7
 ```
 
 ## b) Co to jest i dla kogo
