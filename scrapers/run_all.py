@@ -15,7 +15,7 @@ from pathlib import Path
 
 from backend import geo
 from backend.models import Event
-from scrapers import gak, gdansk_pl, osm_access, trojmiasto
+from scrapers import gak, gdansk_pl, osm_access, pg, trojmiasto
 from scrapers.base import DATA, now_iso
 
 SNAPSHOT = DATA / "snapshot.json"
@@ -97,7 +97,8 @@ def main(days: int) -> None:
     previous = _previous_events()
     today = date.today().isoformat()
     all_events: list[Event] = []
-    sources = [("trojmiasto.pl", lambda: trojmiasto.scrape(days=days)), ("gak.gda.pl", gak.scrape), ("gdansk.pl", gdansk_pl.scrape)]
+    sources = [("trojmiasto.pl", lambda: trojmiasto.scrape(days=days)), ("gak.gda.pl", gak.scrape), ("gdansk.pl", gdansk_pl.scrape),
+               ("pg.edu.pl", pg.scrape)]
     for name, fn in sources:
         try:
             got = fn()
