@@ -102,6 +102,7 @@
     <!-- SWIPE -->
     <section id="view-swipe" class="view" hidden>
       <div class="context-line" id="context-line"></div>
+      <div class="seg price-seg" id="price-seg" role="group" data-i18n-label="price" aria-label="Cena"></div>
       <div class="deck-wrap">
         <div id="deck" class="deck" aria-live="polite"></div>
         <div id="fx" class="fx-layer" aria-hidden="true"></div>
@@ -139,6 +140,11 @@
     <button type="button" data-view="plan" class="tab"><span aria-hidden="true">🗓</span><span data-i18n="tabPlan">Plan</span></button>
     <button type="button" data-view="profile" class="tab"><span aria-hidden="true">👤</span><span data-i18n="tabProfile">Profil</span></button>
   </nav>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <dialog id="budget-dlg" class="budget-dlg" aria-labelledby="budget-dlg-title"></dialog>
+  <dialog id="sheet" class="sheet" aria-labelledby="sheet-title"></dialog>
+  <dialog id="conflict-dlg" class="budget-dlg" aria-labelledby="conflict-dlg-title"></dialog>
 
   <footer class="foot" id="foot"></footer>
 

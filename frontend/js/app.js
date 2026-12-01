@@ -16,6 +16,7 @@ const state = {
     start: { name: null, lat: null, lon: null },
     budget: null,
     discounts: [],
+    price_pref: "any",
     needs: { mobility: null, no_transfers: false, kids: false, senior: false },
     lang: "pl",
     simple_mode: false,
@@ -37,20 +38,32 @@ async function api(path, opts = {}) {
 // ---------- czas ----------
 const pad = (n) => String(n).padStart(2, "0");
 const isoDay = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+// Dzień planowania: today | tomorrow | d2…d6 (konkretny dzień tygodnia naprzód) | week (7 dni od dziś).
+const dayOffset = (d) => (d === "tomorrow" ? 1 : /^d[2-6]$/.test(d || "") ? Number(d[1]) : 0);
 function resolveWhen(w) {
   const now = new Date();
   const day = new Date(now);
-  if (w.day === "tomorrow") day.setDate(day.getDate() + 1);
+  const off = dayOffset(w.day);
+  day.setDate(day.getDate() + off);
   const slots = {
-    now: [w.day === "tomorrow" ? "08:00" : `${pad(now.getHours())}:${pad(now.getMinutes())}`, "23:30"],
+    now: [off > 0 ? "08:00" : `${pad(now.getHours())}:${pad(now.getMinutes())}`, "23:30"],
     afternoon: ["12:00", "18:00"],
     evening: ["18:00", "23:30"],
     all: ["08:00", "23:30"],
     custom: [w.from || "12:00", w.to || "20:00"],
   };
   const [from, to] = slots[w.slot] || slots.now;
-  return { ...w, date: isoDay(day), from, to };
+  return { ...w, date: isoDay(day), from, to, days: w.day === "week" ? 7 : 1 };
 }
+
+function dayLabel(offset) {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  const loc = { pl: "pl-PL", uk: "uk-UA", en: "en-GB" }[getLang()];
+  return d.toLocaleDateString(loc, { weekday: "short", day: "numeric", month: "numeric" });
+}
+
+const PRICE_PREFS = [["any", "ppAny"], ["free", "ppFree"], ["paid", "ppPaid"]];
 
 // ---------- ankieta ----------
 function chip(label, pressed, attrs = "") {
@@ -63,7 +76,9 @@ const STEPS = [
     const w = state.profile.when;
     return `<div class="step"><h1>${t("q1")}</h1><p class="hint">${t("q1h")}</p>
       <div class="chips" data-group="day">
-        ${chip(t("today"), w.day !== "tomorrow", 'data-val="today"')}${chip(t("tomorrow"), w.day === "tomorrow", 'data-val="tomorrow"')}
+        ${chip(t("today"), !w.day || w.day === "today", 'data-val="today"')}${chip(t("tomorrow"), w.day === "tomorrow", 'data-val="tomorrow"')}
+        ${[2, 3, 4, 5, 6].map((n) => chip(dayLabel(n), w.day === `d${n}`, `data-val="d${n}"`)).join("")}
+        ${chip("📅 " + t("wholeWeek"), w.day === "week", 'data-val="week"')}
       </div>
       <h2>&nbsp;</h2>
       <div class="chips" data-group="slot">
@@ -101,9 +116,15 @@ const STEPS = [
   // 4. Budżet + zniżki
   () => {
     const b = state.profile.budget;
-    const opts = [[0, "0 zł"], [20, `${t("upTo")} 20 zł`], [50, `${t("upTo")} 50 zł`], [100, `${t("upTo")} 100 zł`], [null, t("noLimit")]];
+    const opts = [[0, "0 zł"], [20, `${t("upTo")} 20 zł`], [50, `${t("upTo")} 50 zł`], [100, `${t("upTo")} 100 zł`], [150, `${t("upTo")} 150 zł`], [300, `${t("upTo")} 300 zł`], [null, t("noLimit")]];
     const custom = b != null && !opts.some(([v]) => v === b);
+    const pp = state.profile.price_pref || "any";
     return `<div class="step"><h1>${t("q4")}</h1><p class="hint">${t("q4h")}</p>
+      <h2>${t("pricePrefQ")}</h2>
+      <div class="chips" data-group="pricePref">
+        ${PRICE_PREFS.map(([v, k]) => chip(t(k), pp === v, `data-val="${v}"`)).join("")}
+      </div>
+      <h2>${t("howMuch")}</h2>
       <div class="chips" data-group="budget">
         ${opts.map(([v, l]) => chip(l, b === v, `data-val="${v}"`)).join("")}
       </div>
@@ -178,6 +199,7 @@ function bindStep() {
         if (ci) ci.value = "";
       }
       if (g === "discounts") p.discounts = toggle(p.discounts, v);
+      if (g === "pricePref") p.price_pref = v;
       if (g === "needs") {
         if (v === "cane" || v === "wheelchair") p.needs.mobility = p.needs.mobility === v ? null : v;
         else p.needs[v] = !p.needs[v];
@@ -246,6 +268,7 @@ const toggle = (arr, v) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...a
 
 async function saveSession() {
   const p = state.profile;
+  state.planDate = null; // horyzont mógł się zmienić
   p.lang = getLang();
   const { age, gender, ...sessionProfile } = p;
   const body = { ...sessionProfile, when: resolveWhen(p.when) };
@@ -339,16 +362,83 @@ function whyChips(e) {
   }).join("");
 }
 
+// Karta w talii: duże zdjęcie + tylko podstawy (co, kiedy, ile, jak daleko). Reszta w panelu z dołu po dotknięciu.
+function shortWhen(e) {
+  const loc = { pl: "pl-PL", uk: "uk-UA", en: "en-GB" }[getLang()];
+  if (e.start) {
+    const d = new Date(e.start);
+    return `${d.toLocaleDateString(loc, { weekday: "short", day: "numeric", month: "numeric" })} · ${d.toLocaleTimeString(loc, { hour: "2-digit", minute: "2-digit" })}`;
+  }
+  if (e.date_from) {
+    const f = new Date(e.date_from).toLocaleDateString(loc, { day: "numeric", month: "short" });
+    const to = e.date_to && e.date_to !== e.date_from ? new Date(e.date_to).toLocaleDateString(loc, { day: "numeric", month: "short" }) : null;
+    return to ? `${f} – ${to}` : f;
+  }
+  return t("noData");
+}
+
+function shortPrice(e) {
+  const p = e.my_price || {};
+  if (p.basis === "free") return t("free");
+  if (p.amount == null) return t("priceNoData");
+  return p.basis === "from" ? `${t("fromPrice")} ${zl(p.amount)}` : zl(p.amount);
+}
+
 function cardHtml(e) {
-  return `<div class="img" style="${e.image_url ? `background-image:url('${esc(e.image_url)}')` : ""}">
-      ${e.category ? `<span class="badge">${esc(e.category)}</span>` : ""}</div>
-    <div class="body">
+  const f = fxFor(e);
+  const meta = [`🕒 ${esc(shortWhen(e))}`, `🎟 ${esc(shortPrice(e))}`, e.travel ? `🚋 ${e.travel.minutes} ${t("minutes")}` : null].filter(Boolean);
+  return `<div class="photo ph-${kindOf(e) || "other"}"><span class="ph-emoji" aria-hidden="true">${f.hero}</span>
+      ${e.image_url ? `<img src="${esc(e.image_url)}" alt="" loading="eager" decoding="async" draggable="false">` : ""}</div>
+    <div class="shade" aria-hidden="true"></div>
+    ${e.category ? `<span class="badge">${esc(e.category)}</span>` : ""}
+    <div class="info">
       <h3>${esc(e.title)}</h3>
+      <p class="meta">${meta.map((m) => `<span>${m}</span>`).join("")}</p>
       <div class="why">${whyChips(e)}</div>
-      ${facts(e)}
-      ${e.description ? `<p class="desc">${esc(e.description.slice(0, 260))}${e.description.length > 260 ? "…" : ""}</p>` : ""}
     </div>
-    <div class="stamp yes">${t("yes")} ${fxFor(e).hero}</div><div class="stamp no">${t("no")}</div>`;
+    <button type="button" class="more-btn" aria-label="${t("details")}: ${esc(e.title)}"><span aria-hidden="true">⌃</span> ${t("details")}</button>
+    <div class="stamp yes">${t("yes")} ${f.hero}</div><div class="stamp no">${t("no")}</div>`;
+}
+
+// ---------- panel ze szczegółami (wysuwa się z dołu, jak w Tinderze) ----------
+function openSheet(e) {
+  const dlg = $("#sheet");
+  dlg.innerHTML = `<div class="sheet-panel" role="document">
+      <div class="sheet-grab" aria-hidden="true"><span></span></div>
+      <button type="button" class="sheet-x" aria-label="${t("close")}">✕</button>
+      <div class="sheet-scroll">
+        ${e.image_url ? `<div class="sheet-img" style="background-image:url('${esc(e.image_url)}')"></div>` : ""}
+        <div class="sheet-body">
+          ${e.category ? `<span class="badge static">${esc(e.category)}</span>` : ""}
+          <h2 id="sheet-title">${esc(e.title)}</h2>
+          <div class="why">${whyChips(e)}</div>
+          ${facts(e)}
+          ${e.description ? `<p class="desc full">${esc(e.description)}</p>` : ""}
+        </div>
+      </div>
+      <div class="sheet-actions">
+        <button type="button" class="btn big no" data-decide="0"><span aria-hidden="true">✕</span> ${t("no")}</button>
+        <button type="button" class="btn big yes" data-decide="1"><span aria-hidden="true">♥</span> ${t("yes")}</button>
+      </div>
+    </div>`;
+  const close = (after) => {
+    dlg.classList.add("closing");
+    setTimeout(() => { dlg.classList.remove("closing"); if (dlg.open) dlg.close(); if (after) after(); }, 230);
+  };
+  dlg.querySelector(".sheet-x").addEventListener("click", () => close());
+  dlg.querySelectorAll("[data-decide]").forEach((b) => b.addEventListener("click", () => close(() => decide(b.dataset.decide === "1"))));
+  dlg.addEventListener("click", (ev) => { if (ev.target === dlg) close(); }, { once: true }); // dotknięcie tła
+  dlg.oncancel = (ev) => { ev.preventDefault(); close(); }; // Esc – z animacją
+  // przeciągnij w dół, żeby zamknąć
+  const grab = dlg.querySelector(".sheet-grab"), panel = dlg.querySelector(".sheet-panel");
+  let y0 = null, dy = 0;
+  grab.addEventListener("pointerdown", (ev) => { y0 = ev.clientY; dy = 0; panel.style.transition = "none"; grab.setPointerCapture(ev.pointerId); });
+  grab.addEventListener("pointermove", (ev) => { if (y0 == null) return; dy = Math.max(0, ev.clientY - y0); panel.style.transform = `translateY(${dy}px)`; });
+  const up = () => { if (y0 == null) return; y0 = null; panel.style.transition = ""; panel.style.transform = ""; if (dy > 90) close(); };
+  grab.addEventListener("pointerup", up);
+  grab.addEventListener("pointercancel", up);
+  dlg.showModal();
+  dlg.querySelector(".sheet-x").focus();
 }
 
 // ---------- swipe ----------
@@ -358,10 +448,17 @@ async function loadCards() {
   renderDeck();
 }
 
+function renderPriceSeg() {
+  const pp = state.profile.price_pref || "any";
+  $("#price-seg").innerHTML = PRICE_PREFS.map(([v, k]) =>
+    `<button type="button" class="seg-btn${pp === v ? " active" : ""}" aria-pressed="${pp === v}" data-pp="${v}">${t(k)}</button>`).join("");
+}
+
 function renderDeck(animate = false) {
+  renderPriceSeg();
   const deck = $("#deck");
   const w = resolveWhen(state.profile.when);
-  $("#context-line").textContent = `${w.date}, ${w.from}–${w.to} · ${t("start")}: ${state.profile.start.name || "—"}`;
+  $("#context-line").textContent = `${w.days > 1 ? "📅 " + t("wholeWeek") : w.date}, ${w.from}–${w.to} · ${t("start")}: ${state.profile.start.name || "—"}`;
   if (!state.cards.length) {
     deck.innerHTML = `<div class="empty">${t("emptyDeck")}</div>`;
     $("#btn-yes").disabled = $("#btn-no").disabled = true;
@@ -370,7 +467,198 @@ function renderDeck(animate = false) {
   $("#btn-yes").disabled = $("#btn-no").disabled = false;
   const e = state.cards[0];
   deck.innerHTML = `<article class="card${animate ? " enter" : ""}" tabindex="0" aria-label="${esc(e.title)}">${cardHtml(e)}</article>`;
+  const img = deck.querySelector(".photo img");
+  if (img) img.addEventListener("error", () => img.remove(), { once: true });
+  deck.querySelector(".more-btn").addEventListener("click", (ev) => { ev.stopPropagation(); openSheet(e); });
   enableDrag(deck.firstElementChild);
+}
+
+// ---------- komunikaty u góry ekranu (budżet, kolizje) ----------
+const zl = (v) => `${Number(v).toLocaleString({ pl: "pl-PL", uk: "uk-UA", en: "en-GB" }[getLang()], { maximumFractionDigits: 2 })} zł`;
+
+function toast(html, kind = "info", ms = 5000, action = null, key = null) {
+  const box = $("#toasts");
+  if (key) box.querySelectorAll(`[data-key="${key}"]`).forEach((x) => x.remove()); // ten sam rodzaj: nowy zastępuje stary
+  const el = document.createElement("div");
+  el.className = `toast ${kind}`;
+  if (key) el.dataset.key = key;
+  el.setAttribute("role", kind === "info" ? "status" : "alert");
+  el.innerHTML = `<div class="toast-body">${html}</div>${action ? `<button type="button" class="toast-act">${esc(action.label)}</button>` : ""}
+    <button type="button" class="toast-x" aria-label="${t("close")}">✕</button>`;
+  const close = () => { el.classList.add("out"); setTimeout(() => el.remove(), 250); };
+  el.querySelector(".toast-x").addEventListener("click", close);
+  if (action) el.querySelector(".toast-act").addEventListener("click", () => { close(); action.run(); });
+  box.prepend(el);
+  while (box.children.length > 2) box.lastElementChild.remove();
+  setTimeout(close, ms);
+}
+
+async function afterLike(e, r) {
+  const p = r.price || {};
+  let b = r.budget || {};
+  const rest = () => (b.over_by ? `<b>${t("overBy")} ${zl(b.over_by)}</b>` : `${t("left")} <b>${zl(b.left)}</b> ${t("of")} ${zl(b.budget)}`);
+  // 1) cena i budżet – tylko z danych źródła
+  let msg;
+  if (p.basis === "free") {
+    msg = `🎉 <b>${t("free")}</b> – ${t("budgetSame")}${b.budget != null ? ` · ${rest()}` : ""}`;
+  } else if (p.amount == null) {
+    msg = `🎟 ${t("priceUnknownToast")}`;
+  } else {
+    const how = p.basis === "from" ? ` ${t("priceFrom")}` : p.basis === "discount" ? ` (${t("discountApplied")}: ${t(p.discount_type)})` : "";
+    msg = `🎟 <b>−${zl(p.amount)}</b>${how} · ` + (b.budget != null ? rest() : `${t("spentTotal")} <b>${zl(b.spent)}</b>`);
+  }
+  const over = b.budget != null && b.over_by > 0;
+  toast(msg, over ? "bad" : "ok", over ? 8000 : p.basis === "free" ? 2500 : 4000, over ? { label: t("whatNow"), run: () => openBudget() } : null, "price");
+
+  // 2) kolizja z innymi wybranymi (z dojazdem) -> okno z wyborem, co zostawić
+  if ((r.conflicts || []).length) {
+    const changed = await openConflict(e, r);
+    if (changed) b = await api(`/api/session/${state.sid}/budget`);
+  }
+  // 3) przekroczony budżet -> okno (samo tylko w chwili przekroczenia)
+  const nowOver = b.budget != null && b.over_by > 0;
+  if (nowOver && !state.wasOver) openBudget(b).catch(onError);
+  state.wasOver = nowOver;
+}
+
+// ---------- okno „kolizja w czasie” ----------
+const fmtDay = (iso) => new Date(iso).toLocaleDateString({ pl: "pl-PL", uk: "uk-UA", en: "en-GB" }[getLang()], { weekday: "long", day: "numeric", month: "long" });
+
+function conflictReason(c) {
+  const until = `${c.end_estimated ? "~" : ""}${hm(c.end)}`;
+  if (c.kind === "overlap") return `${t("cOverlap")} „${esc(c.title)}” (${hm(c.start)}–${until})`;
+  const base = `${t("travel")} ~${c.travel_min} ${t("minutes")} + ${c.buffer_min} ${t("minutes")} ${t("spare")}, ${t("youHave")} ${Math.max(0, c.gap_min)} ${t("minutes")}`;
+  return c.order === "before"
+    ? `${t("cNoTimeFrom")} „${esc(c.title)}” (${t("endsAt")} ${until}): ${base}`
+    : `${t("cNoTimeTo")} „${esc(c.title)}” (${t("startsAt")} ${hm(c.start)}): ${base}`;
+}
+
+// Mini oś czasu: nowe wydarzenie, kolidujące i dojazd między nimi.
+function conflictTimeline(span, newTitle, c) {
+  const ms = (iso) => new Date(iso).getTime();
+  const rows = [{ title: newTitle, s: ms(span.start), e: ms(span.end), est: span.end_estimated, cls: "new" },
+                { title: c.title, s: ms(c.start), e: ms(c.end), est: c.end_estimated, cls: "old" }];
+  let travel = null;
+  if (c.kind === "travel") {
+    const [first, second] = c.order === "before" ? [rows[1], rows[0]] : [rows[0], rows[1]];
+    travel = { s: first.e, e: first.e + (c.travel_min + c.buffer_min) * 60000, deadline: second.s };
+  }
+  const lo = Math.min(...rows.map((r) => r.s)), hi = Math.max(...rows.map((r) => r.e), travel ? travel.e : 0);
+  const pct = (v) => `${(((v - lo) / (hi - lo || 1)) * 100).toFixed(1)}%`;
+  const w = (a, b) => `${(((b - a) / (hi - lo || 1)) * 100).toFixed(1)}%`;
+  const hhmm = (v) => new Date(v).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" });
+  return `<div class="tline" aria-hidden="true">
+    ${rows.map((r) => `<div class="tl-row"><span class="tl-name">${esc(r.title)}</span>
+      <div class="tl-track"><span class="tl-bar ${r.cls}${r.est ? " est" : ""}" style="left:${pct(r.s)};width:${w(r.s, r.e)}">${hhmm(r.s)}–${r.est ? "~" : ""}${hhmm(r.e)}</span></div></div>`).join("")}
+    ${travel ? `<div class="tl-row"><span class="tl-name">🚋 ${t("travel")} + ${t("spare")}</span><div class="tl-track">
+      <span class="tl-bar travel" style="left:${pct(travel.s)};width:${w(travel.s, travel.e)}"></span>
+      <span class="tl-deadline" style="left:${pct(travel.deadline)}"></span></div></div>` : ""}
+  </div>`;
+}
+
+function openConflict(e, r) {
+  return new Promise((resolve) => {
+    const dlg = $("#conflict-dlg");
+    const span = r.span || { start: e.start, end: e.start, end_estimated: true };
+    let changed = false;
+    const list = r.conflicts;
+    dlg.innerHTML = `<form method="dialog" class="dlg">
+      <h2 id="conflict-dlg-title">⏰ ${t("conflictTitle")}</h2>
+      <p>${t("conflictLead")} <b>„${esc(e.title)}”</b><br><small class="est">${esc(fmtDay(span.start))}, ${hm(span.start)}–${span.end_estimated ? "~" : ""}${hm(span.end)}</small></p>
+      ${list.map((c, i) => `<section class="conf" data-i="${i}">
+        <p class="conf-why">⚠️ ${conflictReason(c)}${c.kind === "travel" && c.travel_estimated ? ` <span class="est">(${t("estimated")})</span>` : ""}</p>
+        ${conflictTimeline(span, e.title, c)}
+        <div class="conf-act">
+          <button type="button" class="btn ghost small" data-drop="${esc(c.id)}">${t("keepNew")}: „${esc(short(e.title))}”</button>
+          <button type="button" class="btn ghost small" data-drop="${esc(e.id)}">${t("keepOld")}: „${esc(short(c.title))}”</button>
+        </div></section>`).join("")}
+      <p class="est">${t("conflictNote")}</p>
+      <div class="dlg-foot"><button class="btn primary" value="keep">${t("keepBoth")}</button></div>
+    </form>`;
+    dlg.querySelectorAll("[data-drop]").forEach((btn) => btn.addEventListener("click", async () => {
+      dlg.querySelectorAll("[data-drop]").forEach((x) => { x.disabled = true; });
+      const res = await api(`/api/session/${state.sid}/unlike`, { method: "POST", body: { event_id: btn.dataset.drop } }).catch(onError);
+      if (res) {
+        $("#liked-count").textContent = res.liked_count;
+        changed = true;
+        const dropped = btn.dataset.drop === e.id ? e.title : list.find((c) => c.id === btn.dataset.drop).title;
+        toast(`✓ ${t("removedPick")}: „${esc(short(dropped))}”`, "ok", 3000, null, "conflict");
+      }
+      // nowe usunięte albo wszystkie kolizje rozwiązane -> zamknij
+      if (btn.dataset.drop === e.id || list.length === 1) dlg.close();
+      else {
+        btn.closest(".conf").remove();
+        dlg.querySelectorAll("[data-drop]").forEach((x) => { x.disabled = false; });
+        if (!dlg.querySelector(".conf")) dlg.close();
+      }
+    }));
+    dlg.onclose = () => { refreshAfterBudget(); resolve(changed); };
+    dlg.showModal();
+  });
+}
+
+const short = (s) => (s.length > 34 ? s.slice(0, 32) + "…" : s);
+
+// ---------- okno „przekroczony budżet” ----------
+async function openBudget(given = null) {
+  const b = given || await api(`/api/session/${state.sid}/budget`);
+  const dlg = $("#budget-dlg");
+  if (b.budget == null || !b.over_by) {
+    if (dlg.open) dlg.close();
+    toast(`✅ ${t("budgetOk")}${b.budget != null ? ` · ${t("left")} <b>${zl(b.left)}</b>` : ""}`, "ok", 4000);
+    refreshAfterBudget();
+    return;
+  }
+  const loc = { pl: "pl-PL", uk: "uk-UA", en: "en-GB" }[getLang()];
+  const when = (i) => i.start ? new Date(i.start).toLocaleString(loc, { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }) : (i.date || "");
+  const suggest = Math.ceil(b.spent);
+  dlg.innerHTML = `<form method="dialog" class="dlg">
+    <h2 id="budget-dlg-title">💸 ${t("overTitle")}</h2>
+    <p>${t("pickedFor")} ${b.horizon.days > 1 ? t("wholeWeek").toLowerCase() : t("thisDay")}: <b>${zl(b.spent)}</b> · ${t("budget")}: <b>${zl(b.budget)}</b><br>
+      <b class="bad">${t("overBy")} ${zl(b.over_by)}</b>${b.unknown_count ? ` <span class="est">(+ ${b.unknown_count} ${t("unknownPrices")})</span>` : ""}</p>
+    <h3>${t("fixRemove")}</h3>
+    <ul class="fixes">${b.fixes.map((f) => `<li><span>✕ ${f.titles.map((x) => `„${esc(x)}”`).join(" + ")}<br><small class="ok">✓ ${t("saves")} ${zl(f.saves)} – ${t("fitsAfter")}</small></span>
+      <button type="button" class="btn ghost small" data-unlike="${esc(f.ids.join(","))}">${t("unpick")}</button></li>`).join("")}</ul>
+    <details><summary>${t("allPaid")} (${b.items.filter((i) => i.price).length})</summary><ul class="fixes">
+      ${b.items.filter((i) => i.price).map((i) => `<li><span>${esc(i.title)}<br><small class="est">${esc(when(i))} · ${zl(i.price)}${i.basis === "from" ? " " + t("priceFrom") : ""}</small></span>
+      <button type="button" class="btn ghost small" data-unlike="${esc(i.id)}">${t("unpick")}</button></li>`).join("")}</ul></details>
+    <h3>${t("fixBudget")}</h3>
+    <div class="row"><label class="field" style="flex:1">${t("newBudget")}<input id="dlg-budget" type="number" min="0" step="1" inputmode="numeric" value="${suggest}"></label>
+      <button type="button" class="btn primary" id="dlg-set" style="align-self:flex-end">${t("save")}</button></div>
+    <div class="dlg-foot"><button type="button" class="btn ghost" id="dlg-auto">🪄 ${t("autoFit")}</button><button class="btn ghost" value="close">${t("keepAsIs")}</button></div>
+  </form>`;
+  dlg.querySelectorAll("[data-unlike]").forEach((btn) => btn.addEventListener("click", async () => {
+    btn.disabled = true;
+    let last;
+    for (const id of btn.dataset.unlike.split(",")) last = await api(`/api/session/${state.sid}/unlike`, { method: "POST", body: { event_id: id } });
+    $("#liked-count").textContent = last.liked_count;
+    state.wasOver = !!last.budget.over_by;
+    openBudget(last.budget).catch(onError);
+  }));
+  dlg.querySelector("#dlg-set").addEventListener("click", async () => {
+    const v = Number(dlg.querySelector("#dlg-budget").value);
+    if (!(v >= 0)) return;
+    state.profile.budget = v;
+    persist();
+    await saveSession();
+    const nb = await api(`/api/session/${state.sid}/budget`);
+    state.wasOver = !!nb.over_by;
+    openBudget(nb).catch(onError);
+  });
+  dlg.querySelector("#dlg-auto").addEventListener("click", async () => {
+    // planer sam zostawia to, co się mieści (wybrane zostają na liście Wybrane)
+    await api(`/api/session/${state.sid}/plan/modify`, { method: "POST", body: { ops: [{ op: "fit_budget" }] } });
+    dlg.close();
+    show("plan");
+  });
+  dlg.onclose = refreshAfterBudget;
+  if (!dlg.open) dlg.showModal();
+}
+
+function refreshAfterBudget() {
+  if (!$("#view-plan").hidden) renderPlan().catch(onError);
+  if (!$("#view-profile").hidden) renderProfile().catch(onError);
+  if (!$("#view-liked").hidden) renderLiked().catch(onError);
 }
 
 // ---------- animacja po swipe: emotka pasująca do rodzaju wydarzenia ----------
@@ -431,7 +719,7 @@ async function decide(liked) {
   }
   playSwipeFx(e, liked);
   state.pendingSwipe = api(`/api/session/${state.sid}/swipe`, { method: "POST", body: { event_id: e.id, liked } })
-    .then((r) => { $("#liked-count").textContent = r.liked_count; if (state.cards.length < 3) loadCards(); })
+    .then((r) => { $("#liked-count").textContent = r.liked_count; if (liked) afterLike(e, r); if (state.cards.length < 3) loadCards(); })
     .catch(onError);
   state.undoable += 1;
   $("#btn-undo").hidden = false;
@@ -482,15 +770,17 @@ async function restart() {
 }
 
 function enableDrag(card) {
-  let x0 = null, dx = 0;
+  let x0 = null, y0 = 0, dx = 0, moved = 0;
   const yes = card.querySelector(".stamp.yes"), no = card.querySelector(".stamp.no");
   card.addEventListener("pointerdown", (ev) => {
-    if (ev.target.closest("a")) return;
-    x0 = ev.clientX; dx = 0; card.classList.add("dragging"); card.setPointerCapture(ev.pointerId);
+    if (ev.target.closest("a, .more-btn")) return;
+    card.classList.remove("enter"); // animacja wejścia nie może nadpisywać pozycji przy przeciąganiu
+    x0 = ev.clientX; y0 = ev.clientY; dx = 0; moved = 0; card.classList.add("dragging"); card.setPointerCapture(ev.pointerId);
   });
   card.addEventListener("pointermove", (ev) => {
     if (x0 == null) return;
     dx = ev.clientX - x0;
+    moved = Math.max(moved, Math.abs(dx), Math.abs(ev.clientY - y0));
     card.style.transform = `translateX(${dx}px) rotate(${dx / 20}deg)`;
     yes.style.opacity = Math.max(0, dx / 120); no.style.opacity = Math.max(0, -dx / 120);
   });
@@ -498,7 +788,10 @@ function enableDrag(card) {
     if (x0 == null) return;
     x0 = null; card.classList.remove("dragging");
     if (Math.abs(dx) > 110) decide(dx > 0);
-    else { card.style.transform = ""; yes.style.opacity = no.style.opacity = 0; }
+    else {
+      card.style.transform = ""; yes.style.opacity = no.style.opacity = 0;
+      if (moved < 8 && state.cards[0]) openSheet(state.cards[0]); // zwykłe dotknięcie
+    }
   };
   card.addEventListener("pointerup", end);
   card.addEventListener("pointercancel", end);
@@ -549,7 +842,8 @@ const QUICK = [["near", "qNear"], ["set_to", "qNoEvening", { time: "18:00" }], [
 async function renderPlan(given = null, feedback = "") {
   const body = $("#plan-body");
   if (!given) body.innerHTML = `<div class="empty">…</div>`;
-  const p = given || await api(`/api/session/${state.sid}/plan`, { method: "POST", body: { kind: state.planKind } });
+  const p = given || await api(`/api/session/${state.sid}/plan`, { method: "POST", body: { kind: state.planKind, date: state.planDate || null } });
+  state.planDate = p.state.date;
   state.plan = p;
   state.planKind = p.state.kind;
   document.querySelectorAll("#plan-kind .seg-btn").forEach((x) => x.classList.toggle("active", x.dataset.kind === state.planKind));
@@ -599,12 +893,13 @@ async function renderPlan(given = null, feedback = "") {
     o.from ? `${t("from")} ${o.from}` : null,
     o.to ? `${t("to")} ${o.to}` : null,
     o.free_only ? t("qFree") : (o.budget != null ? `${t("budget")} ${o.budget} zł` : null),
+    o.fit_budget ? `🪄 ${t("autoFit")}` : null,
     ...p.state.excluded.map((x) => `✕ ${x.title}`),
   ].filter(Boolean);
 
   const loc = { pl: "pl-PL", uk: "uk-UA", en: "en-GB" }[getLang()];
   const dayName = new Date(`${p.date}T12:00:00`).toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long" });
-  body.innerHTML = `<header class="plan-head"><h2>${esc(dayName.charAt(0).toUpperCase() + dayName.slice(1))}</h2>
+  body.innerHTML = `${p.horizon && p.horizon.length > 1 ? `<div class="week-strip" id="week-strip" role="tablist" aria-label="${t("wholeWeek")}"></div>` : ""}<header class="plan-head"><h2>${esc(dayName.charAt(0).toUpperCase() + dayName.slice(1))}</h2>
     <p>${hm(p.window.from)}–${hm(p.window.to)} · ${t("start")}: ${esc(state.profile.start.name || "—")}</p></header>
     <form id="cmd-form" class="cmd" autocomplete="off">
       <label for="cmd" class="cmd-label">${t("cmdLabel")}</label>
@@ -614,6 +909,7 @@ async function renderPlan(given = null, feedback = "") {
     ${feedback ? `<p class="feedback" role="status">${feedback}</p>` : ""}
     ${active.length ? `<p class="est">${t("activeChanges")}: ${active.map(esc).join(" · ")} · <button type="button" class="linkish" id="plan-restore">${t("restore")}</button></p>` : ""}
     <p>${costLine}</p>
+    ${budgetLine(p.budget_status)}
     ${p.event_count ? `<ol class="timeline">${rows}</ol><div id="plan-map"></div>` : `<div class="empty">${p.unscheduled.length || p.suggestions.length ? t("planNone") : t("planEmpty")}</div>`}
     ${sugg}${notFit}
     <p class="est">${t("planNote")}</p>`;
@@ -637,7 +933,36 @@ async function renderPlan(given = null, feedback = "") {
   }));
   const rs = $("#plan-restore");
   if (rs) rs.addEventListener("click", () => modify({ ops: [{ op: "reset" }] }).catch(onError));
+  const fixBtn = $("#fix-budget");
+  if (fixBtn) fixBtn.addEventListener("click", () => openBudget().catch(onError));
+  if (p.horizon && p.horizon.length > 1) renderWeekStrip(p).catch(onError);
   if (p.event_count) drawPlanMap(p);
+}
+
+function budgetLine(b) {
+  if (!b || b.budget == null) return "";
+  const scope = b.horizon.days > 1 ? t("pickedWeek") : t("pickedDay");
+  return `<p class="budget-line ${b.over_by ? "over" : ""}">💰 ${scope}: <b>${zl(b.spent)}</b> / ${zl(b.budget)} · `
+    + (b.over_by ? `<b class="bad">${t("overBy")} ${zl(b.over_by)}</b> <button type="button" class="btn small primary" id="fix-budget">${t("fixIt")}</button>`
+      : `${t("left")} <b class="ok">${zl(b.left)}</b>`) + `</p>`;
+}
+
+async function renderWeekStrip(p) {
+  const w = await api(`/api/session/${state.sid}/week`);
+  const strip = $("#week-strip");
+  if (!strip) return;
+  const loc = { pl: "pl-PL", uk: "uk-UA", en: "en-GB" }[getLang()];
+  strip.innerHTML = w.days.map((d) => {
+    const dt = new Date(`${d.date}T12:00:00`);
+    const sel = d.date === p.state.date;
+    return `<button type="button" role="tab" aria-selected="${sel}" class="day-tab${sel ? " sel" : ""}${d.event_count ? "" : " empty-day"}" data-date="${d.date}">
+      <span class="dw">${esc(dt.toLocaleDateString(loc, { weekday: "short" }))}</span><b>${dt.getDate()}</b>
+      <span class="dn">${d.event_count ? `♥ ${d.event_count} · ${zl(d.cost.total_known)}` : "–"}</span></button>`;
+  }).join("") + `<p class="week-total">${t("weekTotal")}: <b>${zl(w.total_known)}</b></p>`;
+  strip.querySelectorAll("[data-date]").forEach((b) => b.addEventListener("click", () => {
+    state.planDate = b.dataset.date;
+    renderPlan().catch(onError);
+  }));
 }
 
 function estLabel(it) {
@@ -681,6 +1006,7 @@ function appliedText(a) {
     add_none: () => t("noReplacement") + ".",
     not_found: () => `${t("notFoundItem")}: ${a.value ?? ""}.`,
     reset: () => `${t("restore")}.`,
+    fit_budget: () => `🪄 ${t("autoFit")}.`,
   };
   return esc((map[a.op] || (() => ""))());
 }
@@ -851,7 +1177,8 @@ function openDetail(id) {
 function profileRows() {
   const p = state.profile, w = p.when, n = p.needs;
   const slot = { now: "slotNow", afternoon: "slotAfternoon", evening: "slotEvening", all: "slotAll" }[w.slot];
-  const when = `${t(w.day === "tomorrow" ? "tomorrow" : "today")}, ${slot ? t(slot) : `${esc(w.from || "")}–${esc(w.to || "")}`}`;
+  const dayTxt = w.day === "week" ? "📅 " + t("wholeWeek") : w.day === "tomorrow" ? t("tomorrow") : /^d[2-6]$/.test(w.day || "") ? dayLabel(dayOffset(w.day)) : t("today");
+  const when = `${dayTxt}, ${slot ? t(slot) : `${esc(w.from || "")}–${esc(w.to || "")}`}`;
   const tags = (arr) => arr.length ? `<span class="tags">${arr.map((x) => `<span>${esc(x)}</span>`).join("")}</span>` : null;
   const needs = [n.mobility === "cane" && t("cane"), n.mobility === "wheelchair" && t("wheelchair"), n.no_transfers && t("noTransfers"), n.kids && t("kids"), n.senior && t("seniorNeed")].filter(Boolean);
   const budget = p.budget == null ? t("noLimit") : p.budget === 0 ? "0 zł" : `${t("upTo")} ${p.budget} zł`;
@@ -861,7 +1188,7 @@ function profileRows() {
     ["🕒", "pWhen", 0, when],
     ["📍", "pStart", 1, p.start.name ? esc(p.start.name) : `<span class="nodata">${t("notGiven")}</span>`],
     ["❤️", "pInterests", 2, tags(p.interests.map((k) => t("int_" + k))) || t("anything")],
-    ["💰", "pBudget", 3, `${budget}${p.discounts.length ? tags(p.discounts.map((k) => t(k))) : ""}`],
+    ["💰", "pBudget", 3, `${budget} · ${t((PRICE_PREFS.find(([v]) => v === (p.price_pref || "any")) || PRICE_PREFS[0])[1])}${p.discounts.length ? tags(p.discounts.map((k) => t(k))) : ""}`],
     ["♿", "pNeeds", 4, tags(needs) || t("none")],
     ["👤", "pAbout", 4, about.length ? esc(about.join(" · ")) : `<span class="nodata">${t("notGiven")}</span>`],
   ];
@@ -967,12 +1294,21 @@ async function init() {
       finally { next.disabled = false; }
     }
   });
+  $("#price-seg").addEventListener("click", async (ev) => {
+    const b = ev.target.closest("[data-pp]");
+    if (!b || b.dataset.pp === (state.profile.price_pref || "any")) return;
+    state.profile.price_pref = b.dataset.pp;
+    persist();
+    renderPriceSeg();
+    try { await saveSession(); await loadCards(); } catch (error) { onError(error); }
+  });
   $("#btn-skip").addEventListener("click", () => finishSurvey().catch(onError));
   $("#btn-back").addEventListener("click", () => { if (state.step > 0) { state.step--; renderSurvey(); } });
   $("#btn-yes").addEventListener("click", () => decide(true));
   $("#btn-no").addEventListener("click", () => decide(false));
   document.addEventListener("keydown", (e) => {
-    if ($("#view-swipe").hidden) return;
+    if ($("#view-swipe").hidden || document.querySelector("dialog[open]")) return;
+    if ((e.key === "ArrowUp" || (e.key === "Enter" && e.target.classList?.contains("card"))) && state.cards[0]) { e.preventDefault(); openSheet(state.cards[0]); return; }
     if (e.key === "ArrowRight") decide(true);
     if (e.key === "ArrowLeft") decide(false);
     if (e.key === "Backspace" || (e.key.toLowerCase() === "z" && (e.ctrlKey || e.metaKey))) { e.preventDefault(); undoSwipe().catch(onError); }

@@ -4,7 +4,9 @@
 - Dojazd między punktami: szacunek z odległości (backend.geo.travel_estimate), oznaczony jako szacunkowy.
 - Czas trwania: z pola `end` źródła, a jeśli go brak – szacunek wg kategorii (oznaczony `end_estimated`).
 - Przerwy: każda luka >= 20 min jest jawnym punktem planu; dłuższa luka w porze posiłku = „przerwa na posiłek”.
-- Budżet: suma najniższych znanych cen; nieznane ceny NIE są zgadywane, tylko liczone osobno.
+- Budżet: suma cen użytkownika (scoring.price_for – tylko ze źródła); nieznane ceny NIE są zgadywane, tylko liczone osobno.
+  Domyślnie planer NIE wyrzuca niczego po cichu przez budżet – zwraca `cost.over_by`, a użytkownik decyduje
+  (zmienia budżet albo usuwa punkt). Automatyczne dopasowanie tylko na życzenie (fit_budget, np. polecenie „taniej”).
 - Wydarzenia bez godziny w źródle nie trafiają do harmonogramu – lądują w „sprawdź godziny w źródle”.
 """
 from __future__ import annotations
@@ -73,7 +75,8 @@ def _travel_minutes(tr: dict | None) -> int:
 
 
 def build_plan(events: list[dict], profile: dict, prefs: dict, kind: str = "day",
-               exclude_ids: set[str] | None = None, extra_pool: list[dict] | None = None) -> dict:
+               exclude_ids: set[str] | None = None, extra_pool: list[dict] | None = None,
+               fit_budget: bool = False, summary_only: bool = False) -> dict:
     """events = polubione; extra_pool = nieoglądane wydarzenia, z których podpowiadamy wypełnienie luk."""
     exclude_ids = exclude_ids or set()
     needs = profile.get("needs") or {}
@@ -122,7 +125,7 @@ def build_plan(events: list[dict], profile: dict, prefs: dict, kind: str = "day"
         sc = scoring.score(e, profile, prefs)
         value = 10.0 + (sc[0] if sc else 0.0)  # polubione = wysoka wartość bazowa
         cands.append({"e": e, "start": st, "end": en, "est": est,
-                      "value": value, "price": e.get("price_min")})
+                      "value": value, "price": scoring.price_for(e, profile)["amount"]})
 
     cands.sort(key=lambda c: c["start"])
 
@@ -153,7 +156,7 @@ def build_plan(events: list[dict], profile: dict, prefs: dict, kind: str = "day"
     pool = list(cands)
     chosen = solve(pool)
     dropped_budget: list[dict] = []
-    while budget is not None and sum(c["price"] or 0 for c in chosen) > budget:
+    while fit_budget and budget is not None and sum(c["price"] or 0 for c in chosen) > budget:
         # Usuń najdroższy punkt (przy remisie: o najniższej wartości) i ułóż plan od nowa.
         worst = max((c for c in chosen if c["price"]), key=lambda c: (c["price"], -c["value"]))
         pool.remove(worst)
@@ -172,6 +175,13 @@ def build_plan(events: list[dict], profile: dict, prefs: dict, kind: str = "day"
                     conflict_with = ch["e"]["title"]
                     break
         unscheduled.append({"event": c["e"], "reason": reason, "conflict_with": conflict_with})
+
+    if summary_only:  # przegląd tygodnia: bez rozkładów jazdy i podpowiedzi (szybko)
+        known = [c["price"] for c in chosen if c["price"] is not None]
+        return {"date": day.isoformat(), "event_count": len(chosen),
+                "events": [{"id": c["e"]["id"], "title": c["e"]["title"], "start": _fmt(c["start"]),
+                            "price": c["price"]} for c in chosen],
+                "cost": {"total_known": sum(known), "unknown_count": sum(1 for c in chosen if c["price"] is None)}}
 
     # ----- harmonogram z dojazdami i przerwami -----
     # Wybór punktów (DP wyżej) liczy na szacunkach – jest szybki i stabilny. Gotowy harmonogram
@@ -217,6 +227,7 @@ def build_plan(events: list[dict], profile: dict, prefs: dict, kind: str = "day"
                         for u in unscheduled],
         "suggestions": suggestions,
         "cost": {"total_known": total, "unknown_count": unknown_cost, "budget": budget,
+                 "over_by": round(total - budget, 2) if budget is not None and total > budget else 0,
                  # False = znane ceny już przekraczają budżet; None = nie wiadomo (brak budżetu albo brak cen w źródle)
                  "within_budget": None if budget is None else (False if total > budget else (None if unknown_cost else True))},
         "assumptions": {"buffer_min": buffer_min, "travel": "szacunek z odległości",
@@ -297,10 +308,12 @@ def _gap_suggestions(chosen, pool, profile, prefs, home_pt, day, w_start, w_end,
                 continue
             if profile.get("free_only") and not e.get("is_free"):
                 continue
+            if not scoring.price_pref_ok(e, profile):  # podpowiedzi w luki też wg „za darmo / płatne”
+                continue
             limit = profile.get("max_travel_min")
             if limit is not None and _travel_minutes(_travel(home_pt, e, slow)) > limit:
                 continue
-            if budget is not None and (e.get("price_min") or 0) + spent > budget:
+            if budget is not None and (scoring.price_for(e, profile)["amount"] or 0) + spent > budget:
                 continue
             st = _dt(e["start"])
             en = _dt(e["end"]) if e.get("end") else st + timedelta(minutes=estimate_duration(e))

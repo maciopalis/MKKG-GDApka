@@ -14,6 +14,7 @@ Operacje:
   {"op": "replace", "target": ...}     – zamień X na coś innego w tym samym czasie
   {"op": "add"}                        – dodaj coś w wolny czas
   {"op": "reset"}
+  {"op": "fit_budget"}                 – ułóż plan w budżecie (planer sam pomija najdroższe)
 """
 from __future__ import annotations
 
