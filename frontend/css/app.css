@@ -41,6 +41,10 @@ button, input, select { font: inherit; color: inherit; }
 a { color: var(--brand); }
 [hidden] { display: none !important; }
 
+/* Pasek strony znika podczas swipe'u; na krótkich ekranach treść nadal można przewinąć. */
+html:has(body[data-view="swipe"]) { scrollbar-width: none; }
+html:has(body[data-view="swipe"])::-webkit-scrollbar { display: none; }
+
 .topbar {
   position: sticky; top: 0; z-index: 1100; /* nad kontrolkami Leaflet (z-index 1000) */
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -254,7 +258,8 @@ body.on-welcome.scrolled .topbar { background: linear-gradient(90deg, var(--bran
 
 /* ---------- mapa „Odkrywaj” ---------- */
 .explore-bar { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
-.explore-bar .chip { min-height: 44px; padding: 6px 16px; }
+#explore-days { gap: 6px; }
+#explore-days .chip { min-height: 44px; padding: 6px 10px; white-space: nowrap; }
 #explore-map { height: clamp(320px, calc(100dvh - 300px), 640px); border-radius: var(--radius); overflow: hidden; }
 .ev-pin {
   display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50% 50% 50% 0;

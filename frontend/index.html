@@ -67,11 +67,7 @@
     <!-- MAPA „ODKRYWAJ” -->
     <section id="view-explore" class="view" hidden>
       <div class="explore-bar">
-        <div class="chips" id="explore-days">
-          <button type="button" class="chip" aria-pressed="true" data-days="1" data-offset="0" data-i18n="today">Dziś</button>
-          <button type="button" class="chip" aria-pressed="false" data-days="1" data-offset="1" data-i18n="tomorrow">Jutro</button>
-          <button type="button" class="chip" aria-pressed="false" data-days="7" data-offset="0" data-i18n="next7">7 dni</button>
-        </div>
+        <div class="chips" id="explore-days" role="group" data-i18n-label="when" aria-label="Kiedy"></div>
         <p class="status" id="explore-status" aria-live="polite"></p>
       </div>
       <div id="explore-map"></div>

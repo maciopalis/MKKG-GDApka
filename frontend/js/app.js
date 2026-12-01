@@ -57,10 +57,10 @@ function resolveWhen(w) {
 }
 
 function dayLabel(offset) {
-  const d = new Date();
-  d.setDate(d.getDate() + offset);
+  const d = new Date(`${warsawDay(new Date())}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + offset);
   const loc = { pl: "pl-PL", uk: "uk-UA", en: "en-GB" }[getLang()];
-  return d.toLocaleDateString(loc, { weekday: "short", day: "numeric", month: "numeric" });
+  return d.toLocaleDateString(loc, { weekday: "short", day: "numeric", month: "numeric", timeZone: "UTC" });
 }
 
 const PRICE_PREFS = [["any", "ppAny"], ["free", "ppFree"], ["paid", "ppPaid"]];
@@ -1344,7 +1344,14 @@ async function renderWelcome() {
 
 // ---------- mapa „Odkrywaj” (wszystkie wydarzenia z pinezkami) ----------
 const PIN = { muzyka: "🎵", teatr_film: "🎭", sztuka: "🎨", warsztaty: "🧶", ruch_sport: "🏃", dzieci_rodzina: "🧸", spotkania_ludzie: "☕", nauka_wyklady: "🎓", rozrywka: "🎉" };
-const explore = { map: null, layer: null, days: 1, offset: 0, events: [], liked: new Set(), markers: new Map(), sel: null };
+const explore = { map: null, layer: null, offset: 0, request: 0, events: [], liked: new Set(), markers: new Map(), sel: null };
+
+function renderExploreDays() {
+  $("#explore-days").innerHTML = Array.from({ length: 7 }, (_, offset) => {
+    const label = offset === 0 ? t("today") : offset === 1 ? t("tomorrow") : dayLabel(offset);
+    return chip(label, offset === explore.offset, `data-offset="${offset}"`);
+  }).join("");
+}
 
 const pinIcon = (e) => L.divIcon({
   className: "",
@@ -1359,14 +1366,25 @@ async function renderExplore() {
     explore.map = L.map(el).setView([54.372, 18.638], 12);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(explore.map);
   }
-  $("#explore-status").textContent = "…";
-  const q = `/api/events?days=${explore.days}&offset=${explore.offset}${state.sid ? `&sid=${state.sid}` : ""}`;
-  const [r, sess] = await Promise.all([api(q), state.sid ? api(`/api/session/${state.sid}`).catch(() => null) : null]);
+  const status = $("#explore-status");
+  status.textContent = "…";
+  const request = ++explore.request;
+  const isCurrent = () => request === explore.request && !$("#view-explore").hidden;
+  const q = `/api/events?days=1&offset=${explore.offset}${state.sid ? `&sid=${state.sid}` : ""}`;
+  const [r, sess] = await Promise.all([
+    api(q).catch((error) => {
+      if (isCurrent()) status.textContent = t("exploreLoadError");
+      console.error(error);
+      return null;
+    }),
+    state.sid ? api(`/api/session/${state.sid}`).catch(() => null) : null,
+  ]);
+  if (!r || !isCurrent()) return;
   explore.events = r.events;
   explore.liked = new Set(sess ? sess.liked : []);
   drawExplore();
   const missing = r.count - r.with_location;
-  $("#explore-status").textContent = [fill("exploreStatus", r.with_location), missing ? fill("exploreNoLoc", missing) : "", t("exploreHint")].filter(Boolean).join(" · ");
+  status.textContent = [fill("exploreStatus", r.with_location), missing ? fill("exploreNoLoc", missing) : "", t("exploreHint")].filter(Boolean).join(" · ");
 }
 
 function drawExplore() {
@@ -1525,7 +1543,10 @@ function show(view, { day = null } = {}) {
   });
   renderSavedPreview();
   if (view === "welcome") renderWelcome();
-  if (view === "explore") renderExplore().catch(onError);
+  if (view === "explore") {
+    renderExploreDays();
+    renderExplore().catch(onError);
+  }
   if (view === "survey") { state.step = 0; state.editing = false; renderSurvey(); }
   if (view === "profile") {
     renderProfile().catch(onError);
@@ -1544,6 +1565,12 @@ function show(view, { day = null } = {}) {
   }
   if (view === "plan") renderPlan().catch(onError);
   window.scrollTo(0, 0);
+  if (view === "welcome") syncWelcomeScroll();
+}
+
+function syncWelcomeScroll() {
+  document.body.classList.toggle("scrolled", window.scrollY > 40);
+  $("#scroll-cue").hidden = window.scrollY > 0;
 }
 
 function onError(err) {
@@ -1617,7 +1644,7 @@ async function init() {
   const toChoose = () => $("#welcome-choose").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   $("#hero-go").addEventListener("click", toChoose);
   $("#scroll-cue").addEventListener("click", toChoose);
-  addEventListener("scroll", () => document.body.classList.toggle("scrolled", scrollY > 40), { passive: true });
+  addEventListener("scroll", syncWelcomeScroll, { passive: true });
   // Opcje wjeżdżają, gdy użytkownik przewinie do nich.
   const choose = $("#welcome-choose");
   if ("IntersectionObserver" in window) {
@@ -1627,11 +1654,16 @@ async function init() {
   $("#w-map").addEventListener("click", () => show("explore"));
   $("#w-plan").addEventListener("click", () => show("liked"));
   $("#explore-days").addEventListener("click", (ev) => {
-    const b = ev.target.closest(".chip");
+    const b = ev.target.closest(".chip[data-offset]");
     if (!b) return;
-    explore.days = Number(b.dataset.days); explore.offset = Number(b.dataset.offset);
-    document.querySelectorAll("#explore-days .chip").forEach((c) => c.setAttribute("aria-pressed", String(c === b)));
-    $("#explore-detail").hidden = true; explore.sel = null;
+    const offset = Number(b.dataset.offset);
+    if (offset !== explore.offset) {
+      explore.offset = offset;
+      document.querySelectorAll("#explore-days .chip").forEach((c) => c.setAttribute("aria-pressed", String(c === b)));
+      $("#explore-detail").hidden = true;
+      explore.sel = null;
+      explore.layer?.clearLayers();
+    }
     renderExplore().catch(onError);
   });
   document.querySelectorAll("#plan-kind .seg-btn").forEach((b) => b.addEventListener("click", () => {
@@ -1672,7 +1704,11 @@ async function init() {
     applyLang(e.target.value);
     const visible = VIEWS.find((v) => !$(`#view-${v}`).hidden);
     if (visible === "welcome") renderWelcome();
-    else if (visible === "explore") { $("#explore-detail").hidden = true; renderExplore().catch(onError); }
+    else if (visible === "explore") {
+      $("#explore-detail").hidden = true;
+      renderExploreDays();
+      renderExplore().catch(onError);
+    }
     else if (visible === "profile") renderProfile().catch(onError);
     else if (visible === "survey") renderSurvey(); else if (visible === "swipe") renderDeck();
     else if (visible === "plan") renderPlan().catch(onError);
