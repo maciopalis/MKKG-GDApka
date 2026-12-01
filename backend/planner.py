@@ -28,6 +28,7 @@ DURATIONS = [
 ]
 DEFAULT_DURATION = 90
 MIN_BREAK = 20
+END_TOLERANCE = 30  # o ile szacowany koniec może wyjść poza okno (min)
 MEALS = [(13, 0), (18, 30)]
 
 
@@ -103,6 +104,11 @@ def build_plan(events: list[dict], profile: dict, prefs: dict, kind: str = "day"
         if st > w_end - timedelta(minutes=30) or st < w_start:
             unscheduled.append({"event": e, "reason": "outside_window"})
             continue
+        # Koniec po oknie (#8): nie przycinamy go po cichu. Znany koniec musi się zmieścić;
+        # szacowany może wyjść najwyżej END_TOLERANCE min (to tylko szacunek).
+        if en > w_end + timedelta(minutes=0 if not est else END_TOLERANCE):
+            unscheduled.append({"event": e, "reason": "ends_too_late", "ends_at": _fmt(en)})
+            continue
         if arrive_by - timedelta(minutes=_travel_minutes(tr_home)) < w_start:
             unscheduled.append({"event": e, "reason": "too_early"})
             continue
@@ -115,7 +121,7 @@ def build_plan(events: list[dict], profile: dict, prefs: dict, kind: str = "day"
             continue
         sc = scoring.score(e, profile, prefs)
         value = 10.0 + (sc[0] if sc else 0.0)  # polubione = wysoka wartość bazowa
-        cands.append({"e": e, "start": st, "end": min(en, w_end) if est else en, "est": est,
+        cands.append({"e": e, "start": st, "end": en, "est": est,
                       "value": value, "price": e.get("price_min")})
 
     cands.sort(key=lambda c: c["start"])
@@ -214,7 +220,8 @@ def build_plan(events: list[dict], profile: dict, prefs: dict, kind: str = "day"
         "items": items,
         "event_count": len(chosen),
         "unscheduled": [{"event": scoring.annotate(u["event"], profile), "reason": u["reason"],
-                         "conflict_with": u.get("conflict_with")} for u in unscheduled],
+                         "conflict_with": u.get("conflict_with"), "ends_at": u.get("ends_at")}
+                        for u in unscheduled],
         "suggestions": suggestions,
         "cost": {"total_known": total, "unknown_count": unknown_cost, "budget": budget,
                  # False = znane ceny już przekraczają budżet; None = nie wiadomo (brak budżetu albo brak cen w źródle)

@@ -133,8 +133,14 @@ main { max-width: 640px; margin: 0 auto; padding: 16px; }
 #liked-map { height: 62vh; min-height: 360px; border-radius: var(--radius); overflow: hidden; }
 
 /* ---------- plan ---------- */
+.plan-head { background: var(--card); border: 1px solid var(--line); border-left: 6px solid var(--brand); border-radius: var(--radius); padding: 12px 16px; margin: 4px 0 12px; }
+.plan-head h2 { margin: 0; font-size: 1.35em; }
+.plan-head p { margin: 4px 0 0; font-weight: 600; color: var(--muted); }
+.leave { display: inline-block; background: var(--gold); color: #1d1b19; font-weight: 800; border-radius: 999px; padding: 2px 12px; }
+.home-by { font-weight: 700; color: var(--ink); }
+.tl time.ev-time { font-size: 1.25em; }
 .timeline { list-style: none; padding: 0; margin: 12px 0; }
-.tl { display: grid; grid-template-columns: 64px 1fr; gap: 10px; position: relative; padding-bottom: 10px; }
+.tl { display: grid; grid-template-columns: 84px 1fr; gap: 10px; position: relative; padding-bottom: 10px; }
 .tl time { font-weight: 800; font-variant-numeric: tabular-nums; padding-top: 2px; }
 .tl time small { display: block; font-weight: 400; color: var(--muted); }
 .tl.travel > div, .tl.brk > div { border-left: 3px dashed var(--line); padding: 4px 0 4px 12px; color: var(--muted); }

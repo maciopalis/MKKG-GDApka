@@ -503,15 +503,18 @@ async function renderPlan(given = null, feedback = "") {
     if (it.type === "travel") {
       const icon = it.mode === "pieszo" ? "🚶" : "🚋";
       const how = it.mode ? `${it.mode === "pieszo" ? t("walk") : t("transit")} ~${it.minutes} ${t("minutes")}${it.km != null ? ` · ${it.km} km` : ""}` : `~${it.minutes} ${t("minutes")}`;
-      return `<li class="tl travel"><time>${hm(it.depart)}</time><div><span aria-hidden="true">${icon}</span> ${it.home ? t("travelHome") : t("travelTo")} <b>${esc(it.to || "—")}</b><br>
-        <span class="est">${how} (${t("estimated")})${it.unknown ? " – " + t("unknownTravel") : ""}</span></div></li>`;
+      const leave = `<span class="leave">${t("leaveAt")} ${hm(it.depart)}</span>`;
+      const home = it.home ? ` <span class="home-by">· ${t("homeBy")} ${hm(it.arrive)}</span>` : "";
+      return `<li class="tl travel"><time>${hm(it.depart)}</time><div>${leave}${home}<br>
+        <span aria-hidden="true">${icon}</span> ${it.home ? t("travelHome") : t("travelTo")} <b>${esc(it.to || "—")}</b><br>
+        <span class="est">${how} (${t("noTimetable")})${it.unknown ? " – " + t("unknownTravel") : ""}</span></div></li>`;
     }
     if (it.type === "break") {
       return `<li class="tl brk"><time>${hm(it.start)}</time><div>${it.meal ? "🍽 " + t("meal") : "☕ " + t("breakT")} · ${it.minutes} ${t("minutes")}</div></li>`;
     }
     n += 1;
     const e = it.event;
-    return `<li class="tl ev"><time>${hm(it.start)}<small>–${hm(it.end)}${it.end_estimated ? "~" : ""}</small></time>
+    return `<li class="tl ev"><time class="ev-time">${hm(it.start)}<small>– ${it.end_estimated ? "ok. " : ""}${hm(it.end)}</small></time>
       <div class="item"><h3><span class="num">${n}</span> ${esc(e.title)}</h3>${facts(e)}
       ${it.end_estimated ? `<p class="est">~ ${t("endEst")}</p>` : ""}
       <div class="row"><button type="button" class="btn ghost small" data-op="replace" data-target="${n}">⇄ ${t("replace")}</button>
@@ -524,7 +527,7 @@ async function renderPlan(given = null, feedback = "") {
 
   const nf = p.unscheduled.filter((u) => u.reason !== "other_day");
   const notFit = nf.length ? `<details class="notfit"><summary>${t("notFit")} (${nf.length})</summary><ul>
-    ${nf.map((u) => `<li><b>${esc(u.event.title)}</b> – ${t("r_" + u.reason)}${u.conflict_with ? ` „${esc(u.conflict_with)}”` : ""}${u.reason === "no_time" ? ` · <a href="${esc(u.event.source_url)}" target="_blank" rel="noopener">${t("openSource")}</a>` : ""}</li>`).join("")}
+    ${nf.map((u) => `<li><b>${esc(u.event.title)}</b> – ${t("r_" + u.reason)}${u.ends_at ? ` (~${hm(u.ends_at)})` : ""}${u.conflict_with ? ` „${esc(u.conflict_with)}”` : ""}${u.reason === "no_time" ? ` · <a href="${esc(u.event.source_url)}" target="_blank" rel="noopener">${t("openSource")}</a>` : ""}</li>`).join("")}
     </ul></details>` : "";
 
   const o = p.state.overrides || {};
@@ -536,7 +539,10 @@ async function renderPlan(given = null, feedback = "") {
     ...p.state.excluded.map((x) => `✕ ${x.title}`),
   ].filter(Boolean);
 
-  body.innerHTML = `<p class="context-line">${esc(p.date)} · ${hm(p.window.from)}–${hm(p.window.to)} · ${t("start")}: ${esc(state.profile.start.name || "—")}</p>
+  const loc = { pl: "pl-PL", uk: "uk-UA", en: "en-GB" }[getLang()];
+  const dayName = new Date(`${p.date}T12:00:00`).toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long" });
+  body.innerHTML = `<header class="plan-head"><h2>${esc(dayName.charAt(0).toUpperCase() + dayName.slice(1))}</h2>
+    <p>${hm(p.window.from)}–${hm(p.window.to)} · ${t("start")}: ${esc(state.profile.start.name || "—")}</p></header>
     <form id="cmd-form" class="cmd" autocomplete="off">
       <label for="cmd" class="cmd-label">${t("cmdLabel")}</label>
       <div class="row"><input id="cmd" placeholder="${esc(t("cmdPlaceholder"))}"><button class="btn primary small" type="submit">${t("cmdGo")}</button></div>
