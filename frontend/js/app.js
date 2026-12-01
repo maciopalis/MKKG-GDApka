@@ -215,17 +215,20 @@ const toggle = (arr, v) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...a
 async function finishSurvey() {
   const p = state.profile;
   p.lang = getLang();
-  const body = { ...p, when: resolveWhen(p.when) };
+  const { age, gender, ...sessionProfile } = p;
+  const body = { ...sessionProfile, when: resolveWhen(p.when) };
   if (!p.start.lat) {
     const c = state.meta.districts.find((d) => d.name === "Śródmieście") || state.meta.districts[0];
     if (c) { p.start = { name: c.name, lat: c.lat, lon: c.lon }; body.start = p.start; }
   }
   if (state.sid) {
     try { await api(`/api/session/${state.sid}/profile`, { method: "PUT", body }); }
-    catch { state.sid = null; }
+    catch (error) {
+      if (!String(error).startsWith("Error: 404")) throw error;
+      state.sid = null;
+    }
   }
   if (!state.sid) state.sid = (await api("/api/session", { method: "POST", body })).session_id;
-  else await api(`/api/session/${state.sid}/reset_swipes`, { method: "POST" });
   persist();
   show("swipe");
 }
@@ -579,9 +582,15 @@ async function init() {
   state.meta = await api("/api/meta");
   $("#foot").innerHTML = `${t("data")}: ${state.meta.sources.map(esc).join(", ")} · ${state.meta.events} · ${esc((state.meta.generated_at || "").slice(0, 16).replace("T", " "))}`;
 
-  $("#btn-next").addEventListener("click", () => {
+  const next = $("#btn-next");
+  next.addEventListener("click", async () => {
     if (state.step < STEPS.length - 1) { state.step++; renderSurvey(); }
-    else finishSurvey().catch(onError);
+    else {
+      next.disabled = true;
+      try { await finishSurvey(); }
+      catch (error) { onError(error); }
+      finally { next.disabled = false; }
+    }
   });
   $("#btn-back").addEventListener("click", () => { if (state.step > 0) { state.step--; renderSurvey(); } });
   $("#btn-yes").addEventListener("click", () => decide(true));
