@@ -70,7 +70,38 @@ const PRICE_PREFS = [["any", "ppAny"], ["free", "ppFree"], ["paid", "ppPaid"]];
 function chip(label, pressed, attrs = "") {
   return `<button type="button" class="chip" aria-pressed="${pressed ? "true" : "false"}" ${attrs}>${esc(label)}</button>`;
 }
-
+const MINUTE_STEP = 5; // zmień na 1, jeśli chcecie wybór co minutę (00–59)
+function timePicker(id, val, label) {
+  const [hh = "", mm = ""] = (val || "").split(":");
+  const hours = Array.from({ length: 24 }, (_, i) => pad(i));
+  const mins = Array.from({ length: Math.ceil(60 / MINUTE_STEP) }, (_, i) => pad(i * MINUTE_STEP));
+  if (mm && !mins.includes(mm)) { mins.push(mm); mins.sort(); }
+  const filled = Boolean(hh && mm);
+  const col = (part, head, list, cur) => {
+    const btns = [0, 1, 2].map((copy) =>
+      list.map((x) => `<button type="button" class="tp-opt" data-v="${x}" data-copy="${copy}" aria-selected="${cur === x ? "true" : "false"}"${copy !== 1 ? ' tabindex="-1" aria-hidden="true"' : ""}>${x}</button>`).join("")
+    ).join("");
+    return `<div class="tp-col" data-part="${part}">
+      <div class="tp-head">${head}</div>
+      <div class="tp-list" data-len="${list.length}">${btns}</div>
+    </div>`;
+  };
+  return `<div class="field"><span>${esc(label)}</span>
+    <div class="time-pick" id="${id}" data-h="${esc(hh)}" data-m="${esc(mm)}">
+      <button type="button" class="tp-btn" aria-expanded="false" data-filled="${filled ? "true" : "false"}">
+        <span class="tp-ico" aria-hidden="true">🕒</span>
+        <span class="tp-val">${filled ? `${hh}:${mm}` : "-- : --"}</span>
+        <span class="tp-caret" aria-hidden="true">▾</span>
+      </button>
+      <div class="tp-pop" hidden>
+        <div class="tp-cols">${col("h", "HH", hours, hh)}${col("m", "MM", mins, mm)}</div>
+        <div class="tp-foot">
+          <button type="button" class="tp-clear" aria-label="Wyczyść">✕</button>
+          <button type="button" class="tp-ok" aria-label="Zatwierdź">✓</button>
+        </div>
+      </div>
+    </div></div>`;
+}
 const STEPS = [
   // 1. Kiedy
   () => {
@@ -87,8 +118,8 @@ const STEPS = [
           .map(([v, k]) => chip(t(k), w.slot === v, `data-val="${v}"`)).join("")}
       </div>
       <div class="row" style="margin-top:14px">
-        <label class="field">${t("from")}<input type="time" id="t-from" value="${esc(w.slot === "custom" ? w.from : "")}"></label>
-        <label class="field">${t("to")}<input type="time" id="t-to" value="${esc(w.slot === "custom" ? w.to : "")}"></label>
+        ${timePicker("t-from", w.slot === "custom" ? w.from : "", t("from"))}
+        ${timePicker("t-to", w.slot === "custom" ? w.to : "", t("to"))}
       </div></div>`;
   },
   // 2. Skąd
@@ -188,7 +219,10 @@ function bindStep() {
       if (!b) return;
       const g = group.dataset.group, v = b.dataset.val;
       if (g === "day") p.when.day = v;
-      if (g === "slot") { p.when.slot = v; $("#t-from").value = ""; $("#t-to").value = ""; }
+      if (g === "slot") {
+        p.when.slot = v;
+        document.querySelectorAll("#t-from, #t-to").forEach((box) => box._reset?.());
+      }
       if (g === "district") {
         const d = state.meta.districts.find((x) => x.name === v);
         p.start = { name: d.name, lat: d.lat, lon: d.lon };
@@ -230,11 +264,85 @@ function bindStep() {
   });
   bc?.addEventListener("change", () => { if (bc.value !== "" && String(p.budget) !== bc.value) bc.value = p.budget; });
   const tf = $("#t-from"), tt = $("#t-to");
-  [tf, tt].forEach((el) => el && el.addEventListener("change", () => {
-    p.when.slot = "custom"; p.when.from = tf.value || "12:00"; p.when.to = tt.value || "20:00";
+  const closePickers = (except = null) => {
+    document.querySelectorAll(".time-pick.open").forEach((b) => {
+      if (b === except) return;
+      b.classList.remove("open");
+      b.querySelector(".tp-pop").hidden = true;
+      b.querySelector(".tp-btn").setAttribute("aria-expanded", "false");
+    });
+  };
+  if (!window._tpGlobalBound) {
+    window._tpGlobalBound = true;
+    document.addEventListener("click", (ev) => { if (!ev.target.closest(".time-pick")) closePickers(); });
+    document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") closePickers(); });
+  }
+  const readTime = (box) => (box?.dataset.h && box?.dataset.m ? `${box.dataset.h}:${box.dataset.m}` : "");
+  const syncWhen = () => {
+    p.when.slot = "custom";
+    p.when.from = readTime(tf) || "12:00";
+    p.when.to = readTime(tt) || "20:00";
     document.querySelectorAll('[data-group="slot"] .chip').forEach((c) => c.setAttribute("aria-pressed", "false"));
     persist();
-  }));
+  };
+  [tf, tt].forEach((box) => {
+    if (!box) return;
+    const btn = box.querySelector(".tp-btn"), pop = box.querySelector(".tp-pop"), valEl = box.querySelector(".tp-val");
+    const wrapList = (list) => {
+      const step = list._step;
+      if (!step || list.scrollHeight - list.clientHeight <= step * 1.5) return;
+      if (list.scrollTop < step * 0.5) {
+        list.scrollTop += step * Math.ceil((step * 0.5 - list.scrollTop) / step);
+      } else if (list.scrollTop > step * 1.5) {
+        list.scrollTop -= step * Math.ceil((list.scrollTop - step * 1.5) / step);
+      }
+    };
+    box.querySelectorAll(".tp-list").forEach((list) => {
+      list.addEventListener("scroll", () => wrapList(list), { passive: true });
+    });
+    const paint = () => {
+      const h = box.dataset.h, m = box.dataset.m, ok = Boolean(h && m);
+      valEl.textContent = ok ? `${h}:${m}` : "-- : --";
+      btn.dataset.filled = String(ok);
+      box.querySelectorAll('.tp-col[data-part="h"] .tp-opt').forEach((o) => o.setAttribute("aria-selected", String(o.dataset.v === h)));
+      box.querySelectorAll('.tp-col[data-part="m"] .tp-opt').forEach((o) => o.setAttribute("aria-selected", String(o.dataset.v === m)));
+    };
+    box._reset = () => { box.dataset.h = ""; box.dataset.m = ""; paint(); closePickers(); };
+    btn.addEventListener("click", () => {
+      const opening = !box.classList.contains("open");
+      closePickers(opening ? box : null);
+      box.classList.toggle("open", opening);
+      pop.hidden = !opening;
+      btn.setAttribute("aria-expanded", String(opening));
+      if (opening) {
+        box.querySelectorAll(".tp-list").forEach((list) => {
+          const len = Number(list.dataset.len);
+          if (len && list.children[len]) {
+            list._step = list.children[len].offsetTop - list.children[0].offsetTop;
+          }
+          const sel = list.querySelector('[data-copy="1"][aria-selected="true"]') || list.children[len];
+          if (sel) {
+            list.scrollTop = sel.offsetTop - list.clientHeight / 2 + sel.clientHeight / 2;
+            wrapList(list);
+          }
+        });
+      }
+    });
+    pop.addEventListener("click", (ev) => {
+      const opt = ev.target.closest(".tp-opt");
+      if (opt) {
+        const part = opt.closest(".tp-col").dataset.part;
+        box.dataset[part] = opt.dataset.v;
+        if (part === "h" && !box.dataset.m) box.dataset.m = "00";
+        if (part === "m" && !box.dataset.h) box.dataset.h = box === tf ? "12" : "20";
+        paint();
+        syncWhen();
+        return;
+      }
+      if (ev.target.closest(".tp-clear")) { box._reset(); syncWhen(); }
+      if (ev.target.closest(".tp-ok")) closePickers();
+    });
+  });
   const gps = $("#gps");
   if (gps) gps.addEventListener("click", () => {
     if (!navigator.geolocation) return;
