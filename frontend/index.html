@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gdańsk na dziś</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="brand" id="go-home" type="button">Gdańsk <span>na dziś</span></button>
+    <div class="topbar-actions">
+      <select id="lang" aria-label="Język / Мова / Language">
+        <option value="pl">PL</option>
+        <option value="uk">UA</option>
+        <option value="en">EN</option>
+      </select>
+      <button id="toggle-big" type="button" class="pill" aria-pressed="false" data-i18n="bigText">Duży tekst</button>
+    </div>
+  </header>
+
+  <main id="app">
+    <!-- ANKIETA -->
+    <section id="view-survey" class="view">
+      <div class="progress" aria-hidden="true"><div id="progress-bar"></div></div>
+      <div id="survey-step"></div>
+      <div class="survey-nav">
+        <button id="btn-back" type="button" class="btn ghost" data-i18n="back">Wstecz</button>
+        <button id="btn-next" type="button" class="btn primary" data-i18n="next">Dalej</button>
+      </div>
+    </section>
+
+    <!-- SWIPE -->
+    <section id="view-swipe" class="view" hidden>
+      <div class="context-line" id="context-line"></div>
+      <div id="deck" class="deck" aria-live="polite"></div>
+      <div class="swipe-buttons">
+        <button id="btn-no" type="button" class="btn big no"><span aria-hidden="true">✕</span> <span data-i18n="no">Nie</span></button>
+        <button id="btn-yes" type="button" class="btn big yes"><span aria-hidden="true">♥</span> <span data-i18n="yes">Chcę</span></button>
+      </div>
+    </section>
+
+    <!-- POLUBIONE -->
+    <section id="view-liked" class="view" hidden>
+      <div class="seg">
+        <button type="button" class="seg-btn active" data-mode="list" data-i18n="list">Lista</button>
+        <button type="button" class="seg-btn" data-mode="map" data-i18n="map">Mapa</button>
+      </div>
+      <div id="liked-list"></div>
+      <div id="liked-map" hidden></div>
+    </section>
+  </main>
+
+  <nav class="tabbar" id="tabbar" hidden>
+    <button type="button" data-view="swipe" class="tab active"><span aria-hidden="true">🃏</span><span data-i18n="tabCards">Propozycje</span></button>
+    <button type="button" data-view="liked" class="tab"><span aria-hidden="true">♥</span><span data-i18n="tabLiked">Wybrane</span> <b id="liked-count">0</b></button>
+    <button type="button" data-view="survey" class="tab"><span aria-hidden="true">⚙</span><span data-i18n="tabPrefs">Ustawienia</span></button>
+  </nav>
+
+  <footer class="foot" id="foot"></footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

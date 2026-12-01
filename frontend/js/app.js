@@ -1,0 +1,480 @@
+import { t, setLang, getLang, applyStatic } from "./i18n.js";
+
+// ---------- stan (profil zostaje lokalnie w przeglądarce) ----------
+const LS = "gnd_state_v1";
+const load = () => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch { return {}; } };
+const saved = load();
+const state = {
+  sid: saved.sid || null,
+  step: 0,
+  meta: null,
+  cards: [],
+  liked: [],
+  profile: saved.profile || {
+    interests: [],
+    when: { date: null, from: null, to: null, slot: "now", day: "today" },
+    start: { name: null, lat: null, lon: null },
+    budget: null,
+    discounts: [],
+    needs: { mobility: null, no_transfers: false, kids: false, senior: false },
+    lang: "pl",
+    simple_mode: false,
+    age: null,
+    gender: null,
+  },
+};
+const persist = () => { try { localStorage.setItem(LS, JSON.stringify({ sid: state.sid, profile: state.profile })); } catch {} };
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, { headers: { "Content-Type": "application/json" }, ...opts, body: opts.body ? JSON.stringify(opts.body) : undefined });
+  if (!r.ok) throw new Error(`${r.status} ${await r.text()}`);
+  return r.json();
+}
+
+// ---------- czas ----------
+const pad = (n) => String(n).padStart(2, "0");
+const isoDay = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+function resolveWhen(w) {
+  const now = new Date();
+  const day = new Date(now);
+  if (w.day === "tomorrow") day.setDate(day.getDate() + 1);
+  const slots = {
+    now: [w.day === "tomorrow" ? "08:00" : `${pad(now.getHours())}:${pad(now.getMinutes())}`, "23:30"],
+    afternoon: ["12:00", "18:00"],
+    evening: ["18:00", "23:30"],
+    all: ["08:00", "23:30"],
+    custom: [w.from || "12:00", w.to || "20:00"],
+  };
+  const [from, to] = slots[w.slot] || slots.now;
+  return { ...w, date: isoDay(day), from, to };
+}
+
+// ---------- ankieta ----------
+function chip(label, pressed, attrs = "") {
+  return `<button type="button" class="chip" aria-pressed="${pressed ? "true" : "false"}" ${attrs}>${esc(label)}</button>`;
+}
+
+const STEPS = [
+  // 1. Kiedy
+  () => {
+    const w = state.profile.when;
+    return `<div class="step"><h1>${t("q1")}</h1><p class="hint">${t("q1h")}</p>
+      <div class="chips" data-group="day">
+        ${chip(t("today"), w.day !== "tomorrow", 'data-val="today"')}${chip(t("tomorrow"), w.day === "tomorrow", 'data-val="tomorrow"')}
+      </div>
+      <h2>&nbsp;</h2>
+      <div class="chips" data-group="slot">
+        ${[["now", "slotNow"], ["afternoon", "slotAfternoon"], ["evening", "slotEvening"], ["all", "slotAll"]]
+          .map(([v, k]) => chip(t(k), w.slot === v, `data-val="${v}"`)).join("")}
+      </div>
+      <div class="row" style="margin-top:14px">
+        <label class="field">${t("from")}<input type="time" id="t-from" value="${esc(w.slot === "custom" ? w.from : "")}"></label>
+        <label class="field">${t("to")}<input type="time" id="t-to" value="${esc(w.slot === "custom" ? w.to : "")}"></label>
+      </div></div>`;
+  },
+  // 2. Skąd
+  () => {
+    const s = state.profile.start;
+    const d = (state.meta?.districts || []).slice().sort((a, b) => a.name.localeCompare(b.name, "pl"));
+    return `<div class="step"><h1>${t("q2")}</h1><p class="hint">${t("q2h")}</p>
+      <button type="button" class="btn ghost" id="gps" style="width:100%">${t("useGps")}</button>
+      <div class="row" style="margin-top:12px">
+        <label class="field" style="flex:1">${t("orType")}<input id="addr" placeholder="np. Brama Oliwska, Kartuska 100" value=""></label>
+        <button type="button" class="btn ghost" id="addr-go" style="align-self:flex-end">${t("find")}</button>
+      </div>
+      <div class="status" id="start-status">${s.name ? `${t("start")}: <b>${esc(s.name)}</b>` : ""}</div>
+      <div class="chips" data-group="district" style="margin-top:10px">
+        ${d.map((x) => chip(x.name, s.name === x.name, `data-val="${esc(x.name)}"`)).join("")}
+      </div></div>`;
+  },
+  // 3. Zainteresowania
+  () => {
+    const ints = state.meta?.interests || [];
+    return `<div class="step"><h1>${t("q3")}</h1><p class="hint">${t("q3h")}</p>
+      <div class="chips" data-group="interests" data-multi="1">
+        ${ints.map((k) => chip(t("int_" + k), state.profile.interests.includes(k), `data-val="${k}"`)).join("")}
+      </div></div>`;
+  },
+  // 4. Budżet + zniżki
+  () => {
+    const b = state.profile.budget;
+    const opts = [[0, "0 zł"], [20, `${t("upTo")} 20 zł`], [50, `${t("upTo")} 50 zł`], [100, `${t("upTo")} 100 zł`], [null, t("noLimit")]];
+    return `<div class="step"><h1>${t("q4")}</h1><p class="hint">${t("q4h")}</p>
+      <div class="chips" data-group="budget">
+        ${opts.map(([v, l]) => chip(l, b === v, `data-val="${v}"`)).join("")}
+      </div>
+      <h2>${t("discounts")}</h2>
+      <div class="chips" data-group="discounts" data-multi="1">
+        ${["student", "kmg", "senior"].map((k) => chip(t(k), state.profile.discounts.includes(k), `data-val="${k}"`)).join("")}
+      </div></div>`;
+  },
+  // 5. Potrzeby
+  () => {
+    const n = state.profile.needs;
+    return `<div class="step"><h1>${t("q5")}</h1><p class="hint">${t("q5h")}</p>
+      <div class="chips" data-group="needs" data-multi="1">
+        ${chip(t("cane"), n.mobility === "cane", 'data-val="cane"')}
+        ${chip(t("wheelchair"), n.mobility === "wheelchair", 'data-val="wheelchair"')}
+        ${chip(t("noTransfers"), n.no_transfers, 'data-val="no_transfers"')}
+        ${chip(t("kids"), n.kids, 'data-val="kids"')}
+        ${chip(t("seniorNeed"), n.senior, 'data-val="senior"')}
+      </div>
+      <h2>${t("aboutYou")}</h2>
+      <div class="row">
+        <label class="field">${t("age")}<input id="age" type="number" min="5" max="110" inputmode="numeric" style="width:110px" value="${esc(state.profile.age ?? "")}"></label>
+        <label class="field">${t("gender")}<select id="gender">
+          ${[["", "genderNo"], ["f", "genderF"], ["m", "genderM"], ["o", "genderO"]].map(([v, k]) => `<option value="${v}" ${state.profile.gender === v || (!state.profile.gender && !v) ? "selected" : ""}>${t(k)}</option>`).join("")}
+        </select></label>
+      </div></div>`;
+  },
+];
+
+function renderSurvey() {
+  $("#survey-step").innerHTML = STEPS[state.step]();
+  $("#progress-bar").style.width = `${((state.step + 1) / STEPS.length) * 100}%`;
+  $("#btn-back").style.visibility = state.step === 0 ? "hidden" : "visible";
+  $("#btn-next").textContent = state.step === STEPS.length - 1 ? t("show") : t("next");
+  bindStep();
+}
+
+function bindStep() {
+  const p = state.profile;
+  document.querySelectorAll("#survey-step .chips").forEach((group) => {
+    group.addEventListener("click", (ev) => {
+      const b = ev.target.closest(".chip");
+      if (!b) return;
+      const g = group.dataset.group, v = b.dataset.val;
+      if (g === "day") p.when.day = v;
+      if (g === "slot") { p.when.slot = v; $("#t-from").value = ""; $("#t-to").value = ""; }
+      if (g === "district") {
+        const d = state.meta.districts.find((x) => x.name === v);
+        p.start = { name: d.name, lat: d.lat, lon: d.lon };
+        $("#start-status").innerHTML = `${t("start")}: <b>${esc(d.name)}</b>`;
+      }
+      if (g === "interests") p.interests = toggle(p.interests, v);
+      if (g === "budget") p.budget = v === "null" ? null : Number(v);
+      if (g === "discounts") p.discounts = toggle(p.discounts, v);
+      if (g === "needs") {
+        if (v === "cane" || v === "wheelchair") p.needs.mobility = p.needs.mobility === v ? null : v;
+        else p.needs[v] = !p.needs[v];
+      }
+      if (group.dataset.multi) {
+        if (g === "needs") group.querySelectorAll(".chip").forEach((c) => {
+          const k = c.dataset.val;
+          c.setAttribute("aria-pressed", String(k === "cane" || k === "wheelchair" ? p.needs.mobility === k : !!p.needs[k]));
+        });
+        else b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true");
+      } else {
+        group.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", String(c === b)));
+      }
+      persist();
+    });
+  });
+  const tf = $("#t-from"), tt = $("#t-to");
+  [tf, tt].forEach((el) => el && el.addEventListener("change", () => {
+    p.when.slot = "custom"; p.when.from = tf.value || "12:00"; p.when.to = tt.value || "20:00";
+    document.querySelectorAll('[data-group="slot"] .chip').forEach((c) => c.setAttribute("aria-pressed", "false"));
+    persist();
+  }));
+  const gps = $("#gps");
+  if (gps) gps.addEventListener("click", () => {
+    if (!navigator.geolocation) return;
+    $("#start-status").textContent = "…";
+    navigator.geolocation.getCurrentPosition(
+      (pos) => { p.start = { name: "📍", lat: pos.coords.latitude, lon: pos.coords.longitude }; $("#start-status").innerHTML = `${t("start")}: <b>📍 GPS</b>`; persist(); },
+      () => { $("#start-status").textContent = t("notFound"); },
+      { timeout: 8000 },
+    );
+  });
+  const go = $("#addr-go");
+  if (go) {
+    const run = async () => {
+      const q = $("#addr").value.trim();
+      if (!q) return;
+      $("#start-status").textContent = "…";
+      try {
+        const r = await api(`/api/geocode?q=${encodeURIComponent(q + ", Gdańsk")}`);
+        p.start = { name: q, lat: r.lat, lon: r.lon };
+        $("#start-status").innerHTML = `${t("found")}: <b>${esc(q)}</b>${r.district ? " – " + esc(r.district) : ""}`;
+        persist();
+      } catch { $("#start-status").textContent = t("notFound"); }
+    };
+    go.addEventListener("click", run);
+    $("#addr").addEventListener("keydown", (e) => { if (e.key === "Enter") run(); });
+  }
+  const age = $("#age"), gender = $("#gender");
+  if (age) age.addEventListener("change", () => { p.age = age.value ? Number(age.value) : null; persist(); });
+  if (gender) gender.addEventListener("change", () => { p.gender = gender.value || null; persist(); });
+}
+
+const toggle = (arr, v) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
+
+async function finishSurvey() {
+  const p = state.profile;
+  p.lang = getLang();
+  const body = { ...p, when: resolveWhen(p.when) };
+  if (!p.start.lat) {
+    const c = state.meta.districts.find((d) => d.name === "Śródmieście") || state.meta.districts[0];
+    if (c) { p.start = { name: c.name, lat: c.lat, lon: c.lon }; body.start = p.start; }
+  }
+  if (state.sid) {
+    try { await api(`/api/session/${state.sid}/profile`, { method: "PUT", body }); }
+    catch { state.sid = null; }
+  }
+  if (!state.sid) state.sid = (await api("/api/session", { method: "POST", body })).session_id;
+  else await api(`/api/session/${state.sid}/reset_swipes`, { method: "POST" });
+  persist();
+  show("swipe");
+}
+
+// ---------- karta ----------
+function fmtWhen(e) {
+  const loc = { pl: "pl-PL", uk: "uk-UA", en: "en-GB" }[getLang()];
+  if (e.start) {
+    const d = new Date(e.start);
+    let s = d.toLocaleString(loc, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    if (e.end) s += "–" + new Date(e.end).toLocaleTimeString(loc, { hour: "2-digit", minute: "2-digit" });
+    return esc(s);
+  }
+  const df = e.date_from ? new Date(e.date_from).toLocaleDateString(loc, { day: "numeric", month: "short" }) : null;
+  const dt = e.date_to && e.date_to !== e.date_from ? new Date(e.date_to).toLocaleDateString(loc, { day: "numeric", month: "short" }) : null;
+  let s = df ? (dt ? `${df} – ${dt}` : df) : `<span class="nodata">${t("noData")}</span>`;
+  s += e.time_text ? `, ${esc(e.time_text)}` : "";
+  if (dt) s += `<br><span class="est">${t("checkDays")}</span>`;
+  return s;
+}
+
+function fmtPrice(e) {
+  if (e.is_free) return `<b>${t("free")}</b>`;
+  const parts = [];
+  if (e.price_normal != null && e.price_reduced != null) parts.push(`${e.price_normal} zł ${t("normal")}, ${e.price_reduced} zł ${t("reduced")}`);
+  else if (e.price_min != null && e.price_max != null && e.price_min !== e.price_max) parts.push(`${e.price_min}–${e.price_max} zł`);
+  else if (e.price_normal != null) parts.push(`${e.price_normal} zł`);
+  else if (e.price_min != null) parts.push(`${e.price_min} zł`);
+  if (!parts.length) return `<span class="nodata">${t("noData")}</span>`;
+  let s = `<b>${esc(parts.join(""))}</b>`;
+  const mine = state.profile.discounts || [];
+  if (mine.length) {
+    const hit = (e.discounts || []).filter((d) => mine.includes(d.type));
+    s += hit.length
+      ? `<br><span class="est">${hit.map((d) => esc(d.source_text)).join("; ")}</span>`
+      : `<br><span class="est">${t("discountNoData")}</span>`;
+  }
+  return s;
+}
+
+function fmtTravel(e) {
+  if (!e.travel) return `<span class="nodata">${t("noData")}</span>`;
+  const m = e.travel.mode === "pieszo" ? t("walk") : t("transit");
+  return `~${e.travel.minutes} ${t("minutes")} ${m} · ${e.travel.km} km <span class="est">(${t("estimated")})</span>`;
+}
+
+function fmtAccess(e) {
+  const a = e.accessibility || {};
+  const known = ["step_free", "elevator", "toilet", "induction_loop"].filter((k) => a[k] != null);
+  if (!known.length) return `<span class="nodata">${t("accessNoData")}</span>`;
+  return known.map((k) => `${k}: ${a[k] ? "✓" : "✗"}`).join(", ");
+}
+
+function facts(e) {
+  const where = [e.venue_name, e.address].filter(Boolean).map(esc).join("<br>") || `<span class="nodata">${t("noData")}</span>`;
+  const district = e.district ? ` <span class="est">(${esc(e.district)})</span>` : "";
+  const also = (e.other_sources || []).length ? ` · ${t("alsoAt")}: ${e.other_sources.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(new URL(u).hostname)}</a>`).join(", ")}` : "";
+  return `<ul class="facts">
+    <li><span class="k" title="${t("when")}">🕒</span><span>${fmtWhen(e)}</span></li>
+    <li><span class="k" title="${t("where")}">📍</span><span>${where}${district}</span></li>
+    <li><span class="k" title="${t("price")}">🎟</span><span>${fmtPrice(e)}</span></li>
+    <li><span class="k" title="${t("distance")}">🚋</span><span>${fmtTravel(e)}</span></li>
+    <li><span class="k" title="${t("access")}">♿</span><span>${fmtAccess(e)}</span></li>
+    <li><span class="k" title="${t("source")}">🔗</span><span class="src"><a href="${esc(e.source_url)}" target="_blank" rel="noopener">${t("openSource")}: ${esc(e.source)}</a>${also}</span></li>
+  </ul>`;
+}
+
+function whyChips(e) {
+  return (e.reasons || []).map((r) => {
+    if (r.startsWith("interest:")) return `<span>${esc(t("int_" + r.slice(9)))}</span>`;
+    return `<span>${esc(t("why_" + r))}</span>`;
+  }).join("");
+}
+
+function cardHtml(e) {
+  return `<div class="img" style="${e.image_url ? `background-image:url('${esc(e.image_url)}')` : ""}">
+      ${e.category ? `<span class="badge">${esc(e.category)}</span>` : ""}</div>
+    <div class="body">
+      <h3>${esc(e.title)}</h3>
+      <div class="why">${whyChips(e)}</div>
+      ${facts(e)}
+      ${e.description ? `<p class="desc">${esc(e.description.slice(0, 260))}${e.description.length > 260 ? "…" : ""}</p>` : ""}
+    </div>
+    <div class="stamp yes">${t("yes")}</div><div class="stamp no">${t("no")}</div>`;
+}
+
+// ---------- swipe ----------
+async function loadCards() {
+  const r = await api(`/api/session/${state.sid}/cards?n=10`);
+  state.cards = r.cards;
+  renderDeck();
+}
+
+function renderDeck() {
+  const deck = $("#deck");
+  const w = resolveWhen(state.profile.when);
+  $("#context-line").textContent = `${w.date}, ${w.from}–${w.to} · ${t("start")}: ${state.profile.start.name || "—"}`;
+  if (!state.cards.length) {
+    deck.innerHTML = `<div class="empty">${t("emptyDeck")}</div>`;
+    $("#btn-yes").disabled = $("#btn-no").disabled = true;
+    return;
+  }
+  $("#btn-yes").disabled = $("#btn-no").disabled = false;
+  const e = state.cards[0];
+  deck.innerHTML = `<article class="card" tabindex="0" aria-label="${esc(e.title)}">${cardHtml(e)}</article>`;
+  enableDrag(deck.firstElementChild);
+}
+
+async function decide(liked) {
+  const e = state.cards.shift();
+  if (!e) return;
+  const el = $("#deck .card");
+  if (el) {
+    el.style.transform = `translateX(${liked ? 120 : -120}%) rotate(${liked ? 12 : -12}deg)`;
+    el.style.opacity = "0";
+  }
+  api(`/api/session/${state.sid}/swipe`, { method: "POST", body: { event_id: e.id, liked } })
+    .then((r) => { $("#liked-count").textContent = r.liked_count; if (state.cards.length < 3) loadCards(); });
+  setTimeout(renderDeck, 220);
+}
+
+function enableDrag(card) {
+  let x0 = null, dx = 0;
+  const yes = card.querySelector(".stamp.yes"), no = card.querySelector(".stamp.no");
+  card.addEventListener("pointerdown", (ev) => {
+    if (ev.target.closest("a")) return;
+    x0 = ev.clientX; dx = 0; card.classList.add("dragging"); card.setPointerCapture(ev.pointerId);
+  });
+  card.addEventListener("pointermove", (ev) => {
+    if (x0 == null) return;
+    dx = ev.clientX - x0;
+    card.style.transform = `translateX(${dx}px) rotate(${dx / 20}deg)`;
+    yes.style.opacity = Math.max(0, dx / 120); no.style.opacity = Math.max(0, -dx / 120);
+  });
+  const end = () => {
+    if (x0 == null) return;
+    x0 = null; card.classList.remove("dragging");
+    if (Math.abs(dx) > 110) decide(dx > 0);
+    else { card.style.transform = ""; yes.style.opacity = no.style.opacity = 0; }
+  };
+  card.addEventListener("pointerup", end);
+  card.addEventListener("pointercancel", end);
+}
+
+// ---------- polubione ----------
+let map = null, layer = null, mode = "list";
+async function renderLiked() {
+  const r = await api(`/api/session/${state.sid}/liked`);
+  state.liked = r.events;
+  $("#liked-count").textContent = r.events.length;
+  const list = $("#liked-list");
+  list.innerHTML = r.events.length
+    ? r.events.map((e) => `<article class="item"><h3>${esc(e.title)}</h3>${facts(e)}</article>`).join("")
+    : `<div class="empty">${t("emptyLiked")}</div>`;
+  if (mode === "map") drawMap();
+}
+
+function drawMap() {
+  const el = $("#liked-map");
+  if (!window.L) { el.textContent = "Mapa niedostępna (brak połączenia z CDN)."; return; }
+  if (!map) {
+    map = L.map(el).setView([54.372, 18.638], 12);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map);
+  }
+  if (layer) layer.remove();
+  layer = L.layerGroup().addTo(map);
+  const pts = [];
+  const s = state.profile.start;
+  if (s.lat) {
+    L.circleMarker([s.lat, s.lon], { radius: 9, color: "#1a5fd0", fillOpacity: 0.9 }).bindPopup(`${t("start")}: ${esc(s.name)}`).addTo(layer);
+    pts.push([s.lat, s.lon]);
+  }
+  state.liked.filter((e) => e.lat).forEach((e) => {
+    L.marker([e.lat, e.lon]).bindPopup(`<b>${esc(e.title)}</b><br>${fmtWhen(e)}<br>${fmtPrice(e)}<br>${fmtTravel(e)}<br><a href="${esc(e.source_url)}" target="_blank" rel="noopener">${t("openSource")}</a>`).addTo(layer);
+    pts.push([e.lat, e.lon]);
+  });
+  setTimeout(() => { map.invalidateSize(); if (pts.length) map.fitBounds(pts, { padding: [30, 30], maxZoom: 15 }); }, 50);
+}
+
+// ---------- nawigacja ----------
+function show(view) {
+  ["survey", "swipe", "liked"].forEach((v) => { $(`#view-${v}`).hidden = v !== view; });
+  $("#tabbar").hidden = view === "survey" && !state.sid;
+  document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
+  if (view === "survey") { state.step = 0; renderSurvey(); }
+  if (view === "swipe") loadCards().catch(onError);
+  if (view === "liked") renderLiked().catch(onError);
+  window.scrollTo(0, 0);
+}
+
+function onError(err) {
+  console.error(err);
+  if (String(err).startsWith("Error: 404")) { state.sid = null; persist(); show("survey"); }
+}
+
+function applyLang(l) {
+  setLang(l);
+  state.profile.lang = l;
+  $("#lang").value = l;
+  applyStatic();
+  persist();
+}
+
+async function init() {
+  applyLang(state.profile.lang || "pl");
+  const big = !!state.profile.simple_mode;
+  document.body.classList.toggle("big", big);
+  $("#toggle-big").setAttribute("aria-pressed", String(big));
+
+  state.meta = await api("/api/meta");
+  $("#foot").innerHTML = `${t("data")}: ${state.meta.sources.map(esc).join(", ")} · ${state.meta.events} · ${esc((state.meta.generated_at || "").slice(0, 16).replace("T", " "))}`;
+
+  $("#btn-next").addEventListener("click", () => {
+    if (state.step < STEPS.length - 1) { state.step++; renderSurvey(); }
+    else finishSurvey().catch(onError);
+  });
+  $("#btn-back").addEventListener("click", () => { if (state.step > 0) { state.step--; renderSurvey(); } });
+  $("#btn-yes").addEventListener("click", () => decide(true));
+  $("#btn-no").addEventListener("click", () => decide(false));
+  document.addEventListener("keydown", (e) => {
+    if ($("#view-swipe").hidden) return;
+    if (e.key === "ArrowRight") decide(true);
+    if (e.key === "ArrowLeft") decide(false);
+  });
+  document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => show(b.dataset.view)));
+  $("#go-home").addEventListener("click", () => show(state.sid ? "swipe" : "survey"));
+  document.querySelectorAll(".seg-btn").forEach((b) => b.addEventListener("click", () => {
+    mode = b.dataset.mode;
+    document.querySelectorAll(".seg-btn").forEach((x) => x.classList.toggle("active", x === b));
+    $("#liked-list").hidden = mode !== "list";
+    $("#liked-map").hidden = mode !== "map";
+    if (mode === "map") drawMap();
+  }));
+  $("#lang").addEventListener("change", (e) => {
+    applyLang(e.target.value);
+    const visible = ["survey", "swipe", "liked"].find((v) => !$(`#view-${v}`).hidden);
+    if (visible === "survey") renderSurvey(); else if (visible === "swipe") renderDeck(); else renderLiked();
+  });
+  $("#toggle-big").addEventListener("click", () => {
+    state.profile.simple_mode = !state.profile.simple_mode;
+    document.body.classList.toggle("big", state.profile.simple_mode);
+    $("#toggle-big").setAttribute("aria-pressed", String(state.profile.simple_mode));
+    persist();
+  });
+
+  if (state.sid) {
+    api(`/api/session/${state.sid}`).then((r) => { $("#liked-count").textContent = r.liked.length; }).catch(onError);
+  }
+  show(state.sid ? "swipe" : "survey");
+}
+
+init().catch((e) => { console.error(e); $("#app").innerHTML = `<p class="empty">Błąd połączenia z serwerem: ${esc(e.message)}</p>`; });

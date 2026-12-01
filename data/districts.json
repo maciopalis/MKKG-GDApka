@@ -1,0 +1,182 @@
+[
+ {
+  "name": "Śródmieście",
+  "lat": 54.3502045,
+  "lon": 18.6543087,
+  "osm_url": "https://www.openstreetmap.org/relation/2642969"
+ },
+ {
+  "name": "Główne Miasto",
+  "lat": 54.3484777,
+  "lon": 18.6534817,
+  "osm_url": "https://www.openstreetmap.org/node/2905346862"
+ },
+ {
+  "name": "Wrzeszcz",
+  "lat": 54.3864694,
+  "lon": 18.6306512,
+  "osm_url": "https://www.openstreetmap.org/node/12952812678"
+ },
+ {
+  "name": "Oliwa",
+  "lat": 54.4087889,
+  "lon": 18.5568465,
+  "osm_url": "https://www.openstreetmap.org/relation/2642950"
+ },
+ {
+  "name": "Przymorze",
+  "lat": 54.4037282,
+  "lon": 18.6113791,
+  "osm_url": "https://www.openstreetmap.org/way/445859299"
+ },
+ {
+  "name": "Zaspa",
+  "lat": 54.3998678,
+  "lon": 18.5954497,
+  "osm_url": "https://www.openstreetmap.org/node/9144578991"
+ },
+ {
+  "name": "Żabianka",
+  "lat": 54.420412,
+  "lon": 18.5831153,
+  "osm_url": "https://www.openstreetmap.org/relation/2642970"
+ },
+ {
+  "name": "Brzeźno",
+  "lat": 54.4073023,
+  "lon": 18.6373054,
+  "osm_url": "https://www.openstreetmap.org/relation/2642941"
+ },
+ {
+  "name": "Nowy Port",
+  "lat": 54.3999229,
+  "lon": 18.668784,
+  "osm_url": "https://www.openstreetmap.org/relation/2642949"
+ },
+ {
+  "name": "Letnica",
+  "lat": 54.3895725,
+  "lon": 18.6484108,
+  "osm_url": "https://www.openstreetmap.org/relation/2642947"
+ },
+ {
+  "name": "Stogi",
+  "lat": 54.3611008,
+  "lon": 18.7128242,
+  "osm_url": "https://www.openstreetmap.org/relation/2642958"
+ },
+ {
+  "name": "Orunia",
+  "lat": 54.3239034,
+  "lon": 18.6329388,
+  "osm_url": "https://www.openstreetmap.org/node/31531140"
+ },
+ {
+  "name": "Chełm",
+  "lat": 54.3379912,
+  "lon": 18.6186695,
+  "osm_url": "https://www.openstreetmap.org/relation/2642943"
+ },
+ {
+  "name": "Morena",
+  "lat": 54.3578437,
+  "lon": 18.5802681,
+  "osm_url": "https://www.openstreetmap.org/relation/2642954"
+ },
+ {
+  "name": "Piecki-Migowo",
+  "lat": 54.3578437,
+  "lon": 18.5802681,
+  "osm_url": "https://www.openstreetmap.org/relation/2642954"
+ },
+ {
+  "name": "Suchanino",
+  "lat": 54.3558049,
+  "lon": 18.6071618,
+  "osm_url": "https://www.openstreetmap.org/relation/2642960"
+ },
+ {
+  "name": "Siedlce",
+  "lat": 54.3486881,
+  "lon": 18.6160917,
+  "osm_url": "https://www.openstreetmap.org/relation/2642957"
+ },
+ {
+  "name": "Ujeścisko",
+  "lat": 54.3291891,
+  "lon": 18.5888593,
+  "osm_url": "https://www.openstreetmap.org/node/2912806403"
+ },
+ {
+  "name": "Łostowice",
+  "lat": 54.31911,
+  "lon": 18.5918006,
+  "osm_url": "https://www.openstreetmap.org/node/31531594"
+ },
+ {
+  "name": "Jasień",
+  "lat": 54.3400887,
+  "lon": 18.560014,
+  "osm_url": "https://www.openstreetmap.org/relation/2642944"
+ },
+ {
+  "name": "Osowa",
+  "lat": 54.4301317,
+  "lon": 18.4698659,
+  "osm_url": "https://www.openstreetmap.org/relation/2642953"
+ },
+ {
+  "name": "Matarnia",
+  "lat": 54.3763473,
+  "lon": 18.5083951,
+  "osm_url": "https://www.openstreetmap.org/relation/2642948"
+ },
+ {
+  "name": "Brętowo",
+  "lat": 54.3741415,
+  "lon": 18.5676576,
+  "osm_url": "https://www.openstreetmap.org/relation/2642942"
+ },
+ {
+  "name": "Strzyża",
+  "lat": 54.3869446,
+  "lon": 18.5829104,
+  "osm_url": "https://www.openstreetmap.org/relation/2642959"
+ },
+ {
+  "name": "Jelitkowo",
+  "lat": 54.4240618,
+  "lon": 18.5967674,
+  "osm_url": "https://www.openstreetmap.org/node/2906217573"
+ },
+ {
+  "name": "Wyspa Sobieszewska",
+  "lat": 54.3410869,
+  "lon": 18.887388,
+  "osm_url": "https://www.openstreetmap.org/way/1193637811"
+ },
+ {
+  "name": "Kokoszki",
+  "lat": 54.354766,
+  "lon": 18.4911709,
+  "osm_url": "https://www.openstreetmap.org/relation/2642945"
+ },
+ {
+  "name": "Orunia Górna",
+  "lat": 54.3247964,
+  "lon": 18.6181892,
+  "osm_url": "https://www.openstreetmap.org/node/2068644092"
+ },
+ {
+  "name": "Przeróbka",
+  "lat": 54.3576487,
+  "lon": 18.6835926,
+  "osm_url": "https://www.openstreetmap.org/relation/1763762"
+ },
+ {
+  "name": "Aniołki",
+  "lat": 54.3665439,
+  "lon": 18.6291189,
+  "osm_url": "https://www.openstreetmap.org/relation/2642940"
+ }
+]

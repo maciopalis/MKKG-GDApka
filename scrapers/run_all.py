@@ -1,0 +1,105 @@
+"""Odświeżenie danych: wszystkie źródła -> wspólny format -> geokodowanie -> data/snapshot.json.
+
+Uruchom:  python -m scrapers.run_all            (7 dni z Trójmiasto.pl)
+          python -m scrapers.run_all --days 3
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import unicodedata
+from pathlib import Path
+
+from backend import geo
+from backend.models import Event
+from scrapers import gak, gdansk_pl, trojmiasto
+from scrapers.base import DATA, now_iso
+
+SNAPSHOT = DATA / "snapshot.json"
+DISTRICTS = DATA / "districts.json"
+
+# Punkty startowe do ankiety. Nazwy dzielnic / osiedli Gdańska; współrzędne z Nominatim (OSM).
+START_PLACES = [
+    "Śródmieście", "Główne Miasto", "Wrzeszcz", "Oliwa", "Przymorze", "Zaspa", "Żabianka", "Brzeźno",
+    "Nowy Port", "Letnica", "Stogi", "Orunia", "Chełm", "Morena", "Piecki-Migowo", "Suchanino",
+    "Siedlce", "Ujeścisko", "Łostowice", "Jasień", "Osowa", "Matarnia", "Brętowo", "Strzyża",
+    "Jelitkowo", "Wyspa Sobieszewska", "Kokoszki", "Orunia Górna", "Przeróbka", "Aniołki",
+]
+
+
+def _norm(title: str) -> str:
+    t = unicodedata.normalize("NFKD", title.lower())
+    t = "".join(c for c in t if c.isalnum())
+    return t[:22]
+
+
+def dedupe(events: list[Event]) -> list[Event]:
+    """To samo wydarzenie z kilku źródeł -> jeden rekord (preferujemy ten z ceną)."""
+    def richness(e: Event) -> int:
+        return sum(x is not None for x in (e.price_min, e.address, e.start, e.description))
+
+    groups: dict[tuple, list[Event]] = {}
+    for e in events:
+        key = (e.date_from, e.start, _norm(e.title))
+        groups.setdefault(key, []).append(e)
+    out = []
+    for group in groups.values():
+        group.sort(key=richness, reverse=True)
+        best = group[0]
+        for other in group[1:]:
+            if other.source_url not in best.other_sources and other.source != best.source:
+                best.other_sources.append(other.source_url)
+            if best.address is None and other.address:
+                best.address = other.address
+        out.append(best)
+    return out
+
+
+def enrich_geo(events: list[Event]) -> None:
+    ok = 0
+    for i, e in enumerate(events):
+        res = geo.locate(e.address, e.venue_name)
+        if res:
+            e.lat, e.lon, e.district, e.geo_source = res["lat"], res["lon"], res["district"], "nominatim (OSM)"
+            ok += 1
+        if i % 25 == 0:
+            geo.save_cache()
+    geo.save_cache()
+    print(f"[geo] zlokalizowano {ok}/{len(events)}")
+
+
+def build_districts() -> list[dict]:
+    out = []
+    for name in START_PLACES:
+        res = geo.geocode(f"{name}, Gdańsk")
+        if res:
+            out.append({"name": name, "lat": res["lat"], "lon": res["lon"], "osm_url": res.get("osm_url")})
+    geo.save_cache()
+    DISTRICTS.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"[geo] punkty startowe: {len(out)}")
+    return out
+
+
+def main(days: int) -> None:
+    all_events: list[Event] = []
+    for name, fn in [("trojmiasto", lambda: trojmiasto.scrape(days=days)), ("gak", gak.scrape), ("gdansk.pl", gdansk_pl.scrape)]:
+        try:
+            all_events += fn()
+        except Exception as ex:  # jedno źródło nie może zatrzymać reszty
+            print(f"[{name}] BŁĄD: {ex}")
+    events = dedupe(all_events)
+    print(f"[run_all] {len(all_events)} -> {len(events)} po deduplikacji")
+    enrich_geo(events)
+    build_districts()
+    SNAPSHOT.write_text(
+        json.dumps({"generated_at": now_iso(), "events": [e.model_dump() for e in events]}, ensure_ascii=False, indent=1),
+        encoding="utf-8",
+    )
+    print(f"[run_all] zapisano {SNAPSHOT}")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--days", type=int, default=7)
+    main(ap.parse_args().days)
