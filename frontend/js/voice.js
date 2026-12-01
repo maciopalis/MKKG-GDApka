@@ -237,7 +237,8 @@ export function initVoice(ctx) {
     const meta = [`🕒 ${ctx.shortWhen(e)}`, e.venue_name ? `📍 ${e.venue_name}` : null,
       e.my_price ? `🎟 ${ctx.shortPrice(e)}` : null, e.travel ? `🚋 ${e.travel.minutes} ${t("minutes")}` : null].filter(Boolean);
     focusEl.innerHTML = `
-      <div class="vf-img${e.image_url ? "" : " none"}" ${e.image_url ? `style="background-image:url('${esc(e.image_url)}')"` : ""}>
+      <div class="vf-img">
+        ${e.image_url ? `<img alt="" decoding="async">` : ""}
         <span class="vf-tag">${esc(t("vNowTalking"))}${n > 1 ? ` · ${i + 1}/${n}` : ""}</span></div>
       <div class="vf-body">
         <h3>${esc(e.title)}</h3>
@@ -250,6 +251,7 @@ export function initVoice(ctx) {
       </div>`;
     focusEl.hidden = false;
     focusEl.classList.remove("pop"); void focusEl.offsetWidth; focusEl.classList.add("pop");
+    ctx.loadEventImage(focusEl.querySelector(".vf-img img"), e.image_url);
     focusEl.querySelector(".vf-more").onclick = () => ctx.openSheet(e);
     focusEl.querySelector(".vf-like").onclick = async () => {
       await decide(e.id, true);
