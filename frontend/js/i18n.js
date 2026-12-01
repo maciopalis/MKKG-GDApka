@@ -1,6 +1,7 @@
 // Teksty interfejsu w PL / UA / EN. Treść wydarzeń pozostaje w języku źródła.
 export const STR = {
   pl: {
+    brandTag: "na dziś", addrPh: "np. Brama Oliwska, Kartuska 100", mapUnavailable: "Mapa niedostępna (brak połączenia z serwerem map).", serverError: "Błąd połączenia z serwerem",
     details: "Szczegóły", priceNoData: "cena: brak danych", fromPrice: "od",
     pricePrefQ: "Jakie wydarzenia?", howMuch: "Ile możesz wydać?", ppAny: "Wszystkie", ppFree: "🎉 Za darmo", ppPaid: "🎟 Płatne",
     conflictTitle: "Nie zdążysz na wszystko", conflictLead: "Wybrane właśnie:", keepNew: "Zostaw nowe", keepOld: "Zostaw wcześniejsze",
@@ -79,6 +80,7 @@ export const STR = {
     insteadYouCan: "Zamiast tego możesz:", pickInstead: "Wybierz to", makePlanLiked: "Ułóż plan z polubionych", startBack: "Start i powrót", lgGo: "przejazd", lgBack: "powrót", lgWalk: "dojście / szacunek", noStartOnMap: "Ustaw punkt startu w profilu, żeby zobaczyć dojazd i powrót na mapie.",
   },
   uk: {
+    brandTag: "на сьогодні", addrPh: "напр. Brama Oliwska, Kartuska 100", mapUnavailable: "Карта недоступна (немає з'єднання з сервером карт).", serverError: "Помилка з'єднання із сервером",
     details: "Деталі", priceNoData: "ціна: немає даних", fromPrice: "від",
     pricePrefQ: "Які події?", howMuch: "Скільки можете витратити?", ppAny: "Усі", ppFree: "🎉 Безкоштовні", ppPaid: "🎟 Платні",
     conflictTitle: "Не встигнете на все", conflictLead: "Щойно обрано:", keepNew: "Залишити нове", keepOld: "Залишити попереднє",
@@ -157,6 +159,7 @@ export const STR = {
     insteadYouCan: "Замість цього можете:", pickInstead: "Обрати це", makePlanLiked: "Скласти план з обраного", startBack: "Старт і повернення", lgGo: "поїздка", lgBack: "повернення", lgWalk: "пішки / орієнтовно", noStartOnMap: "Вкажіть точку старту в профілі, щоб побачити дорогу на мапі.",
   },
   en: {
+    brandTag: "today", addrPh: "e.g. Brama Oliwska, Kartuska 100", mapUnavailable: "Map unavailable (no connection to the map server).", serverError: "Can't connect to the server",
     details: "Details", priceNoData: "price: no data", fromPrice: "from",
     pricePrefQ: "Which events?", howMuch: "How much can you spend?", ppAny: "All", ppFree: "🎉 Free", ppPaid: "🎟 Paid",
     conflictTitle: "You can't make it to everything", conflictLead: "Just picked:", keepNew: "Keep the new one", keepOld: "Keep the earlier pick",
@@ -241,6 +244,7 @@ export function setLang(l) { lang = STR[l] ? l : "pl"; document.documentElement.
 export function getLang() { return lang; }
 export function t(key) { return (STR[lang] && STR[lang][key]) ?? STR.pl[key] ?? key; }
 export function applyStatic(root = document) {
+  if (root === document) document.title = `Gdańsk ${t("brandTag")}`;
   root.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
   root.querySelectorAll("[data-i18n-label]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.i18nLabel)); });
 }
