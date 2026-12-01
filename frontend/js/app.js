@@ -504,7 +504,7 @@ function fmtIndoorWeather(e) {
   return parts.join(" · ");
 }
 
-function facts(e, { showVisit = false } = {}) {
+function facts(e, { showVisit = false, inPlan = false } = {}) {
   const where = [e.venue_name, e.address].filter(Boolean).map(esc).join("<br>") || `<span class="nodata">${t("noData")}</span>`;
   const district = e.district ? ` <span class="est">(${esc(e.district)})</span>` : "";
   const also = (e.other_sources || []).length ? ` · ${t("alsoAt")}: ${e.other_sources.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(new URL(u).hostname)}</a>`).join(", ")}` : "";
@@ -512,7 +512,7 @@ function facts(e, { showVisit = false } = {}) {
     <li><span class="k" title="${t("when")}">🕒</span><span>${showVisit && flexibleVisit(e) ? esc(visitWhen(e)) : fmtWhen(e)}</span></li>
     <li><span class="k" title="${t("where")}">📍</span><span>${where}${district}</span></li>
     <li><span class="k" title="${t("price")}">🎟</span><span>${fmtPrice(e)}</span></li>
-    <li><span class="k" title="${t("distance")}">🚋</span><span>${fmtTravel(e)}</span></li>
+    ${inPlan ? "" : `<li><span class="k" title="${t("distance")}">🚋</span><span>${fmtTravel(e)}</span></li>`}
     <li><span class="k" title="${t("weather")}">🌦</span><span>${fmtIndoorWeather(e)}</span></li>
     <li><span class="k" title="${t("access")}">♿</span><span>${fmtAccess(e)}</span></li>
     <li><span class="k" title="${t("source")}">🔗</span><span class="src"><a href="${esc(e.source_url)}" target="_blank" rel="noopener">${t("openSource")}: ${esc(e.source)}</a>${also}</span></li>
@@ -565,7 +565,7 @@ function cardHtml(e) {
   const meta = [
     `🕒 ${esc(shortWhen(e))}`,
     `🎟 ${esc(shortPrice(e))}`,
-    e.travel ? `🚋 ${e.travel.minutes} ${t("minutes")}` : null,
+    e.travel ? `🚋 ~${e.travel.minutes} ${t("minutes")}` : null,
     e.weather ? `${e.weather.icon}${e.weather.temp_c != null ? ` ${Math.round(e.weather.temp_c)}°C` : ""}` : null,
     e.indoor === true ? `🏠 ${esc(t("indoorYes"))}` : e.indoor === false ? `🌳 ${esc(t("indoorNo"))}` : null,
   ].filter(Boolean);
@@ -1359,7 +1359,7 @@ async function renderPlan(given = null, feedback = "") {
       </div>`).join("") : `<p class="nodata">${esc(t("planBNone"))}</p>`}
     </div>` : "";
     return `<li class="tl ev"><time class="ev-time">${hm(it.start)}<small>– ${it.end_estimated ? "ok. " : ""}${hm(it.end)}</small></time>
-      <div class="item"><h3><span class="num">${n}</span> ${esc(e.title)}</h3>${facts(e)}
+      <div class="item"><h3><span class="num">${n}</span> ${esc(e.title)}</h3>${facts(e, { inPlan: true })}
       ${it.end_estimated ? `<p class="est">~ ${t("endEst")}</p>` : ""}
       ${altBlock(e)}
       ${planBHtml}
@@ -1402,7 +1402,7 @@ async function renderPlan(given = null, feedback = "") {
     }
     return `<div class="weather-bar">
       <div class="weather-info">${info}</div>
-      <button type="button" id="toggle-rain" class="chip" aria-pressed="${rainOn ? "true" : "false"}">☔ ${esc(t("rainMode"))}</button>
+      <button type="button" id="toggle-rain" class="chip" aria-pressed="${rainOn ? "true" : "false"}">☔ ${esc(t(rainOn ? "rainModeOff" : "rainMode"))}</button>
     </div>`;
   })();
 

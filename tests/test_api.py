@@ -187,3 +187,22 @@ def test_no_monthly_budget_by_default(api, busy_day):
     client, m = api
     sid = make_session(client, m, busy_day)
     assert client.get(f"/api/session/{sid}/budget").json()["monthly"] is None
+
+
+# ---------- „bez wieczoru”, gdy wolny czas zaczyna się wieczorem ----------
+
+def test_no_evening_when_free_only_in_evening_keeps_plan(api, busy_day):
+    client, m = api
+    sid = make_session(client, m, busy_day, when={"date": busy_day, "from": "18:00", "to": "23:30"})
+    before = client.post(f"/api/session/{sid}/plan", json={"kind": "day"}).json()
+    r = client.post(f"/api/session/{sid}/plan/modify", json={"command": "bez wieczoru"}).json()
+    assert r["applied"][0]["op"] == "kept" and r["applied"][0]["reason"] == "set_to"
+    assert r["plan"]["window"] == before["window"], "okno nie zamienia się w dobę 18:00 → 18:00"
+
+
+def test_until_after_midnight_still_extends_window(api, busy_day):
+    client, m = api
+    sid = make_session(client, m, busy_day, when={"date": busy_day, "from": "20:00", "to": "23:00"})
+    r = client.post(f"/api/session/{sid}/plan/modify", json={"command": "do 2:00"}).json()
+    assert r["applied"][0]["op"] == "set_to"
+    assert r["plan"]["window"]["to"][11:16] == "02:00" and r["plan"]["window"]["to"][:10] > busy_day
