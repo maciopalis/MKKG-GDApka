@@ -220,7 +220,10 @@ def _extract_from_description(e: Event) -> None:
                 e.accessibility.source_url = e.source_url
 
 
-def enrich_accessibility(events: list[Event], *, lookup_venues: bool = False) -> int:
+def enrich_accessibility(
+    events: list[Event], *, lookup_venues: bool = False,
+    venue_access: dict[str, Accessibility] | None = None,
+) -> int:
     geocache = geo._load()
     per_event_refs: list[list[tuple[str, int]]] = []
     all_refs: set[tuple[str, int]] = set()
@@ -249,6 +252,8 @@ def enrich_accessibility(events: list[Event], *, lookup_venues: bool = False) ->
             if cnt > best_count:
                 best, best_count = acc, cnt
         if best:
+            if venue_access is not None:
+                venue_access[e.id] = best.model_copy(deep=True)
             e.accessibility = best
             if not e.osm_url:
                 e.osm_url = best.source_url
@@ -281,9 +286,13 @@ def enrich_accessibility(events: list[Event], *, lookup_venues: bool = False) ->
 
 
 def main(lookup_venues: bool = False) -> None:
+    from scrapers.venues import build_catalog
+
     snap = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
     events = [Event(**e) for e in snap["events"]]
-    enrich_accessibility(events, lookup_venues=lookup_venues)
+    venue_access: dict[str, Accessibility] = {}
+    enrich_accessibility(events, lookup_venues=lookup_venues, venue_access=venue_access)
+    snap["venues"] = {key: venue.model_dump() for key, venue in build_catalog(events, venue_access).items()}
     snap["events"] = [e.model_dump() for e in events]
     snap["accessibility_enriched_at"] = now_iso()
     tmp = SNAPSHOT.with_suffix(".tmp")

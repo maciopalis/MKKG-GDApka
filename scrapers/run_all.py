@@ -14,8 +14,8 @@ from datetime import date
 from pathlib import Path
 
 from backend import geo
-from backend.models import Event
-from scrapers import gak, gdansk_pl, osm_access, pg, trojmiasto
+from backend.models import Accessibility, Event
+from scrapers import gak, gdansk_pl, nck, osm_access, pg, trojmiasto, venues
 from scrapers.base import DATA, now_iso
 
 SNAPSHOT = DATA / "snapshot.json"
@@ -71,17 +71,25 @@ def dedupe(events: list[Event]) -> list[Event]:
 
     groups: dict[tuple, list[Event]] = {}
     for e in events:
-        key = (e.date_from, e.start, _norm(e.title))
+        key = (e.date_from, e.date_to or e.date_from, e.start, _key(e.title))
         groups.setdefault(key, []).append(e)
     out = []
     for group in groups.values():
-        group.sort(key=richness, reverse=True)
+        # Zachowujemy istniejący identyfikator wydarzenia, jeśli NCK potwierdza drugi wpis.
+        group.sort(key=lambda e: (e.source != nck.SOURCE, richness(e)), reverse=True)
         best = group[0]
         for other in group[1:]:
             if other.source_url not in best.other_sources and other.source != best.source:
                 best.other_sources.append(other.source_url)
+            for url in other.other_sources:
+                if url != best.source_url and url not in best.other_sources:
+                    best.other_sources.append(url)
+            if best.venue_name is None and other.venue_name:
+                best.venue_name = other.venue_name
             if best.address is None and other.address:
                 best.address = other.address
+            if best.end is None and best.start and other.end:
+                best.end = other.end
         out.append(best)
     return out
 
@@ -89,7 +97,7 @@ def dedupe(events: list[Event]) -> list[Event]:
 def enrich_geo(events: list[Event]) -> None:
     ok = 0
     for i, e in enumerate(events):
-        res = geo.locate(e.address, e.venue_name)
+        res = None if e.source == nck.SOURCE and not e.address else geo.locate(e.address, e.venue_name)
         if res:
             e.lat, e.lon, e.district, e.geo_source = res["lat"], res["lon"], res["district"], "nominatim (OSM)"
             e.osm_url = res.get("osm_url")
@@ -126,7 +134,7 @@ def main(days: int) -> None:
     today = date.today().isoformat()
     all_events: list[Event] = []
     sources = [("trojmiasto.pl", lambda: trojmiasto.scrape(days=days)), ("gak.gda.pl", gak.scrape), ("gdansk.pl", gdansk_pl.scrape),
-               ("pg.edu.pl", pg.scrape)]
+               ("pg.edu.pl", pg.scrape), (nck.SOURCE, lambda: nck.scrape(days=days))]
     for name, fn in sources:
         try:
             got = fn()
@@ -145,12 +153,19 @@ def main(days: int) -> None:
     events = dedupe(all_events)
     print(f"[run_all] {len(all_events)} -> {len(events)} po deduplikacji")
     enrich_geo(events)
-    osm_access.enrich_accessibility(events)
+    venue_access: dict[str, Accessibility] = {}
+    osm_access.enrich_accessibility(events, venue_access=venue_access)
+    catalog = venues.build_catalog(events, venue_access)
     build_districts()
     # Zapis atomowy: serwer czytający snapshot nigdy nie zobaczy połowy pliku.
     tmp = SNAPSHOT.with_suffix(".tmp")
+    snapshot = {
+        "generated_at": now_iso(),
+        "events": [e.model_dump() for e in events],
+        "venues": {key: venue.model_dump() for key, venue in catalog.items()},
+    }
     tmp.write_text(
-        json.dumps({"generated_at": now_iso(), "events": [e.model_dump() for e in events]}, ensure_ascii=False, indent=1),
+        json.dumps(snapshot, ensure_ascii=False, indent=1),
         encoding="utf-8",
     )
     os.replace(tmp, SNAPSHOT)

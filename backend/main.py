@@ -837,6 +837,11 @@ def modify_plan(sid: str, body: ModifyIn):
         "liked_count": sum(1 for v in s["swipes"].values() if v),
     }
 
+@app.get("/api/venues")
+def venue_catalog():
+    return {"venues": list(_snapshot.get("venues", {}).values())}
+
+
 @app.get("/api/events")
 def events_on_map(days: int = 1, offset: int = 0, sid: Optional[str] = None):
     """Mapa „Odkrywaj”: wydarzenia z ostatniego snapshotu w oknie dni [dziś+offset, +days).

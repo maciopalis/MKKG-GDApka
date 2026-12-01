@@ -77,6 +77,7 @@ Planowane: plan B na deszcz (Open-Meteo), plan tygodniowy, informacje o barierac
 |---|---|---|
 | [Trójmiasto.pl – Imprezy](https://www.trojmiasto.pl/imprezy/) | HTML listingu dziennego (filtr: Gdańsk, „wstęp wolny”, „dla dzieci”) + schema.org JSON-LD | robots.txt zezwala na /imprezy/; nie używamy zablokowanych /_ajax/, /*.ical |
 | [Gdański Archipelag Kultury](https://gak.gda.pl/kalendarz-wydarzen/) | HTML kalendarza + strony wydarzeń (data, godzina, wstęp, adres, dla kogo) | robots.txt bez ograniczeń |
+| [Nadbałtyckie Centrum Kultury](https://www.nck.org.pl/pl/kalendarium) | HTML kalendarza (daty, godziny, lokalizacje) | wydarzenia w Gdańsku |
 | [gdansk.pl – Wydarzenia](https://www.gdansk.pl/wydarzenia) | HTML listy + strony szczegółów | API portalu wymaga tokena z przeglądarki, więc go nie używamy |
 | [Politechnika Gdańska – Wydarzenia](https://pg.edu.pl/wydarzenia) | HTML listy + strony wydarzeń (daty w `<time>`, godziny, schema.org Event) | wykłady, warsztaty, konferencje – często bezpłatne; JSON-LD podaje zawsze adres uczelni, więc adres wprost podany w opisie ma pierwszeństwo; ceny brak → „brak danych” |
 | [Rozkład ZTM Gdańsk – GTFS](https://ckan.multimediagdansk.pl/dataset/tristar) (Otwarte Dane Gdańsk, CC-BY) | pobierany raz na dobę do `data/cache/` (poza repo), dzień wczytywany w tle (~2 s) | prawdziwe odjazdy, linie, przesiadki i pojazdy niskopodłogowe w planie dnia; bez rozkładu planer wraca do szacunku oznaczonego „szacunkowo” |
@@ -86,6 +87,8 @@ Zdjęcia na ekranie powitalnym (`frontend/img/`, z Wikimedia Commons, bez zmian 
 [Diego Delso – Długie Pobrzeże (DD 06)](https://commons.wikimedia.org/wiki/File:Calle_Dlugie_Pobrzeze,_Gdansk,_Polonia,_2013-05-20,_DD_06.jpg) i [(DD 08)](https://commons.wikimedia.org/wiki/File:Calle_Dlugie_Pobrzeze,_Gdansk,_Polonia,_2013-05-20,_DD_08.jpg), licencja [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0);
 [Miha Peče – Długie Pobrzeże Street in Gdańsk](https://commons.wikimedia.org/wiki/File:D%C5%82ugie_Pobrze%C5%BCe_Street_in_Gda%C5%84sk.jpg), licencja [CC BY 4.0](https://creativecommons.org/licenses/by/4.0).
 Neptun w asystencie głosowym (`frontend/img/neptune.jpg`, wycinek): [Felix55kerstan – Fontanna Neptuna Gdańsk](https://commons.wikimedia.org/wiki/File:Fontanna_Neptuna_Gdansk.jpg), [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+
+Po odświeżeniu danych `/api/venues` zwraca katalog rozpoznanych miejsc. Wydarzenia wskazują je przez `venue_id`, jeśli nazwa i adres pozwalają na pewne dopasowanie.
 
 Zasady: każde wydarzenie ma `source_url`. Pól, których źródło nie podaje (cena, zniżka, godzina, dostępność), **nie uzupełniamy**, tylko pokazujemy „brak danych”. Czas dojazdu to szacunek z odległości, oznaczony w aplikacji jako „szacunkowo”.
 
