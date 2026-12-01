@@ -25,8 +25,12 @@ from pydantic import BaseModel, Field
 
 from backend import commands, geo, planner, scoring, transit, weather
 
-load_dotenv()
 ROOT = Path(__file__).resolve().parent.parent
+# .env zawsze z głównego folderu projektu (niezależnie od tego, skąd uruchomiono uvicorn)
+load_dotenv(ROOT / ".env")
+_k, _a = (os.getenv("ELEVENLABS_API_KEY") or "").strip(), (os.getenv("ELEVENLABS_AGENT_ID") or "").strip()
+print(f"[ElevenLabs] .env: {'znaleziony' if (ROOT / '.env').is_file() else 'BRAK pliku ' + str(ROOT / '.env')}"
+      f" · ELEVENLABS_AGENT_ID: {'OK' if _a else 'BRAK'} · ELEVENLABS_API_KEY: {'OK' if _k else 'BRAK'}", flush=True)
 DATA = ROOT / "data"
 STATE = DATA / "state"
 FRONTEND = ROOT / "frontend"
