@@ -21,6 +21,9 @@ LIST_URL = "https://www.trojmiasto.pl/imprezy/dzien,{day},miasto,gda%C5%84sk{flt
 # Listing bez AJAX-a (zablokowanego w robots.txt) pokazuje ~2 strony, więc dokładamy filtry,
 # żeby nie zgubić darmowych i rodzinnych wydarzeń.
 FILTERS = {"": None, ",wstepwolny,1_5": "wstęp wolny", ",dladzieci,1": "dzieci"}
+# #17: listingi kategorii (linkowane z listingu dziennego) dokładają ok. 1/3 wydarzeń dnia
+CATEGORY_URL = "https://www.trojmiasto.pl/imprezy/{cat}/dzien,{day},miasto,gda%C5%84sk.html"
+CATEGORIES = ("koncerty", "spektakle", "wystawy-spotkania", "film-kino", "okolicznosciowe")
 MAX_PAGES = 8
 DETAIL_DAYS = 3
 _AMOUNT = r"\d+(?:[,.]\d{1,2})?"
@@ -280,9 +283,10 @@ def scrape(days: int = 7, start: date | None = None) -> list[Event]:
     seen: dict[str, Event] = {}
     for i in range(days):
         day = (start + timedelta(days=i)).isoformat()
-        for flt, tag in FILTERS.items():
+        listings = [(LIST_URL.format(day=day, flt=flt), tag) for flt, tag in FILTERS.items()]
+        listings += [(CATEGORY_URL.format(cat=cat, day=day), None) for cat in CATEGORIES]
+        for url, tag in listings:
             for page in range(MAX_PAGES):
-                url = LIST_URL.format(day=day, flt=flt)
                 html = fetch(url, params={"strona": page} if page else None)
                 batch = parse_listing(html, day, fetched_at)
                 if not batch:

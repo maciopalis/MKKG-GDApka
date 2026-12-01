@@ -85,3 +85,18 @@ def test_catalog_endpoint_accepts_a_snapshot_without_venues(api, monkeypatch):
     response = client.get("/api/venues")
     assert response.status_code == 200
     assert response.json() == {"venues": []}
+
+
+def test_trojmiasto_reads_category_listings(monkeypatch):
+    """#17: listing dzienny ma ~2 strony, więc pobieramy też listingi kategorii."""
+    asked = []
+
+    def fake_fetch(url, params=None, **_):
+        asked.append(url)
+        return _html("trojmiasto_listing.html") if "/imprezy/koncerty/" in url else "<html></html>"
+
+    monkeypatch.setattr(trojmiasto, "fetch", fake_fetch)
+    monkeypatch.setattr(trojmiasto, "_enrich_ticket_prices", lambda *a, **k: None)
+    events = trojmiasto.scrape(days=1, start=date.fromisoformat(DAY))
+    assert trojmiasto.CATEGORY_URL.format(cat="koncerty", day=DAY) in asked
+    assert {e.id for e in events} == {e.id for e in _trojmiasto()}
