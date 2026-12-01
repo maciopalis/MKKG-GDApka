@@ -690,7 +690,7 @@ async function openCalendar() {
       <ol class="cal-list">${[...days].map(([k, list]) => `<li>${dayHead(k)}<ul>${list.map((e) => `<li class="cal-ev">
         <span><b>${esc(e.title)}</b><small>🕒 ${esc(time(e))}${e.venue_name ? ` · 📍 ${esc(e.venue_name)}` : ""}</small></span>
         <a class="btn ghost small" href="${esc(gcalLink(e))}" target="_blank" rel="noopener" aria-label="${t("calGoogle")}: ${esc(e.title)}">＋ ${t("calGoogle")}</a></li>`).join("")}</ul></li>`).join("")}</ol>
-      <a class="btn primary cal-ics" href="/api/session/${esc(state.sid)}/calendar.ics" download="gdansk-na-dzis.ics">📥 ${t("calIcs")}</a>
+      <a class="btn primary cal-ics" href="/api/session/${esc(state.sid)}/calendar.ics" download="GDApka.ics">📥 ${t("calIcs")}</a>
       <p class="est cal-hint">${t("calIcsHint")}</p>`
     : `<p>${t("calEmpty")}</p>`}
     <div class="dlg-foot">${evs.length ? "" : `<button type="button" class="btn primary" id="cal-browse">${t("calBrowse")}</button>`}<button class="btn ghost" value="close">${t("calClose")}</button></div>
