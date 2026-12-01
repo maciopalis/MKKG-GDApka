@@ -46,7 +46,7 @@ Testy (`tests/`) sprawdzają: parser poleceń zmiany planu (PL/UA/EN), ceny ze �
 
 ## b) Co to jest i dla kogo
 
-Cyfrowy pomocnik mieszkańca Gdańska, który odpowiada na pytanie *„Mam trochę wolnego czasu. Co ciekawego mogę dziś zrobić?”*. Uwzględnia czas, punkt startu, budżet, zainteresowania i potrzeby (laska/wózek, bez przesiadek, dzieci, senior, język PL/UA/EN).
+Cyfrowy pomocnik mieszkańca Gdańska, który odpowiada na pytanie *„Mam trochę wolnego czasu. Co ciekawego mogę dziś zrobić?”*. Uwzględnia czas, punkt startu, budżet, zainteresowania i potrzeby (laska/wózek, bez przesiadek, dzieci, senior, język interfejsu PL/EN).
 
 Myśleliśmy o konkretnych osobach: pani Krystyna (Orunia, laska), Kuba (student, 0 zł, od 18:00), rodzina Nowaków (dzieci, wózek, deszcz) i Olena (UA/EN).
 
@@ -58,14 +58,14 @@ Myśleliśmy o konkretnych osobach: pani Krystyna (Orunia, laska), Kuba (student
 | Ranking uczący się ze swipe'ów (deterministyczny, bez AI) | Propozycje lepiej pasują po kilku kartach | wszyscy |
 | Uczciwe ceny i zniżki | Ceny i ulgi pokazujemy tylko, gdy podaje je źródło; w innym przypadku „brak danych o zniżce” | studenci, seniorzy, posiadacze Karty Mieszkańca |
 | Dojazd i dystans od dzielnicy/przystanku/GPS | „Za daleko” to najczęstszy powód rezygnacji | pani Krystyna, rodziny |
-| Duży tekst / tryb uproszczony, interfejs PL/UA/EN | Dostępność i bariera językowa | seniorzy, Olena |
+| Duży tekst / tryb uproszczony, interfejs PL/EN | Dostępność i bariera językowa | seniorzy, Olena |
 | Plan wieczoru / całego dnia z polubionych | Z kilku „chcę” powstaje harmonogram: punkty się nie nakładają, z dojazdem (pieszo/komunikacją), przerwami, powrotem do domu i kosztem wobec budżetu; trasa na mapie | wszyscy, zwłaszcza rodziny i seniorzy |
 | Propozycje „pasuje w wolny czas” | Plan z dwóch punktów ma luki – podpowiadamy wydarzenia, które się w nie zmieszczą (z dojazdem), dodawane jednym kliknięciem | wszyscy |
 | „Nie zmieściło się” z powodem | Uczciwie mówimy, dlaczego coś odpadło: koliduje z X, nie zdążysz dojechać, brak godziny w źródle, ponad budżet | wszyscy |
 
 Planer jest deterministyczny (ważone planowanie przedziałów z czasem dojazdu). Gotowy harmonogram dostaje **prawdziwe połączenia z rozkładu ZTM** (pieszo do przystanku → tramwaj/autobus, max 1 przesiadka, „bez przesiadek” z ankiety) i wyraźne „Wyjdź o …”. Źródła prawie nigdy nie podają godziny końca, więc czas trwania szacujemy według kategorii i oznaczamy „~ koniec szacunkowo”.
 
-| Zmiana planu jednym zdaniem | „coś bliżej”, „bez wieczoru”, „taniej”, „za darmo”, „zamień 2”, „usuń pierwszy”, „od 14”, „dodaj coś”, „od nowa” – po polsku, ukraińsku lub angielsku, wpisane albo jednym przyciskiem. Parser jest deterministyczny (bez AI), a ten sam endpoint obsłuży agenta głosowego | wszyscy; szybkie przyciski dla osób, które nie chcą pisać |
+| Zmiana planu jednym zdaniem | „coś bliżej”, „bez wieczoru”, „taniej”, „za darmo”, „zamień 2”, „usuń pierwszy”, „od 14”, „dodaj coś”, „od nowa” – wpisane albo wybrane przyciskiem. Parser tekstu rozpoznaje polecenia po polsku, angielsku i ukraińsku. Agent głosowy korzysta z tego samego endpointu | wszyscy; szybkie przyciski dla osób, które nie chcą pisać |
 | Zamiennik, gdy coś odpada | „Zamień” przy punkcie planu wstawia najlepiej dopasowane wydarzenie z tej samej luki czasowej | wszyscy |
 
 Planowane: plan B na deszcz (Open-Meteo), plan tygodniowy, informacje o barierach z OSM, asystent głosowy ElevenLabs, wspólne wyjście.
