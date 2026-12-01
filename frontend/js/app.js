@@ -432,6 +432,15 @@ function cardImageUrl(url) {
   return thumb ? `https://s-trojmiasto.pl/zdj/c/n/${thumb[1]}/2000x0/${thumb[2]}.webp` : url;
 }
 
+function loadEventImage(img, url) {
+  if (!img) return;
+  img.addEventListener("error", () => {
+    if (img.getAttribute("src") === url) img.remove();
+    else img.src = url;
+  });
+  img.src = cardImageUrl(url);
+}
+
 function cardHtml(e) {
   const f = fxFor(e);
   const meta = [
@@ -461,7 +470,7 @@ function openSheet(e, { canSwipe = true } = {}) {
       <div class="sheet-grab" aria-hidden="true"><span></span></div>
       <button type="button" class="sheet-x" aria-label="${t("close")}">✕</button>
       <div class="sheet-scroll">
-        ${e.image_url ? `<div class="sheet-img" style="background-image:url('${esc(e.image_url)}')"></div>` : ""}
+        ${e.image_url ? `<img class="sheet-img" alt="" decoding="async">` : ""}
         <div class="sheet-body">
           ${e.category ? `<span class="badge static">${esc(e.category)}</span>` : ""}
           <h2 id="sheet-title">${esc(e.title)}</h2>
@@ -478,6 +487,7 @@ function openSheet(e, { canSwipe = true } = {}) {
         <button type="button" class="btn primary" data-edit-saved-visit>${t("visitChange")}</button>
       </div>` : ""}
     </div>`;
+  loadEventImage(dlg.querySelector(".sheet-img"), e.image_url);
   const close = (after) => {
     dlg.classList.add("closing");
     setTimeout(() => { dlg.classList.remove("closing"); if (dlg.open) dlg.close(); if (after) after(); }, 230);
@@ -525,14 +535,7 @@ function renderDeck(animate = false) {
   $("#btn-yes").disabled = $("#btn-no").disabled = false;
   const e = state.cards[0];
   deck.innerHTML = `<article class="card${animate ? " enter" : ""}" tabindex="0" aria-label="${esc(e.title)}">${cardHtml(e)}</article>`;
-  const img = deck.querySelector(".photo img");
-  if (img) {
-    img.addEventListener("error", () => {
-      if (img.getAttribute("src") === e.image_url) img.remove();
-      else img.src = e.image_url;
-    });
-    img.src = cardImageUrl(e.image_url);
-  }
+  loadEventImage(deck.querySelector(".photo img"), e.image_url);
   deck.querySelector(".more-btn").addEventListener("click", (ev) => { ev.stopPropagation(); openSheet(e); });
   enableDrag(deck.firstElementChild);
 }

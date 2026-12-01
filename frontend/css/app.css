@@ -541,7 +541,7 @@ body.big .card .info h3 { font-size: 1.3em; }
 .sheet-x { position: absolute; right: 10px; top: 8px; z-index: 2; width: 44px; height: 44px; border-radius: 50%; border: 0;
   background: rgba(0,0,0,.45); color: #fff; font-size: 1.1em; cursor: pointer; }
 .sheet-scroll { overflow-y: auto; flex: 1; overscroll-behavior: contain; }
-.sheet-img { height: 210px; margin: 0 12px; border-radius: 16px; background: var(--chip) center / cover no-repeat; }
+.sheet-img { display: block; width: calc(100% - 24px); height: 210px; margin: 0 12px; border-radius: 16px; background: var(--chip); object-fit: cover; }
 .sheet-body { padding: 12px 18px 6px; }
 .sheet-body h2 { margin: 6px 0 4px; font-size: 1.35em; line-height: 1.2; }
 .badge.static { display: inline-block; background: var(--chip); color: var(--ink); border-radius: 999px; padding: 3px 10px; font-size: .8em; }
