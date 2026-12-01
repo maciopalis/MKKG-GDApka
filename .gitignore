@@ -6,3 +6,4 @@ data/cache/
 data/events.db
 data/state/
 .DS_Store
+data/snapshot.tmp

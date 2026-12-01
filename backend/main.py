@@ -6,8 +6,10 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 import re
 import threading
+import time
 import uuid
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -29,10 +31,68 @@ FRONTEND = ROOT / "frontend"
 
 app = FastAPI(title="Gdańsk na dziś – API")
 
-# ---------- dane ----------
-_snapshot = json.loads((DATA / "snapshot.json").read_text(encoding="utf-8")) if (DATA / "snapshot.json").exists() else {"events": []}
-EVENTS: dict[str, dict] = {e["id"]: e for e in _snapshot["events"]}
-DISTRICTS = json.loads((DATA / "districts.json").read_text(encoding="utf-8")) if (DATA / "districts.json").exists() else []
+# ---------- dane (snapshot + automatyczne odświeżanie w tle) ----------
+EVENTS: dict[str, dict] = {}
+DISTRICTS: list[dict] = []
+_snapshot: dict = {"events": []}
+_data_lock = threading.Lock()
+REFRESH = {"running": False, "last_error": None, "last_run": None}
+# Co ile godzin pobierać świeże dane ze źródeł (0 = wyłączone, np. na demo bez internetu).
+REFRESH_HOURS = float(os.getenv("REFRESH_HOURS", "6"))
+
+
+def _load_snapshot() -> None:
+    """Wczytuje data/snapshot.json i podmienia dane w pamięci (w miejscu, bez restartu serwera)."""
+    global _snapshot, EVENTS, DISTRICTS
+    snap_file, dist_file = DATA / "snapshot.json", DATA / "districts.json"
+    snap = json.loads(snap_file.read_text(encoding="utf-8")) if snap_file.exists() else {"events": []}
+    dists = json.loads(dist_file.read_text(encoding="utf-8")) if dist_file.exists() else []
+    with _data_lock:
+        # Podmiana przez przypisanie: trwające zapytania dokończą na starym słowniku.
+        _snapshot, EVENTS, DISTRICTS = snap, {e["id"]: e for e in snap["events"]}, dists
+
+
+def _snapshot_is_stale() -> bool:
+    gen = _snapshot.get("generated_at")
+    if not gen:
+        return True
+    age_h = (datetime.now(datetime.fromisoformat(gen).tzinfo) - datetime.fromisoformat(gen)).total_seconds() / 3600
+    return age_h >= REFRESH_HOURS
+
+
+def refresh_now() -> None:
+    """Scrapery -> nowy snapshot -> podmiana w pamięci. Błąd źródła nie psuje działającej aplikacji."""
+    from scrapers import run_all  # import tutaj: scrapery są potrzebne tylko przy odświeżaniu
+
+    if REFRESH["running"]:
+        return
+    REFRESH["running"] = True
+    try:
+        run_all.main(days=7)
+        _load_snapshot()
+        REFRESH["last_error"] = None
+    except Exception as ex:  # zostajemy na poprzednim snapshocie
+        REFRESH["last_error"] = str(ex)
+        print(f"[refresh] błąd: {ex}")
+    finally:
+        REFRESH["running"] = False
+        REFRESH["last_run"] = datetime.now().isoformat(timespec="seconds")
+
+
+def _refresh_loop() -> None:
+    while True:
+        if _snapshot_is_stale():
+            refresh_now()
+        time.sleep(600)
+
+
+_load_snapshot()
+
+
+@app.on_event("startup")
+def _start_refresher() -> None:
+    if REFRESH_HOURS > 0:
+        threading.Thread(target=_refresh_loop, name="refresh", daemon=True).start()
 
 # ---------- sesje (lokalnie, w pamięci + plik; dane osobowe minimalne i opcjonalne) ----------
 _lock = threading.Lock()
@@ -107,6 +167,8 @@ def meta():
     sources = sorted({e["source"] for e in EVENTS.values()})
     return {
         "generated_at": _snapshot.get("generated_at"),
+        "refreshing": REFRESH["running"],
+        "refresh_every_hours": REFRESH_HOURS,
         "events": len(EVENTS),
         "sources": sources,
         "districts": DISTRICTS,
