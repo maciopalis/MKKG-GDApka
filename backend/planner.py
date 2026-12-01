@@ -106,6 +106,13 @@ def build_plan(events: list[dict], profile: dict, prefs: dict, kind: str = "day"
         if arrive_by - timedelta(minutes=_travel_minutes(tr_home)) < w_start:
             unscheduled.append({"event": e, "reason": "too_early"})
             continue
+        max_travel = profile.get("max_travel_min")
+        if max_travel is not None and _travel_minutes(tr_home) > max_travel:
+            unscheduled.append({"event": e, "reason": "too_far"})
+            continue
+        if profile.get("free_only") and not e.get("is_free"):
+            unscheduled.append({"event": e, "reason": "not_free"})
+            continue
         sc = scoring.score(e, profile, prefs)
         value = 10.0 + (sc[0] if sc else 0.0)  # polubione = wysoka wartość bazowa
         cands.append({"e": e, "start": st, "end": min(en, w_end) if est else en, "est": est,
@@ -244,6 +251,11 @@ def _gap_suggestions(chosen, pool, profile, prefs, home_pt, day, w_start, w_end,
                 continue
             sc = scoring.score(e, profile, prefs)
             if sc is None:
+                continue
+            if profile.get("free_only") and not e.get("is_free"):
+                continue
+            limit = profile.get("max_travel_min")
+            if limit is not None and _travel_minutes(_travel(home_pt, e, slow)) > limit:
                 continue
             if budget is not None and (e.get("price_min") or 0) + spent > budget:
                 continue
