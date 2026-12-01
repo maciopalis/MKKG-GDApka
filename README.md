@@ -55,7 +55,7 @@ Myśleliśmy o konkretnych osobach: pani Krystyna (Orunia, laska), Kuba (student
 | Propozycje „pasuje w wolny czas” | Plan z dwóch punktów ma luki – podpowiadamy wydarzenia, które się w nie zmieszczą (z dojazdem), dodawane jednym kliknięciem | wszyscy |
 | „Nie zmieściło się” z powodem | Uczciwie mówimy, dlaczego coś odpadło: koliduje z X, nie zdążysz dojechać, brak godziny w źródle, ponad budżet | wszyscy |
 
-Planer jest deterministyczny (ważone planowanie przedziałów z czasem dojazdu). Źródła prawie nigdy nie podają godziny końca, więc czas trwania szacujemy według kategorii i oznaczamy „~ koniec szacunkowo”.
+Planer jest deterministyczny (ważone planowanie przedziałów z czasem dojazdu). Gotowy harmonogram dostaje **prawdziwe połączenia z rozkładu ZTM** (pieszo do przystanku → tramwaj/autobus, max 1 przesiadka, „bez przesiadek” z ankiety) i wyraźne „Wyjdź o …”. Źródła prawie nigdy nie podają godziny końca, więc czas trwania szacujemy według kategorii i oznaczamy „~ koniec szacunkowo”.
 
 | Zmiana planu jednym zdaniem | „coś bliżej”, „bez wieczoru”, „taniej”, „za darmo”, „zamień 2”, „usuń pierwszy”, „od 14”, „dodaj coś”, „od nowa” – po polsku, ukraińsku lub angielsku, wpisane albo jednym przyciskiem. Parser jest deterministyczny (bez AI), a ten sam endpoint obsłuży agenta głosowego | wszyscy; szybkie przyciski dla osób, które nie chcą pisać |
 | Zamiennik, gdy coś odpada | „Zamień” przy punkcie planu wstawia najlepiej dopasowane wydarzenie z tej samej luki czasowej | wszyscy |
@@ -69,6 +69,7 @@ Planowane: plan B na deszcz (Open-Meteo), plan tygodniowy, informacje o barierac
 | [Trójmiasto.pl – Imprezy](https://www.trojmiasto.pl/imprezy/) | HTML listingu dziennego (filtr: Gdańsk, „wstęp wolny”, „dla dzieci”) + schema.org JSON-LD | robots.txt zezwala na /imprezy/; nie używamy zablokowanych /_ajax/, /*.ical |
 | [Gdański Archipelag Kultury](https://gak.gda.pl/kalendarz-wydarzen/) | HTML kalendarza + strony wydarzeń (data, godzina, wstęp, adres, dla kogo) | robots.txt bez ograniczeń |
 | [gdansk.pl – Wydarzenia](https://www.gdansk.pl/wydarzenia) | HTML listy + strony szczegółów | API portalu wymaga tokena z przeglądarki, więc go nie używamy |
+| [Rozkład ZTM Gdańsk – GTFS](https://ckan.multimediagdansk.pl/dataset/tristar) (Otwarte Dane Gdańsk, CC-BY) | pobierany raz na dobę do `data/cache/` (poza repo), dzień wczytywany w tle (~2 s) | prawdziwe odjazdy, linie, przesiadki i pojazdy niskopodłogowe w planie dnia; bez rozkładu planer wraca do szacunku oznaczonego „szacunkowo” |
 | [OpenStreetMap / Nominatim](https://nominatim.org/) | geokodowanie adresów i dzielnic | 1 zapytanie/s, cache w `data/geocache.json` |
 
 Zdjęcia na ekranie powitalnym (`frontend/img/`, z Wikimedia Commons, bez zmian poza skalowaniem):

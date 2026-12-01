@@ -14,3 +14,5 @@
 | OpenStreetMap (Nominatim / Overpass) | geokodowanie; tagi `wheelchair`, `toilets:wheelchair` | polityka: 1 req/s, User-Agent, cache | współrzędne, dzielnica; dostępność miejsc (C3) | ✅ geokodowanie, ⏳ dostępność |
 
 Żadne źródło wydarzeń nie podaje w strukturze dostępności (schody, winda, toaleta, pętla) ani tego, czy wydarzenie jest pod dachem → `null` / „brak danych”, dopóki nie wzbogacimy miejsc danymi z OSM (z linkiem do obiektu OSM jako źródłem).
+
+| ZTM Gdańsk – rozkład GTFS (CKAN `tristar`) | zip 21 MB, aktualizowany codziennie; `calendar_dates`, `trips` (z `wheelchair_accessible`), `stop_times`, `stops`, `routes`, `shapes` | licencja CC-BY, `/dataset/` dozwolone w robots.txt (zablokowane tylko `/api/`) | linie 10 tramwajowych + 83 autobusowe, 15 dni do przodu, niskopodłogowość kursu | ✅ `backend/transit.py` |

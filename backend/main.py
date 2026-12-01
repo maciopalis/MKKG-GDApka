@@ -21,7 +21,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from backend import commands, geo, planner, scoring
+from backend import commands, geo, planner, scoring, transit
 
 load_dotenv()
 ROOT = Path(__file__).resolve().parent.parent
@@ -83,7 +83,19 @@ def _refresh_loop() -> None:
     while True:
         if _snapshot_is_stale():
             refresh_now()
+        _preload_transit()
         time.sleep(600)
+
+
+def _preload_transit() -> None:
+    """Rozkład ZTM: pobranie raz na dobę + wczytanie dziś i jutro w tle (planer działa też bez niego)."""
+    try:
+        if transit.ensure_zip():
+            today = datetime.now(transit.TZ).date()
+            for d in (today, today + timedelta(days=1)):
+                transit.get_day(d.isoformat())
+    except Exception as ex:
+        print(f"[gtfs] {ex}")
 
 
 _load_snapshot()
@@ -93,6 +105,8 @@ _load_snapshot()
 def _start_refresher() -> None:
     if REFRESH_HOURS > 0:
         threading.Thread(target=_refresh_loop, name="refresh", daemon=True).start()
+    elif transit.GTFS_ZIP.exists():  # tryb offline: korzystamy z rozkładu, który już jest na dysku
+        threading.Thread(target=_preload_transit, name="gtfs", daemon=True).start()
 
 # ---------- sesje (lokalnie, w pamięci + plik; dane osobowe minimalne i opcjonalne) ----------
 _lock = threading.Lock()
@@ -169,6 +183,7 @@ def meta():
         "generated_at": _snapshot.get("generated_at"),
         "refreshing": REFRESH["running"],
         "refresh_every_hours": REFRESH_HOURS,
+        "transit": transit.status(),
         "events": len(EVENTS),
         "sources": sources,
         "districts": DISTRICTS,
@@ -189,10 +204,20 @@ def create_session(profile: Profile):
 @app.put("/api/session/{sid}/profile")
 def update_profile(sid: str, profile: Profile):
     s = _session(sid)
+    new = _profile_dict(profile)
+    when_keys = ("date", "from", "to")
+    old_when = {k: (s["profile"].get("when") or {}).get(k) for k in when_keys}
+    new_when = {k: (new.get("when") or {}).get(k) for k in when_keys}
+    restored = 0
     with _lock:
-        s["profile"] = _profile_dict(profile)
+        if old_when != new_when:
+            # Nowy termin (#15): odrzucone wcześniej karty mogą znów pasować – wracają do talii.
+            # Polubione zostają (żeby nie zgubić wybranych wydarzeń i planu).
+            restored = sum(1 for v in s["swipes"].values() if not v)
+            s["swipes"] = {k: v for k, v in s["swipes"].items() if v}
+        s["profile"] = new
         _persist()
-    return {"ok": True}
+    return {"ok": True, "restored_dislikes": restored}
 
 
 @app.get("/api/session/{sid}")
@@ -234,6 +259,9 @@ def swipe(sid: str, body: SwipeIn):
     s = _session(sid)
     e = _event(body.event_id)  # walidacja: ID musi istnieć w bazie
     with _lock:
+        prev = s["swipes"].pop(e["id"], None)  # pop + wstawienie: ostatni swipe zawsze na końcu (dla „cofnij”)
+        if prev is not None:
+            scoring.learn(s["prefs"], e, prev, delta=-1)
         s["swipes"][e["id"]] = body.liked
         scoring.learn(s["prefs"], e, body.liked)
         _persist()
@@ -242,11 +270,30 @@ def swipe(sid: str, body: SwipeIn):
 
 @app.post("/api/session/{sid}/reset_swipes")
 def reset_swipes(sid: str):
+    """„Zacznij od nowa” – czyści swipe'y, wyuczone preferencje i zmiany planu. Profil zostaje."""
     s = _session(sid)
     with _lock:
         s["swipes"], s["prefs"] = {}, {}
+        s.pop("plan", None)
         _persist()
     return {"ok": True}
+
+
+@app.post("/api/session/{sid}/undo")
+def undo_swipe(sid: str):
+    """Cofa ostatni swipe (#15): usuwa go z historii i wycofuje jego wpływ na ranking."""
+    s = _session(sid)
+    with _lock:
+        if not s["swipes"]:
+            raise HTTPException(409, "Nie ma czego cofnąć")
+        eid, liked = list(s["swipes"].items())[-1]  # dict zachowuje kolejność dodawania
+        del s["swipes"][eid]
+        if eid in EVENTS:
+            scoring.learn(s["prefs"], EVENTS[eid], liked, delta=-1)
+        _persist()
+    event = scoring.annotate(EVENTS[eid], s["profile"]) if eid in EVENTS else None
+    return {"event_id": eid, "liked": liked, "event": event,
+            "liked_count": sum(1 for v in s["swipes"].values() if v)}
 
 
 @app.get("/api/session/{sid}/liked")
@@ -464,6 +511,32 @@ def events_on_map(days: int = 1, offset: int = 0, sid: Optional[str] = None):
 @app.get("/api/events/{eid}")
 def event(eid: str):
     return _event(eid)
+
+
+@app.get("/api/travel_time")
+def travel_time(from_lat: float, from_lon: float, to_lat: float, to_lon: float,
+                arrive_by: Optional[str] = None, depart_at: Optional[str] = None,
+                no_transfers: bool = False, slow: bool = False):
+    """travel_time – połączenie z rozkładu ZTM (GTFS) albo szacunek z odległości, gdy rozkładu brak.
+
+    Podaj arrive_by (ISO, „na którą”) albo depart_at (ISO, „wychodzę o”). Narzędzie także dla agenta głosowego.
+    """
+    now = datetime.now(transit.TZ)
+    arr = datetime.fromisoformat(arrive_by) if arrive_by else None
+    dep = datetime.fromisoformat(depart_at) if depart_at else (arr - timedelta(hours=2) if arr else now)
+    if dep.tzinfo is None:
+        dep = dep.replace(tzinfo=transit.TZ)
+    if arr is not None and arr.tzinfo is None:
+        arr = arr.replace(tzinfo=transit.TZ)
+    a = {"lat": from_lat, "lon": from_lon}
+    b = {"lat": to_lat, "lon": to_lon}
+    leg = planner._leg(a, b, depart_after=dep, arrive_by=arr,
+                       profile={"needs": {"no_transfers": no_transfers}}, slow=slow)
+    if leg["transit_status"] == "loading":  # zapytanie z zewnątrz może chwilę poczekać na rozkład
+        transit.get_day(dep.date().isoformat(), wait=True)
+        leg = planner._leg(a, b, depart_after=dep, arrive_by=arr,
+                           profile={"needs": {"no_transfers": no_transfers}}, slow=slow)
+    return leg
 
 
 @app.get("/api/geocode")

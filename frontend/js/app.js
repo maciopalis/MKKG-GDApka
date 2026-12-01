@@ -102,10 +102,16 @@ const STEPS = [
   () => {
     const b = state.profile.budget;
     const opts = [[0, "0 zł"], [20, `${t("upTo")} 20 zł`], [50, `${t("upTo")} 50 zł`], [100, `${t("upTo")} 100 zł`], [null, t("noLimit")]];
+    const custom = b != null && !opts.some(([v]) => v === b);
     return `<div class="step"><h1>${t("q4")}</h1><p class="hint">${t("q4h")}</p>
       <div class="chips" data-group="budget">
         ${opts.map(([v, l]) => chip(l, b === v, `data-val="${v}"`)).join("")}
       </div>
+      <label class="field budget-custom">${t("customAmount")}
+        <span class="row"><input id="budget-custom" type="number" min="0" max="10000" step="1" inputmode="numeric"
+          value="${custom ? esc(b) : ""}" placeholder="${t("customAmountPh")}" aria-describedby="budget-custom-hint"> zł</span>
+        <small id="budget-custom-hint" class="est">${t("customAmountHint")}</small>
+      </label>
       <h2>${t("discounts")}</h2>
       <div class="chips" data-group="discounts" data-multi="1">
         ${["student", "kmg", "senior"].map((k) => chip(t(k), state.profile.discounts.includes(k), `data-val="${k}"`)).join("")}
@@ -166,7 +172,11 @@ function bindStep() {
         $("#start-status").innerHTML = `${t("start")}: <b>${esc(d.name)}</b>`;
       }
       if (g === "interests") p.interests = toggle(p.interests, v);
-      if (g === "budget") p.budget = v === "null" ? null : Number(v);
+      if (g === "budget") {
+        p.budget = v === "null" ? null : Number(v);
+        const ci = $("#budget-custom");
+        if (ci) ci.value = "";
+      }
       if (g === "discounts") p.discounts = toggle(p.discounts, v);
       if (g === "needs") {
         if (v === "cane" || v === "wheelchair") p.needs.mobility = p.needs.mobility === v ? null : v;
@@ -184,6 +194,17 @@ function bindStep() {
       persist();
     });
   });
+  const bc = $("#budget-custom");
+  if (bc) bc.addEventListener("input", () => {
+    if (bc.value === "") return;
+    // Własna kwota (#6): liczba całkowita 0–10000 zł; zaznaczenie gotowych kwot znika.
+    const v = Math.min(10000, Math.max(0, Math.round(Number(bc.value))));
+    if (Number.isNaN(v)) return;
+    p.budget = v;
+    document.querySelectorAll('[data-group="budget"] .chip').forEach((c) => c.setAttribute("aria-pressed", "false"));
+    persist();
+  });
+  bc?.addEventListener("change", () => { if (bc.value !== "" && String(p.budget) !== bc.value) bc.value = p.budget; });
   const tf = $("#t-from"), tt = $("#t-to");
   [tf, tt].forEach((el) => el && el.addEventListener("change", () => {
     p.when.slot = "custom"; p.when.from = tf.value || "12:00"; p.when.to = tt.value || "20:00";
@@ -352,6 +373,9 @@ function renderDeck() {
   enableDrag(deck.firstElementChild);
 }
 
+state.pendingSwipe = Promise.resolve();
+state.undoable = 0; // ile swipe'ów z tej wizyty można cofnąć
+
 async function decide(liked) {
   const e = state.cards.shift();
   if (!e) return;
@@ -360,9 +384,55 @@ async function decide(liked) {
     el.style.transform = `translateX(${liked ? 120 : -120}%) rotate(${liked ? 12 : -12}deg)`;
     el.style.opacity = "0";
   }
-  api(`/api/session/${state.sid}/swipe`, { method: "POST", body: { event_id: e.id, liked } })
-    .then((r) => { $("#liked-count").textContent = r.liked_count; if (state.cards.length < 3) loadCards(); });
+  state.pendingSwipe = api(`/api/session/${state.sid}/swipe`, { method: "POST", body: { event_id: e.id, liked } })
+    .then((r) => { $("#liked-count").textContent = r.liked_count; if (state.cards.length < 3) loadCards(); })
+    .catch(onError);
+  state.undoable += 1;
+  $("#btn-undo").hidden = false;
   setTimeout(renderDeck, 220);
+}
+
+// #15: cofnij ostatni swipe – karta wraca na wierzch talii, ranking zapomina ten swipe.
+async function undoSwipe() {
+  if (!state.undoable) return;
+  await state.pendingSwipe; // najpierw musi dojść poprzedni swipe, inaczej cofnęlibyśmy wcześniejszy
+  try {
+    const r = await api(`/api/session/${state.sid}/undo`, { method: "POST" });
+    state.undoable -= 1;
+    $("#liked-count").textContent = r.liked_count;
+    if (r.event) {
+      state.cards = [r.event, ...state.cards.filter((c) => c.id !== r.event.id)];
+      renderDeck();
+    }
+  } catch (err) {
+    if (!String(err).startsWith("Error: 409")) throw err;
+    state.undoable = 0;
+  }
+  $("#btn-undo").hidden = !state.undoable;
+}
+
+// #15: „Zacznij od nowa” – dwa kliknięcia (bez okienka systemowego), profil zostaje.
+let restartArmed = false;
+async function restart() {
+  const btn = $("#btn-restart");
+  if (!restartArmed) {
+    restartArmed = true;
+    btn.textContent = t("restartConfirm");
+    btn.classList.add("danger");
+    setTimeout(() => { restartArmed = false; btn.textContent = t("restart"); btn.classList.remove("danger"); }, 5000);
+    return;
+  }
+  restartArmed = false;
+  await api(`/api/session/${state.sid}/reset_swipes`, { method: "POST" });
+  state.undoable = 0;
+  state.plan = null;
+  state.planKind = null;
+  $("#btn-undo").hidden = true;
+  $("#liked-count").textContent = "0";
+  btn.textContent = t("restart");
+  btn.classList.remove("danger");
+  $("#restart-status").textContent = t("restartDone");
+  if (!$("#view-profile").hidden) renderProfile().catch(onError);
 }
 
 function enableDrag(card) {
@@ -447,17 +517,21 @@ async function renderPlan(given = null, feedback = "") {
   let n = 0;
   const rows = p.items.map((it) => {
     if (it.type === "travel") {
-      const icon = it.mode === "pieszo" ? "🚶" : "🚋";
+      const firstRide = it.transit && it.transit.legs.find((l) => l.type === "ride");
+      const icon = it.mode === "pieszo" ? "🚶" : (firstRide && firstRide.vehicle === "autobus" ? "🚌" : "🚋");
       const how = it.mode ? `${it.mode === "pieszo" ? t("walk") : t("transit")} ~${it.minutes} ${t("minutes")}${it.km != null ? ` · ${it.km} km` : ""}` : `~${it.minutes} ${t("minutes")}`;
-      return `<li class="tl travel"><time>${hm(it.depart)}</time><div><span aria-hidden="true">${icon}</span> ${it.home ? t("travelHome") : t("travelTo")} <b>${esc(it.to || "—")}</b><br>
-        <span class="est">${how} (${t("estimated")})${it.unknown ? " – " + t("unknownTravel") : ""}</span></div></li>`;
+      const leave = `<span class="leave">${t("leaveAt")} ${hm(it.depart)}</span>`;
+      const home = it.home ? ` <span class="home-by">· ${t("homeBy")} ${hm(it.arrive)}</span>` : "";
+      return `<li class="tl travel"><time>${hm(it.depart)}</time><div>${leave}${home}<br>
+        <span aria-hidden="true">${icon}</span> ${it.home ? t("travelHome") : t("travelTo")} <b>${esc(it.to || "—")}</b><br>
+        ${it.transit ? transitLegs(it) : `<span class="est">${how} (${estLabel(it)})${it.unknown ? " – " + t("unknownTravel") : ""}</span>`}</div></li>`;
     }
     if (it.type === "break") {
       return `<li class="tl brk"><time>${hm(it.start)}</time><div>${it.meal ? "🍽 " + t("meal") : "☕ " + t("breakT")} · ${it.minutes} ${t("minutes")}</div></li>`;
     }
     n += 1;
     const e = it.event;
-    return `<li class="tl ev"><time>${hm(it.start)}<small>–${hm(it.end)}${it.end_estimated ? "~" : ""}</small></time>
+    return `<li class="tl ev"><time class="ev-time">${hm(it.start)}<small>– ${it.end_estimated ? "ok. " : ""}${hm(it.end)}</small></time>
       <div class="item"><h3><span class="num">${n}</span> ${esc(e.title)}</h3>${facts(e)}
       ${it.end_estimated ? `<p class="est">~ ${t("endEst")}</p>` : ""}
       <div class="row"><button type="button" class="btn ghost small" data-op="replace" data-target="${n}">⇄ ${t("replace")}</button>
@@ -470,7 +544,7 @@ async function renderPlan(given = null, feedback = "") {
 
   const nf = p.unscheduled.filter((u) => u.reason !== "other_day");
   const notFit = nf.length ? `<details class="notfit"><summary>${t("notFit")} (${nf.length})</summary><ul>
-    ${nf.map((u) => `<li><b>${esc(u.event.title)}</b> – ${t("r_" + u.reason)}${u.conflict_with ? ` „${esc(u.conflict_with)}”` : ""}${u.reason === "no_time" ? ` · <a href="${esc(u.event.source_url)}" target="_blank" rel="noopener">${t("openSource")}</a>` : ""}</li>`).join("")}
+    ${nf.map((u) => `<li><b>${esc(u.event.title)}</b> – ${t("r_" + u.reason)}${u.ends_at ? ` (~${hm(u.ends_at)})` : ""}${u.conflict_with ? ` „${esc(u.conflict_with)}”` : ""}${u.reason === "no_time" ? ` · <a href="${esc(u.event.source_url)}" target="_blank" rel="noopener">${t("openSource")}</a>` : ""}</li>`).join("")}
     </ul></details>` : "";
 
   const o = p.state.overrides || {};
@@ -482,7 +556,10 @@ async function renderPlan(given = null, feedback = "") {
     ...p.state.excluded.map((x) => `✕ ${x.title}`),
   ].filter(Boolean);
 
-  body.innerHTML = `<p class="context-line">${esc(p.date)} · ${hm(p.window.from)}–${hm(p.window.to)} · ${t("start")}: ${esc(state.profile.start.name || "—")}</p>
+  const loc = { pl: "pl-PL", uk: "uk-UA", en: "en-GB" }[getLang()];
+  const dayName = new Date(`${p.date}T12:00:00`).toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long" });
+  body.innerHTML = `<header class="plan-head"><h2>${esc(dayName.charAt(0).toUpperCase() + dayName.slice(1))}</h2>
+    <p>${hm(p.window.from)}–${hm(p.window.to)} · ${t("start")}: ${esc(state.profile.start.name || "—")}</p></header>
     <form id="cmd-form" class="cmd" autocomplete="off">
       <label for="cmd" class="cmd-label">${t("cmdLabel")}</label>
       <div class="row"><input id="cmd" placeholder="${esc(t("cmdPlaceholder"))}"><button class="btn primary small" type="submit">${t("cmdGo")}</button></div>
@@ -517,6 +594,32 @@ async function renderPlan(given = null, feedback = "") {
   if (p.event_count) drawPlanMap(p);
 }
 
+function estLabel(it) {
+  if (it.transit_status === "loading") return t("ttLoading");
+  if (it.transit_status === "no_connection") return t("ttNone");
+  return t("noTimetable");
+}
+
+// #8 etap B: dojazd z rozkładu ZTM – kolejne odcinki pieszo / tramwaj / autobus.
+function transitLegs(it) {
+  const tr = it.transit;
+  const rows = tr.legs.map((l, i) => {
+    if (l.type === "walk") {
+      if (l.transfer) return `<li>🚶 ${t("transferWalk")} ${l.minutes} ${t("minutes")} → <b>${esc(l.to)}</b></li>`;
+      if (!l.to) return `<li>🚶 ${l.minutes} ${t("minutes")} ${t("walkToDest")}</li>`;
+      return `<li>🚶 ${l.minutes} ${t("minutes")} ${t("walkToStop")} <b>${esc(l.to)}</b></li>`;
+    }
+    const icon = l.vehicle === "tramwaj" ? "🚋" : "🚌";
+    const veh = l.vehicle === "tramwaj" ? t("tram") : t("bus");
+    return `<li class="ride ${l.vehicle === "tramwaj" ? "tram" : "bus"}">${icon} ${veh} <b class="line">${esc(l.line)}</b> ${t("dir")} ${esc(l.headsign)}<br>
+      ${t("depAt")} <b>${hm(l.depart)}</b> ${t("fromStop")} ${esc(l.from_stop)} · ${l.stops} ${t("stopsN")} · ${t("getOff")} <b>${esc(l.to_stop)}</b> ${hm(l.arrive)}
+      ${l.wheelchair ? `<br><span class="est">♿ ${t("lowFloor")}</span>` : ""}</li>`;
+  }).join("");
+  const warn = it.needs_transfer ? `<p class="warn">⚠ ${t("needsTransfer")}</p>` : "";
+  return `${warn}<ol class="legs">${rows}</ol>
+    <span class="est">${it.minutes} ${t("minutes")} · ${tr.transfers ? `${tr.transfers} ${t("transfersN")} · ` : ""}<a href="${esc(tr.source_url)}" target="_blank" rel="noopener">${t("byTimetable")}</a></span>`;
+}
+
 function appliedText(a) {
   const map = {
     near: () => `${t("qNear")}: ≤ ${a.value} ${t("minutes")}.`,
@@ -544,23 +647,47 @@ function drawPlanMap(p) {
   planMap = L.map(el, { scrollWheelZoom: false }).setView([54.372, 18.638], 12);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(planMap);
   const s = state.profile.start;
-  const pts = [];
-  if (s.lat) {
-    pts.push([s.lat, s.lon]);
-    L.circleMarker([s.lat, s.lon], { radius: 9, color: "#1a5fd0", fillOpacity: 0.9 }).bindPopup(`${t("start")}: ${esc(s.name)}`).addTo(planMap);
+  const home = s.lat ? [s.lat, s.lon] : null;
+  const bounds = [];
+  const walk = (a, b) => { if (a && b) L.polyline([a, b], { color: "#5f5a54", weight: 3, dashArray: "4 7" }).addTo(planMap); };
+  if (home) {
+    bounds.push(home);
+    L.circleMarker(home, { radius: 9, color: "#1a5fd0", fillOpacity: 0.9 }).bindPopup(`${t("start")}: ${esc(s.name)}`).addTo(planMap);
   }
-  let n = 0;
-  p.items.filter((it) => it.type === "event").forEach((it) => {
-    n += 1;
-    const e = it.event;
-    if (e.lat == null) return;
-    pts.push([e.lat, e.lon]);
-    L.marker([e.lat, e.lon], { icon: L.divIcon({ className: "num-pin", html: String(n), iconSize: [30, 30] }) })
-      .bindPopup(`<b>${n}. ${esc(e.title)}</b><br>${hm(it.start)}–${hm(it.end)}`).addTo(planMap);
+  // kolejne miejsca docelowe dojazdów: wydarzenia, a na końcu dom
+  const events = p.items.filter((it) => it.type === "event");
+  let prev = home, n = 0, evIdx = 0;
+  p.items.forEach((it) => {
+    if (it.type === "event") {
+      n += 1;
+      const e = it.event;
+      if (e.lat != null) {
+        bounds.push([e.lat, e.lon]);
+        L.marker([e.lat, e.lon], { icon: L.divIcon({ className: "num-pin", html: String(n), iconSize: [30, 30] }) })
+          .bindPopup(`<b>${n}. ${esc(e.title)}</b><br>${hm(it.start)}–${hm(it.end)}`).addTo(planMap);
+      }
+      return;
+    }
+    if (it.type !== "travel") return;
+    const target = it.home ? home : (events[evIdx] && events[evIdx].event.lat != null ? [events[evIdx].event.lat, events[evIdx].event.lon] : null);
+    if (!it.home) evIdx += 1;
+    if (it.transit) {
+      let cur = prev;
+      it.transit.legs.filter((l) => l.type === "ride").forEach((l) => {
+        walk(cur, l.path[0]);
+        L.polyline(l.path, { color: l.vehicle === "tramwaj" ? "#a3122a" : "#1a5fd0", weight: 5, opacity: 0.85 })
+          .bindPopup(`${l.vehicle === "tramwaj" ? "🚋" : "🚌"} <b>${esc(l.line)}</b> ${esc(l.from_stop)} ${hm(l.depart)} → ${esc(l.to_stop)} ${hm(l.arrive)}`).addTo(planMap);
+        L.circleMarker(l.path[0], { radius: 5, color: "#1d1b19", fillColor: "#ffd98a", fillOpacity: 1 }).bindPopup(`${esc(l.from_stop)} – ${t("depAt")} ${hm(l.depart)}`).addTo(planMap);
+        bounds.push(...l.path);
+        cur = l.path[l.path.length - 1];
+      });
+      walk(cur, target);
+    } else {
+      if (prev && target) L.polyline([prev, target], { color: "#12508a", weight: 3, dashArray: "6 8" }).addTo(planMap);
+    }
+    prev = target || prev;
   });
-  if (s.lat && pts.length > 1) pts.push([s.lat, s.lon]);
-  if (pts.length > 1) L.polyline(pts, { color: "#12508a", weight: 4, dashArray: "6 8" }).addTo(planMap);
-  setTimeout(() => { planMap.invalidateSize(); if (pts.length) planMap.fitBounds(pts, { padding: [30, 30], maxZoom: 15 }); }, 50);
+  setTimeout(() => { planMap.invalidateSize(); if (bounds.length) planMap.fitBounds(bounds, { padding: [30, 30], maxZoom: 15 }); }, 50);
 }
 
 // ---------- powitanie ----------
@@ -723,8 +850,7 @@ async function renderProfile() {
         <button type="button" class="btn ghost small" data-unlike="${esc(e.id)}">${t("unpick")}</button>
       </li>`).join("")}</ul>
       <button type="button" class="btn primary wide" id="p-plan">🗓 ${t("goPlan")}</button>`
-    : `<p class="empty">${t("noPicks")}</p>`}
-    <button type="button" class="linkish danger" id="p-reset">${t("startOver")}</button>`;
+    : `<p class="empty">${t("noPicks")}</p>`}`;
   body.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => editProfile(Number(b.dataset.step))));
   body.querySelectorAll("[data-unlike]").forEach((b) => b.addEventListener("click", async () => {
     b.disabled = true;
@@ -733,11 +859,6 @@ async function renderProfile() {
   }));
   const plan = $("#p-plan");
   if (plan) plan.addEventListener("click", () => show("plan"));
-  $("#p-reset").addEventListener("click", async () => {
-    if (!confirm(t("startOverConfirm"))) return;
-    await api(`/api/session/${state.sid}/reset_swipes`, { method: "POST" }).catch(onError);
-    renderProfile().catch(onError);
-  });
 }
 
 // ---------- nawigacja ----------
@@ -750,7 +871,11 @@ function show(view) {
   if (view === "welcome") renderWelcome();
   if (view === "explore") renderExplore().catch(onError);
   if (view === "survey") { state.step = 0; state.editing = false; renderSurvey(); }
-  if (view === "profile") renderProfile().catch(onError);
+  if (view === "profile") {
+    renderProfile().catch(onError);
+    $("#restart-box").hidden = !state.sid;
+    $("#restart-status").textContent = "";
+  }
   if (view === "swipe") loadCards().catch(onError);
   if (view === "liked") renderLiked().catch(onError);
   if (view === "plan") renderPlan().catch(onError);
@@ -804,7 +929,10 @@ async function init() {
     if ($("#view-swipe").hidden) return;
     if (e.key === "ArrowRight") decide(true);
     if (e.key === "ArrowLeft") decide(false);
+    if (e.key === "Backspace" || (e.key.toLowerCase() === "z" && (e.ctrlKey || e.metaKey))) { e.preventDefault(); undoSwipe().catch(onError); }
   });
+  $("#btn-undo").addEventListener("click", () => undoSwipe().catch(onError));
+  $("#btn-restart").addEventListener("click", () => restart().catch(onError));
   document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => show(b.dataset.view)));
   $("#go-home").addEventListener("click", () => show("welcome"));
   const toChoose = () => $("#welcome-choose").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });

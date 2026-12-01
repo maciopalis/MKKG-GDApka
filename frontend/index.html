@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gdańsk na dziś</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23a3122a'/%3E%3Ctext x='32' y='44' font-size='34' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ffd98a'%3EG%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.css">
@@ -92,6 +93,10 @@
     <!-- PROFIL -->
     <section id="view-profile" class="view" hidden>
       <div id="profile-body"></div>
+      <div id="restart-box" class="restart" hidden>
+        <button id="btn-restart" type="button" class="btn ghost small" data-i18n="restart">Zacznij od nowa</button>
+        <p id="restart-status" class="est" role="status"></p>
+      </div>
     </section>
 
     <!-- SWIPE -->
@@ -102,6 +107,7 @@
         <button id="btn-no" type="button" class="btn big no"><span aria-hidden="true">✕</span> <span data-i18n="no">Nie</span></button>
         <button id="btn-yes" type="button" class="btn big yes"><span aria-hidden="true">♥</span> <span data-i18n="yes">Chcę</span></button>
       </div>
+      <button id="btn-undo" type="button" class="btn ghost small undo" hidden><span aria-hidden="true">↶</span> <span data-i18n="undo">Cofnij</span></button>
     </section>
 
     <!-- POLUBIONE -->
