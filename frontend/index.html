@@ -6,30 +6,94 @@
   <title>Gdańsk na dziś</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23a3122a'/%3E%3Ctext x='32' y='44' font-size='34' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ffd98a'%3EG%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.css">
+  <link rel="preload" as="image" href="/static/img/hero-1-dlugie-pobrzeze.jpg">
   <link rel="stylesheet" href="/static/css/app.css">
 </head>
 <body>
   <header class="topbar">
-    <button class="brand" id="go-home" type="button">Gdańsk <span>na dziś</span></button>
+    <button class="brand" id="go-home" type="button">Gdańsk <span data-i18n="brandTag">na dziś</span></button>
     <div class="topbar-actions">
       <select id="lang" aria-label="Język / Мова / Language">
         <option value="pl">PL</option>
         <option value="uk">UA</option>
         <option value="en">EN</option>
       </select>
-      <button id="toggle-big" type="button" class="pill" aria-pressed="false" data-i18n="bigText">Duży tekst</button>
+      <button id="toggle-big" type="button" class="pill" aria-pressed="false" data-i18n-label="bigText" aria-label="Duży tekst"><span class="lbl-short" aria-hidden="true">A+</span><span class="lbl-long" data-i18n="bigText">Duży tekst</span></button>
     </div>
   </header>
 
   <main id="app">
+    <!-- POWITANIE: pełnoekranowe zdjęcie + wybór -->
+    <section id="view-welcome" class="view welcome" hidden>
+      <div class="hero">
+        <div class="slides" aria-hidden="true">
+          <div class="slide s1"></div><div class="slide s2"></div><div class="slide s3"></div>
+        </div>
+        <div class="hero-shade" aria-hidden="true"></div>
+        <div class="hero-content">
+          <p class="eyebrow"><span class="dot" aria-hidden="true"></span> <span id="hero-date"></span></p>
+          <h1 class="hero-title" id="hero-title"></h1>
+          <p class="hero-lead" id="hero-lead"></p>
+          <button type="button" class="btn hero-cta" id="hero-go"><span data-i18n="heroCta">Sprawdź, co się dzieje</span> <span aria-hidden="true">↓</span></button>
+        </div>
+        <button type="button" class="scroll-cue" id="scroll-cue" data-i18n-label="scrollDown" aria-label="Przewiń w dół"><span aria-hidden="true"></span></button>
+        <p class="credit">
+          <span data-i18n="photos">Zdjęcia</span>:
+          <a href="https://commons.wikimedia.org/wiki/File:Calle_Dlugie_Pobrzeze,_Gdansk,_Polonia,_2013-05-20,_DD_06.jpg" target="_blank" rel="noopener">Diego Delso</a>,
+          <a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank" rel="noopener">CC BY-SA 3.0</a> ·
+          <a href="https://commons.wikimedia.org/wiki/File:D%C5%82ugie_Pobrze%C5%BCe_Street_in_Gda%C5%84sk.jpg" target="_blank" rel="noopener">Miha Peče</a>,
+          <a href="https://creativecommons.org/licenses/by/4.0" target="_blank" rel="noopener">CC BY 4.0</a> · Wikimedia Commons
+        </p>
+      </div>
+
+      <div class="welcome-choose" id="welcome-choose">
+        <h2 data-i18n="chooseTitle">Jak chcesz szukać?</h2>
+        <div class="welcome-actions">
+          <button type="button" class="btn primary choice" id="w-swipe">
+            <span class="ico" aria-hidden="true">🃏</span>
+            <span><b data-i18n="welcomeSwipe">Przeglądaj propozycje</b><small data-i18n="welcomeSwipeSub">Karta po karcie – wybierasz „Chcę” albo „Nie”</small></span>
+          </button>
+          <button type="button" class="btn choice alt" id="w-map">
+            <span class="ico" aria-hidden="true">🗺</span>
+            <span><b data-i18n="welcomeMap">Odkrywaj na mapie</b><small data-i18n="welcomeMapSub">Zobacz, co dzieje się w okolicy</small></span>
+          </button>
+          <button type="button" class="btn choice alt cal" id="w-cal">
+            <span class="ico" aria-hidden="true">📅</span>
+            <span><b data-i18n="welcomeCal">Twój kalendarz</b><small id="w-cal-sub" data-i18n="welcomeCalSub">Wybrane wydarzenia – dodaj do telefonu lub Google</small></span>
+            <span class="cal-count" id="w-cal-count" hidden></span>
+          </button>
+          <button type="button" class="linkish" id="w-plan" hidden></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAPA „ODKRYWAJ” -->
+    <section id="view-explore" class="view" hidden>
+      <div class="explore-bar">
+        <div class="chips" id="explore-days" role="group" data-i18n-label="when" aria-label="Kiedy"></div>
+        <p class="status" id="explore-status" aria-live="polite"></p>
+      </div>
+      <div id="explore-map"></div>
+      <div id="explore-detail" hidden></div>
+    </section>
+
     <!-- ANKIETA -->
-    <section id="view-survey" class="view">
+    <section id="view-survey" class="view" hidden>
+      <div class="survey-head"><span class="avatar small" aria-hidden="true">🙂</span><span id="survey-title"></span></div>
       <div class="progress" aria-hidden="true"><div id="progress-bar"></div></div>
       <div id="survey-step"></div>
       <div class="survey-nav">
         <button id="btn-back" type="button" class="btn ghost" data-i18n="back">Wstecz</button>
         <button id="btn-next" type="button" class="btn primary" data-i18n="next">Dalej</button>
       </div>
+      <button type="button" class="linkish skip" id="btn-skip" data-i18n="skip">Pomiń – pokaż propozycje od razu</button>
+    </section>
+
+    <!-- PROFIL -->
+    <section id="view-profile" class="view" hidden>
+      <div id="profile-body"></div>
       <div id="restart-box" class="restart" hidden>
         <button id="btn-restart" type="button" class="btn ghost small" data-i18n="restart">Zacznij od nowa</button>
         <p id="restart-status" class="est" role="status"></p>
@@ -39,43 +103,92 @@
     <!-- SWIPE -->
     <section id="view-swipe" class="view" hidden>
       <div class="context-line" id="context-line"></div>
-      <div id="deck" class="deck" aria-live="polite"></div>
-      <div class="swipe-buttons">
-        <button id="btn-no" type="button" class="btn big no"><span aria-hidden="true">✕</span> <span data-i18n="no">Nie</span></button>
-        <button id="btn-yes" type="button" class="btn big yes"><span aria-hidden="true">♥</span> <span data-i18n="yes">Chcę</span></button>
+      <div class="seg price-seg" id="price-seg" role="group" data-i18n-label="price" aria-label="Cena"></div>
+      <div class="deck-wrap">
+        <div id="deck" class="deck" aria-live="polite"></div>
+        <div id="fx" class="fx-layer" aria-hidden="true"></div>
       </div>
-      <button id="btn-undo" type="button" class="btn ghost small undo" hidden><span aria-hidden="true">↶</span> <span data-i18n="undo">Cofnij</span></button>
+      <div class="swipe-controls">
+        <div class="swipe-buttons">
+          <button id="btn-no" type="button" class="btn big no"><span aria-hidden="true">✕</span> <span data-i18n="no">Nie</span></button>
+          <button id="btn-yes" type="button" class="btn big yes"><span aria-hidden="true">♥</span> <span data-i18n="yes">Chcę</span></button>
+        </div>
+        <button id="btn-undo" type="button" class="btn ghost small undo" hidden><span aria-hidden="true">↶</span> <span data-i18n="undo">Cofnij</span></button>
+      </div>
     </section>
 
     <!-- POLUBIONE -->
     <section id="view-liked" class="view" hidden>
       <div class="seg">
-        <button type="button" class="seg-btn active" data-mode="list" data-i18n="list">Lista</button>
-        <button type="button" class="seg-btn" data-mode="map" data-i18n="map">Mapa</button>
+        <button type="button" class="seg-btn active" data-mode="list" aria-pressed="true" data-i18n="list">Lista</button>
+        <button type="button" class="seg-btn" data-mode="map" aria-pressed="false" data-i18n="map">Mapa</button>
       </div>
-      <div id="liked-list"></div>
-      <div id="liked-map" hidden></div>
+      <div id="liked-filter" class="liked-filter" hidden></div>
+      <div id="liked-list" tabindex="-1" data-i18n-label="tabLiked" aria-label="Wybrane"></div>
+      <div id="liked-map" tabindex="-1" hidden></div>
     </section>
     <!-- PLAN -->
     <section id="view-plan" class="view" hidden>
-      <div class="seg" id="plan-kind">
-        <button type="button" class="seg-btn" data-kind="evening" data-i18n="planEvening">Wieczór</button>
-        <button type="button" class="seg-btn active" data-kind="day" data-i18n="planDay">Cały dzień</button>
-      </div>
       <div id="plan-body"></div>
     </section>
   </main>
 
   <nav class="tabbar" id="tabbar" hidden>
     <button type="button" data-view="swipe" class="tab active"><span aria-hidden="true">🃏</span><span data-i18n="tabCards">Propozycje</span></button>
-    <button type="button" data-view="liked" class="tab"><span aria-hidden="true">♥</span><span data-i18n="tabLiked">Wybrane</span> <b id="liked-count">0</b></button>
-    <button type="button" data-view="plan" class="tab"><span aria-hidden="true">🗓</span><span data-i18n="tabPlan">Plan</span></button>
-    <button type="button" data-view="survey" class="tab"><span aria-hidden="true">⚙</span><span data-i18n="tabPrefs">Ustawienia</span></button>
+    <button type="button" data-view="explore" class="tab"><span aria-hidden="true">🗺</span><span data-i18n="tabMap">Mapa</span></button>
+    <button type="button" data-view="liked" class="tab mobile-tab"><span aria-hidden="true">♥</span><span data-i18n="tabLiked">Wybrane</span> <b id="liked-count">0</b></button>
+    <button type="button" data-view="plan" class="tab mobile-tab"><span aria-hidden="true">🗓</span><span data-i18n="tabPlan">Plan</span></button>
+    <button type="button" data-view="profile" class="tab"><span aria-hidden="true">👤</span><span data-i18n="tabProfile">Profil</span></button>
+    <div class="saved-nav">
+      <button type="button" data-view="liked" class="tab"><span aria-hidden="true">♥</span><span data-i18n="tabLiked">Wybrane</span><b id="sidebar-liked-count">0</b></button>
+      <button type="button" data-view="plan" class="tab"><span aria-hidden="true">🗓</span><span data-i18n="tabPlan">Plan</span></button>
+    </div>
+    <div id="saved-preview" class="saved-preview" role="region" data-i18n-label="tabLiked" aria-label="Wybrane"></div>
   </nav>
+
+  <!-- ASYSTENT GŁOSOWY: pulsująca kula -> szklany panel -->
+  <button type="button" id="voice-fab" class="voice-fab" data-i18n-label="vOpen" aria-label="Asystent głosowy" aria-haspopup="dialog">
+    <img class="fab-icon" src="/static/img/assistant-round.png" alt="" width="64" height="64" draggable="false">
+  </button>
+  <div id="voice-overlay" class="voice-overlay" hidden>
+    <div class="voice-stage">
+    <article id="voice-focus" class="voice-focus" hidden aria-live="polite"></article>
+    <section id="voice-glass" class="voice-glass" role="dialog" aria-modal="true" aria-labelledby="voice-title" data-state="idle">
+      <button type="button" id="voice-x" class="voice-x" data-i18n-label="close" aria-label="Zamknij">✕</button>
+      <div class="voice-orb-wrap" aria-hidden="true">
+        <!-- Neptun z Fontanny Neptuna (zdjęcie CC0, Wikimedia Commons) – broda „mówi” w rytm głosu agenta -->
+        <div id="voice-orb" class="voice-orb neptune">
+          <span class="nep-ring r1"></span><span class="nep-ring r2"></span>
+          <div class="nep-face">
+            <img class="nep-base" src="/static/img/neptune.jpg" alt="">
+            <img class="nep-jaw" src="/static/img/neptune.jpg" alt="">
+          </div>
+        </div>
+      </div>
+      <h2 class="voice-head"><img src="/static/img/assistant-round.png" alt="" width="32" height="32"><span id="voice-title" data-i18n="vTitle">Asystent Gdańsk na dziś</span></h2>
+      <p id="voice-status" class="voice-status" aria-live="polite"></p>
+      <div id="voice-log" class="voice-log" aria-live="polite"></div>
+      <div class="voice-actions">
+        <button type="button" id="voice-mic" class="voice-mic" hidden aria-pressed="true" aria-describedby="voice-mic-hint"></button>
+        <p id="voice-mic-hint" class="voice-mic-hint" hidden data-i18n="vMicHint">Przytrzymaj = mów · puść = odpowiem · dotknij = wł./wył. (spacja)</p>
+        <button type="button" id="voice-main" class="voice-main">🎙 Zacznij rozmowę</button>
+      </div>
+      <p class="voice-hint" data-i18n="vHint">Powiedz np. „Mam wolny wieczór i 50 zł, co polecasz?”</p>
+    </section>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <dialog id="budget-dlg" class="budget-dlg" aria-labelledby="budget-dlg-title"></dialog>
+  <dialog id="sheet" class="sheet" aria-labelledby="sheet-title"></dialog>
+  <dialog id="visit-date-dlg" class="budget-dlg" aria-labelledby="visit-date-title"></dialog>
+  <dialog id="conflict-dlg" class="budget-dlg" aria-labelledby="conflict-dlg-title"></dialog>
+  <dialog id="cal-dlg" class="budget-dlg" aria-labelledby="cal-dlg-title"></dialog>
 
   <footer class="foot" id="foot"></footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
   <script type="module" src="/static/js/app.js"></script>
 </body>
 </html>

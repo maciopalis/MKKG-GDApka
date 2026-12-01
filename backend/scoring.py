@@ -6,6 +6,7 @@ from datetime import date, datetime, timedelta
 
 from backend.geo import travel_estimate
 from scrapers.base import TZ
+from backend import weather
 
 INTERESTS: dict[str, list[str]] = {
     "muzyka": ["koncert", "muzyk", "jazz", "rock", "pop", "chór", "filharmon", "piosenk", "orkiestr", "dj", "rap", "hip-hop", "metal", "kolęd"],
@@ -29,6 +30,16 @@ def interests_of(e: dict) -> list[str]:
     return [k for k, kws in INTERESTS.items() if any(kw in t for kw in kws)]
 
 
+def main_interest(e: dict) -> str | None:
+    """Główny rodzaj wydarzenia (do ikonki/animacji): najpierw tytuł, potem kategoria i tagi, na końcu opis."""
+    for text in (e.get("title") or "", " ".join(filter(None, [e.get("category"), " ".join(e.get("tags") or [])])), event_text(e)):
+        text = text.lower()
+        for k, kws in INTERESTS.items():
+            if any(kw in text for kw in kws):
+                return k
+    return None
+
+
 def _parse_dt(s: str | None) -> datetime | None:
     return datetime.fromisoformat(s) if s else None
 
@@ -38,6 +49,19 @@ def occurs_on(e: dict, day: date) -> bool:
     if not df:
         return False
     return date.fromisoformat(df) <= day <= date.fromisoformat(dt)
+
+
+def flexible_visit(e: dict) -> bool:
+    """Wielodniowy okres bez dokładnego terminu wizyty."""
+    return bool(not e.get("start") and e.get("date_from") and e.get("date_to")
+                and e["date_from"] < e["date_to"])
+
+
+def suggest_visit_date(e: dict, days: list[date]) -> str | None:
+    if not flexible_visit(e):
+        return None
+    today = datetime.now(TZ).date()
+    return next((d.isoformat() for d in days if d >= today and occurs_on(e, d)), None)
 
 
 def _window(profile: dict) -> tuple[date, datetime, datetime]:
@@ -50,6 +74,59 @@ def _window(profile: dict) -> tuple[date, datetime, datetime]:
     if end <= start:
         end += timedelta(days=1)
     return day, start, end
+
+
+MAX_HORIZON_DAYS = 7
+
+
+def horizon_days(profile: dict) -> list[date]:
+    """Dni, które obejmuje planowanie: od when.date przez when.days dni (1 = jeden dzień, 7 = tydzień)."""
+    day = _window(profile)[0]
+    n = int((profile.get("when") or {}).get("days") or 1)
+    return [day + timedelta(days=i) for i in range(max(1, min(n, MAX_HORIZON_DAYS)))]
+
+
+def day_window(profile: dict, day: date) -> tuple[datetime, datetime]:
+    """Godziny okna (from–to z profilu) przyłożone do konkretnego dnia z horyzontu."""
+    when = profile.get("when") or {}
+    frm = when.get("from") or "08:00"
+    if when.get("slot") == "now" and day != datetime.now(TZ).date():
+        frm = "08:00"  # „od teraz” = dziś od tej godziny; kolejne dni od rana
+    h1, m1 = map(int, frm.split(":"))
+    h2, m2 = map(int, (when.get("to") or "23:30").split(":"))
+    start = datetime(day.year, day.month, day.day, h1, m1, tzinfo=TZ)
+    end = datetime(day.year, day.month, day.day, h2, m2, tzinfo=TZ)
+    if end <= start:
+        end += timedelta(days=1)
+    return start, end
+
+
+def in_horizon(e: dict, profile: dict) -> bool:
+    days = horizon_days(profile)
+    st = _parse_dt(e.get("start"))
+    if st:
+        return st.astimezone(TZ).date() in days
+    return any(occurs_on(e, d) for d in days)
+
+
+def price_for(e: dict, profile: dict) -> dict:
+    """Ile to wydarzenie kosztuje TEGO użytkownika – wyłącznie z danych źródła, bez zgadywania.
+
+    basis: free | discount (zniżka ze źródła pasująca do statusu) | normal | from (przedział – liczymy dolną granicę)
+           | None (źródło nie podaje ceny -> amount None, do budżetu nie liczymy).
+    """
+    if e.get("is_free"):
+        return {"amount": 0.0, "basis": "free"}
+    mine = set(profile.get("discounts") or [])
+    hits = [d for d in (e.get("discounts") or []) if d.get("type") in mine and d.get("price") is not None]
+    if hits:
+        best = min(hits, key=lambda d: d["price"])
+        return {"amount": float(best["price"]), "basis": "discount", "discount_type": best["type"]}
+    if e.get("price_normal") is not None:
+        return {"amount": float(e["price_normal"]), "basis": "normal"}
+    if e.get("price_min") is not None:
+        return {"amount": float(e["price_min"]), "basis": "from", "max": e.get("price_max")}
+    return {"amount": None, "basis": None}
 
 
 def annotate(e: dict, profile: dict) -> dict:
@@ -68,25 +145,43 @@ def annotate(e: dict, profile: dict) -> dict:
     else:
         out["fits_budget"] = e["price_min"] <= budget
     out["interests"] = interests_of(e)
+    out["main_interest"] = main_interest(e)
+    out["my_price"] = price_for(e, profile)
+    out["weather"] = weather.at_time(e.get("start"), start.get("lat"), start.get("lon"))
     return out
 
 
-def score(e: dict, profile: dict, prefs: dict) -> tuple[float, list[str]] | None:
+def price_pref_ok(e: dict, profile: dict) -> bool:
+    """Filtr „za darmo / płatne / wszystkie”. Tylko jawne dane ze źródła: nieznana cena nie przechodzi żadnego filtra."""
+    pref = profile.get("price_pref") or "any"
+    if pref == "free":
+        return e.get("is_free") is True
+    if pref == "paid":
+        return e.get("is_free") is False
+    return True
+
+def score(e: dict, profile: dict, prefs: dict, *, rain_mode: bool = False) -> tuple[float, list[str]] | None:
     """Zwraca (wynik, powody) albo None, jeśli wydarzenie nie spełnia twardych warunków."""
-    day, w_start, w_end = _window(profile)
-    if not occurs_on(e, day):
+    if not price_pref_ok(e, profile):
         return None
+    days = horizon_days(profile)
     reasons: list[str] = []
     s = 0.0
     now = datetime.now(TZ)
 
     st = _parse_dt(e.get("start"))
     if st:
+        st_day = st.astimezone(TZ).date()
+        if st_day not in days:
+            return None
+        w_start, w_end = day_window(profile, st_day)
         if st < now - timedelta(minutes=10) or not (w_start <= st <= w_end - timedelta(minutes=30)):
             return None
         s += 1.0
         reasons.append("time_ok")
     else:
+        if not any(occurs_on(e, d) for d in days):
+            return None
         s -= 0.5  # termin/godziny trzeba sprawdzić w źródle
 
     budget = profile.get("budget")
@@ -120,7 +215,29 @@ def score(e: dict, profile: dict, prefs: dict) -> tuple[float, list[str]] | None
         s += 1.5
         reasons.append("senior")
 
+    acc = e.get("accessibility") or {}
+    want_step_free = bool(needs.get("step_free") or needs.get("mobility") in ("cane", "wheelchair"))
+    if want_step_free:
+        if acc.get("step_free") is False:
+            if needs.get("step_free") or needs.get("mobility") == "wheelchair":
+                return None
+            s -= 3.5
+        elif acc.get("step_free") is True:
+            s += 2.0
+            reasons.append("step_free")
+        if acc.get("elevator") is True:
+            s += 0.5
+        if acc.get("toilet") is True:
+            s += 0.5
+
     a = annotate(e, profile)
+    w_ev = a.get("weather")
+    if rain_mode or (w_ev and w_ev.get("is_rain")):
+        if e.get("indoor") is True:
+            s += 1.5
+            reasons.append("indoor")
+        elif e.get("indoor") is False:
+            s -= 3.0
     tr = a.get("travel")
     if tr:
         m = tr["minutes"]

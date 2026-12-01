@@ -5,23 +5,25 @@ Uruchom:  uvicorn backend.main:app --reload   ->  http://localhost:8000
 from __future__ import annotations
 
 import copy
+import itertools
 import json
 import os
 import re
 import threading
 import time
 import uuid
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
 
+import httpx
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from backend import commands, geo, planner, scoring, transit
+from backend import commands, geo, planner, scoring, transit, weather
 
 load_dotenv()
 ROOT = Path(__file__).resolve().parent.parent
@@ -38,7 +40,7 @@ _snapshot: dict = {"events": []}
 _data_lock = threading.Lock()
 REFRESH = {"running": False, "last_error": None, "last_run": None}
 # Co ile godzin pobierać świeże dane ze źródeł (0 = wyłączone, np. na demo bez internetu).
-REFRESH_HOURS = float(os.getenv("REFRESH_HOURS", "6"))
+REFRESH_HOURS = float(os.getenv("REFRESH_HOURS") or "6")
 
 
 def _load_snapshot() -> None:
@@ -129,6 +131,8 @@ class When(BaseModel):
     date: Optional[str] = None  # YYYY-MM-DD, domyślnie dziś
     from_: Optional[str] = Field(None, alias="from")
     to: Optional[str] = None
+    days: int = 1  # horyzont planowania: 1 = jeden dzień, do 7 = tydzień naprzód
+    slot: Optional[str] = None  # now | afternoon | evening | all | custom („now” dotyczy tylko dzisiaj)
 
     model_config = {"populate_by_name": True}
 
@@ -145,9 +149,10 @@ class Profile(BaseModel):
     interests: list[str] = []
     when: When = When()
     start: Start = Start()
-    budget: Optional[float] = None  # na jedno wyjście; None = bez limitu
+    budget: Optional[float] = None  # na cały horyzont planowania (dzień albo tydzień); None = bez limitu
     monthly_budget: Optional[float] = None
     discounts: list[str] = []  # student | kmg | senior
+    price_pref: str = "any"  # any | free (tylko darmowe) | paid (tylko płatne) – wg danych źródła
     needs: Needs = Needs()
     lang: str = "pl"
     simple_mode: bool = False
@@ -226,32 +231,67 @@ def get_session(sid: str):
     return {"profile": s["profile"], "liked": [k for k, v in s["swipes"].items() if v], "swiped": len(s["swipes"])}
 
 
+def _series(e: dict) -> tuple:
+    """Klucz „to samo wydarzenie, inny termin”: tytuł + miejsce."""
+    return ((e.get("title") or "").strip().lower(), (e.get("venue_name") or e.get("address") or "").strip().lower())
+
+
 @app.get("/api/session/{sid}/cards")
 def next_cards(sid: str, n: int = 8):
     """search / next_cards – najlepiej dopasowane, jeszcze nieoglądane wydarzenia."""
     s = _session(sid)
     prof, prefs = s["profile"], s["prefs"]
+    # To samo wydarzenie w kilku terminach (np. wystawa codziennie) = jedna karta: najlepiej pasujący termin,
+    # a po swipe jednego terminu pozostałe znikają z talii (w trybie tygodnia nie oglądasz 7 razy tego samego).
+    seen_series = {_series(EVENTS[eid]) for eid in s["swipes"] if eid in EVENTS}
     ranked = []
+    rain_mode = bool((s.get("plan") or {}).get("rain_mode"))
     for e in EVENTS.values():
-        if e["id"] in s["swipes"]:
+        if e["id"] in s["swipes"] or _series(e) in seen_series:
             continue
-        r = scoring.score(e, prof, prefs)
+        r = scoring.score(e, prof, prefs, rain_mode=rain_mode)
         if r is None:
             continue
         ranked.append((r[0], r[1], e))
     ranked.sort(key=lambda x: -x[0])
+    best, used = [], set()
+    for item in ranked:
+        k = _series(item[2])
+        if k not in used:
+            used.add(k)
+            best.append(item)
+    ranked = best
     cards = []
+    days = scoring.horizon_days(prof)
     for sc, reasons, e in ranked[:n]:
         a = scoring.annotate(e, prof)
+        a["visit_date"] = scoring.suggest_visit_date(e, days)
         a["score"] = round(sc, 2)
         a["reasons"] = reasons
         cards.append(a)
     return {"cards": cards, "remaining": max(0, len(ranked) - n)}
 
 
+def _liked_visit_date(s: dict, e: dict) -> str | None:
+    if not scoring.flexible_visit(e):
+        return None
+    saved = s.get("visit_dates", {}).get(e["id"])
+    if saved and e["date_from"] <= saved <= e["date_to"]:
+        return saved
+    return scoring.suggest_visit_date(e, scoring.horizon_days(s["profile"]))
+
+
+def _validate_visit_date(e: dict, day: date) -> str:
+    if (not scoring.flexible_visit(e) or day < datetime.now(scoring.TZ).date()
+            or not scoring.occurs_on(e, day)):
+        raise HTTPException(422, "Data wizyty musi być przyszła lub dzisiejsza i mieścić się w okresie wydarzenia")
+    return day.isoformat()
+
+
 class SwipeIn(BaseModel):
     event_id: str
     liked: bool
+    visit_date: Optional[date] = None
 
 
 @app.post("/api/session/{sid}/swipe")
@@ -259,13 +299,146 @@ def swipe(sid: str, body: SwipeIn):
     s = _session(sid)
     e = _event(body.event_id)  # walidacja: ID musi istnieć w bazie
     with _lock:
+        visit_day = None
+        if body.liked:
+            visit_day = (_validate_visit_date(e, body.visit_date) if body.visit_date
+                         else _liked_visit_date(s, e))
+        if visit_day:
+            s.setdefault("visit_dates", {})[e["id"]] = visit_day
+        else:
+            s.get("visit_dates", {}).pop(e["id"], None)
         prev = s["swipes"].pop(e["id"], None)  # pop + wstawienie: ostatni swipe zawsze na końcu (dla „cofnij”)
         if prev is not None:
             scoring.learn(s["prefs"], e, prev, delta=-1)
         s["swipes"][e["id"]] = body.liked
         scoring.learn(s["prefs"], e, body.liked)
         _persist()
-    return {"ok": True, "liked_count": sum(1 for v in s["swipes"].values() if v)}
+    out = {"ok": True, "liked_count": sum(1 for v in s["swipes"].values() if v)}
+    if body.liked:
+        # Dla „Chcę”: ile to kosztuje użytkownika, ile zostaje z budżetu i czy koliduje z innymi wybranymi.
+        out["visit_date"] = visit_day
+        out["price"] = scoring.price_for(e, s["profile"])
+        out["budget"] = _budget_status(s)
+        out["conflicts"] = _conflicts(s, e)
+        if e.get("start"):
+            st = planner._dt(e["start"])
+            en = planner._dt(e["end"]) if e.get("end") else st + timedelta(minutes=planner.estimate_duration(e))
+            out["span"] = {"start": planner._fmt(st), "end": planner._fmt(en), "end_estimated": not e.get("end")}
+    return out
+
+
+class UnlikeIn(BaseModel):
+    event_id: str
+
+
+@app.post("/api/session/{sid}/unlike")
+def unlike(sid: str, body: UnlikeIn):
+    """Usuwa wydarzenie z wybranych (np. żeby zmieścić się w budżecie) – bez uczenia „nie lubię”."""
+    s = _session(sid)
+    e = _event(body.event_id)
+    with _lock:
+        if s["swipes"].pop(e["id"], None):
+            scoring.learn(s["prefs"], e, True, delta=-1)
+        s.get("visit_dates", {}).pop(e["id"], None)
+        _persist()
+    return {"ok": True, "liked_count": sum(1 for v in s["swipes"].values() if v), "budget": _budget_status(s)}
+
+
+# ---------- budżet i kolizje wybranych ----------
+
+def _liked_in_horizon(s: dict) -> list[dict]:
+    prof = s["profile"]
+    days = {d.isoformat() for d in scoring.horizon_days(prof)}
+    picked = []
+    for eid, liked in s["swipes"].items():
+        if not liked or eid not in EVENTS:
+            continue
+        event = EVENTS[eid]
+        if scoring.flexible_visit(event):
+            visit_day = _liked_visit_date(s, event)
+            if visit_day in days:
+                picked.append({**event, "visit_date": visit_day})
+        elif scoring.in_horizon(event, prof):
+            picked.append(event)
+    return picked
+
+
+def _budget_status(s: dict) -> dict:
+    """Budżet na horyzont (dzień/tydzień) vs. suma cen wybranych w tym czasie + jak wrócić do budżetu."""
+    prof = s["profile"]
+    budget = prof.get("budget")
+    items = []
+    for e in _liked_in_horizon(s):
+        p = scoring.price_for(e, prof)
+        items.append({"id": e["id"], "title": e["title"], "start": e.get("start"), "date": e.get("visit_date") or e.get("date_from"),
+                      "price": p["amount"], "basis": p["basis"]})
+    spent = round(sum(i["price"] for i in items if i["price"]), 2)
+    unknown = sum(1 for i in items if i["price"] is None)
+    over_by = round(spent - budget, 2) if budget is not None and spent > budget else 0
+    fixes = []
+    if over_by:
+        # Najmniejsze zestawy (1–3 wydarzenia) do usunięcia, które wystarczą; preferuj mniej punktów i najmniejszą stratę.
+        paid = [i for i in items if i["price"]][:20]
+        options = []
+        for size in (1, 2, 3):
+            for combo in itertools.combinations(paid, size):
+                saved = round(sum(i["price"] for i in combo), 2)
+                if saved >= over_by:
+                    options.append((size, saved, combo))
+            if options:
+                break
+        options.sort(key=lambda o: (o[0], o[1]))
+        fixes = [{"ids": [i["id"] for i in c], "titles": [i["title"] for i in c], "saves": sv} for _, sv, c in options[:3]]
+    days = scoring.horizon_days(prof)
+    return {"budget": budget, "spent": spent, "left": None if budget is None else round(budget - spent, 2),
+            "over_by": over_by, "unknown_count": unknown, "currency": "PLN",
+            "horizon": {"from": days[0].isoformat(), "to": days[-1].isoformat(), "days": len(days)},
+            "items": sorted(items, key=lambda i: -(i["price"] or 0)), "fixes": fixes}
+
+
+def _conflicts(s: dict, e: dict) -> list[dict]:
+    """Czy nowe wydarzenie nakłada się z innymi wybranymi tego samego dnia – z dojazdem i zapasem jak w planerze."""
+    if not e.get("start"):
+        return []
+    prof = s["profile"]
+    slow = (prof.get("needs") or {}).get("mobility") in ("cane", "wheelchair")
+    buffer_min = 15 if slow else 10
+
+    def span(x: dict):
+        st = planner._dt(x["start"])
+        if x.get("end"):
+            return st, planner._dt(x["end"]), False
+        return st, st + timedelta(minutes=planner.estimate_duration(x)), True
+
+    a_st, a_en, a_est = span(e)
+    out = []
+    for eid, v in s["swipes"].items():
+        o = EVENTS.get(eid)
+        if not v or not o or eid == e["id"] or not o.get("start"):
+            continue
+        b_st, b_en, b_est = span(o)
+        if b_st.date() != a_st.date():
+            continue
+        tr = planner._travel(o, e, slow)
+        travel = planner._travel_minutes(tr)
+        info = {"id": o["id"], "title": o["title"], "start": planner._fmt(b_st), "end": planner._fmt(b_en),
+                "end_estimated": b_est, "travel_min": travel, "travel_estimated": tr is None, "buffer_min": buffer_min}
+        if a_st < b_en and b_st < a_en:
+            out.append({**info, "kind": "overlap"})
+        elif b_en <= a_st:  # tamto wcześniej -> trzeba zdążyć z niego na nowe
+            gap = int((a_st - b_en).total_seconds() // 60)
+            if gap < travel + buffer_min:
+                out.append({**info, "kind": "travel", "order": "before", "gap_min": gap})
+        else:  # nowe wcześniej -> z nowego trzeba zdążyć na tamto
+            gap = int((b_st - a_en).total_seconds() // 60)
+            if gap < travel + buffer_min:
+                out.append({**info, "kind": "travel", "order": "after", "gap_min": gap, "new_end_estimated": a_est})
+    return sorted(out, key=lambda c: c["start"])
+
+
+@app.get("/api/session/{sid}/budget")
+def budget_status(sid: str):
+    return _budget_status(_session(sid))
 
 
 @app.post("/api/session/{sid}/reset_swipes")
@@ -275,6 +448,7 @@ def reset_swipes(sid: str):
     with _lock:
         s["swipes"], s["prefs"] = {}, {}
         s.pop("plan", None)
+        s.pop("visit_dates", None)
         _persist()
     return {"ok": True}
 
@@ -288,10 +462,13 @@ def undo_swipe(sid: str):
             raise HTTPException(409, "Nie ma czego cofnąć")
         eid, liked = list(s["swipes"].items())[-1]  # dict zachowuje kolejność dodawania
         del s["swipes"][eid]
+        s.get("visit_dates", {}).pop(eid, None)
         if eid in EVENTS:
             scoring.learn(s["prefs"], EVENTS[eid], liked, delta=-1)
         _persist()
     event = scoring.annotate(EVENTS[eid], s["profile"]) if eid in EVENTS else None
+    if event:
+        event["visit_date"] = scoring.suggest_visit_date(event, scoring.horizon_days(s["profile"]))
     return {"event_id": eid, "liked": liked, "event": event,
             "liked_count": sum(1 for v in s["swipes"].values() if v)}
 
@@ -299,9 +476,98 @@ def undo_swipe(sid: str):
 @app.get("/api/session/{sid}/liked")
 def liked(sid: str):
     s = _session(sid)
-    items = [scoring.annotate(EVENTS[eid], s["profile"]) for eid, v in s["swipes"].items() if v and eid in EVENTS]
-    items.sort(key=lambda e: (e.get("start") or e.get("date_from") or "9999"))
+    with _lock:
+        items = []
+        for eid, selected in s["swipes"].items():
+            if selected and eid in EVENTS:
+                item = scoring.annotate(EVENTS[eid], s["profile"])
+                item["visit_date"] = _liked_visit_date(s, item)
+                items.append(item)
+    items.sort(key=lambda e: e.get("start") or e.get("visit_date")
+               or (e.get("date_from") if not scoring.flexible_visit(e) else None) or "9999")
     return {"events": items}
+
+
+# ---------- kalendarz: wybrane wydarzenia jako plik .ics (Google / Apple / Outlook) ----------
+
+def _ics_text(v) -> str:
+    return str(v or "").replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\r", "").replace("\n", "\\n")
+
+
+def _ics_fold(line: str) -> list[str]:
+    """RFC 5545: linie max 75 bajtów, kontynuacja zaczyna się spacją."""
+    out, cur = [], ""
+    for ch in line:
+        if len((cur + ch).encode()) > (75 if not out else 74):
+            out.append(cur)
+            cur = ch
+        else:
+            cur += ch
+    out.append(cur)
+    return [out[0]] + [" " + x for x in out[1:]]
+
+
+def _ics_dt(iso: str) -> str:
+    return datetime.fromisoformat(iso).astimezone(transit.TZ).strftime("%Y%m%dT%H%M%S")
+
+
+def _ics_event(e: dict, stamp: str) -> list[str]:
+    lines = ["BEGIN:VEVENT", f"UID:{e['id']}@gdansk-na-dzis", f"DTSTAMP:{stamp}", f"SUMMARY:{_ics_text(e.get('title'))}"]
+    if e.get("start"):
+        lines.append(f"DTSTART;TZID=Europe/Warsaw:{_ics_dt(e['start'])}")
+        if e.get("end"):  # koniec tylko, gdy podaje go źródło – nie zgadujemy długości
+            lines.append(f"DTEND;TZID=Europe/Warsaw:{_ics_dt(e['end'])}")
+    else:  # wystawy itp.: całe dni od–do
+        d0 = datetime.fromisoformat(e["date_from"][:10])
+        d1 = datetime.fromisoformat((e.get("date_to") or e["date_from"])[:10]) + timedelta(days=1)
+        lines += [f"DTSTART;VALUE=DATE:{d0:%Y%m%d}", f"DTEND;VALUE=DATE:{d1:%Y%m%d}"]
+    where = ", ".join(x for x in (e.get("venue_name"), e.get("address")) if x)
+    if where:
+        lines.append(f"LOCATION:{_ics_text(where)}")
+    if e.get("lat") is not None and e.get("lon") is not None:
+        lines.append(f"GEO:{e['lat']};{e['lon']}")
+    desc = (e.get("description") or "")[:600]
+    lines.append(f"DESCRIPTION:{_ics_text((desc + chr(10) + chr(10) if desc else '') + 'Źródło: ' + (e.get('source_url') or ''))}")
+    if e.get("source_url"):
+        lines.append(f"URL:{e['source_url']}")
+    lines.append("END:VEVENT")
+    return lines
+
+
+@app.get("/api/session/{sid}/calendar.ics")
+def calendar_ics(sid: str):
+    """Wybrane („Chcę”) wydarzenia jako kalendarz do zaimportowania w telefonie / Google / Outlook."""
+    s = _session(sid)
+    evs = [EVENTS[eid] for eid, v in s["swipes"].items() if v and eid in EVENTS and (EVENTS[eid].get("start") or EVENTS[eid].get("date_from"))]
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Gdansk na dzis//PL", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+             "X-WR-CALNAME:Gdańsk na dziś", "X-WR-TIMEZONE:Europe/Warsaw",
+             "BEGIN:VTIMEZONE", "TZID:Europe/Warsaw",
+             "BEGIN:STANDARD", "DTSTART:19701025T030000", "RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU", "TZOFFSETFROM:+0200", "TZOFFSETTO:+0100", "TZNAME:CET", "END:STANDARD",
+             "BEGIN:DAYLIGHT", "DTSTART:19700329T020000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU", "TZOFFSETFROM:+0100", "TZOFFSETTO:+0200", "TZNAME:CEST", "END:DAYLIGHT",
+             "END:VTIMEZONE"]
+    for e in evs:
+        lines += _ics_event(e, stamp)
+    lines.append("END:VCALENDAR")
+    body = "\r\n".join(x for ln in lines for x in _ics_fold(ln)) + "\r\n"
+    return Response(body, media_type="text/calendar; charset=utf-8",
+                    headers={"Content-Disposition": 'attachment; filename="gdansk-na-dzis.ics"'})
+
+
+class VisitDateIn(BaseModel):
+    visit_date: date
+
+
+@app.put("/api/session/{sid}/liked/{eid}/visit-date")
+def set_visit_date(sid: str, eid: str, body: VisitDateIn):
+    s = _session(sid)
+    with _lock:
+        if not s["swipes"].get(eid):
+            raise HTTPException(409, "Wydarzenie nie jest zapisane")
+        day = _validate_visit_date(_event(eid), body.visit_date)
+        s.setdefault("visit_dates", {})[eid] = day
+        _persist()
+    return {"visit_date": day}
 
 
 # ---------- plan (stan po stronie serwera, żeby UI i agent głosowy widzieli to samo) ----------
@@ -311,14 +577,29 @@ def _plan_state(s: dict) -> dict:
     st.setdefault("kind", "day")
     st.setdefault("exclude_ids", [])
     st.setdefault("overrides", {})
+    st.setdefault("pinned_ids", [])  # „Zamiast tego możesz” – wybór użytkownika ma pierwszeństwo (#27)
+    st.setdefault("rain_mode", False)
+    st.setdefault("date", None)  # dzień z horyzontu, dla którego układamy plan (None = pierwszy)
     s["plan"] = st
     return st
+
+
+def _plan_day(s: dict) -> str:
+    days = [d.isoformat() for d in scoring.horizon_days(s["profile"])]
+    sel = _plan_state(s).get("date")
+    return sel if sel in days else days[0]
 
 
 def _effective_profile(s: dict) -> dict:
     prof = copy.deepcopy(s["profile"])
     o = _plan_state(s)["overrides"]
     when = prof.setdefault("when", {})
+    sel = _plan_day(s)
+    if sel != when.get("date"):
+        # inny dzień niż pierwszy: „od teraz” dotyczy tylko dzisiaj
+        if when.get("from") and sel != datetime.now(scoring.TZ).date().isoformat() and when.get("slot") == "now":
+            when["from"] = "08:00"
+    when["date"], when["days"] = sel, 1
     if o.get("from"):
         when["from"] = o["from"]
     if o.get("to"):
@@ -336,10 +617,16 @@ def _build(s: dict) -> dict:
     st = _plan_state(s)
     liked_events = [EVENTS[eid] for eid, v in s["swipes"].items() if v and eid in EVENTS]
     unseen = [e for eid, e in EVENTS.items() if eid not in s["swipes"]]
+    o = st["overrides"]
+    # Budżet z profilu: tylko informujemy (użytkownik decyduje). „Taniej”/„za darmo”/„dopasuj”: planer sam dopasowuje.
+    fit = bool(o.get("fit_budget") or "budget" in o or o.get("free_only"))
     plan = planner.build_plan(liked_events, _effective_profile(s), s["prefs"], kind=st["kind"],
-                              exclude_ids=set(st["exclude_ids"]), extra_pool=unseen)
+                              exclude_ids=set(st["exclude_ids"]), extra_pool=unseen, fit_budget=fit,
+                              pinned_ids=set(st["pinned_ids"]), rain_mode=bool(st.get("rain_mode")))
+    plan["horizon"] = [d.isoformat() for d in scoring.horizon_days(s["profile"])]
+    plan["budget_status"] = _budget_status(s)
     plan["state"] = {
-        "kind": st["kind"], "overrides": st["overrides"],
+        "kind": st["kind"], "overrides": st["overrides"], "date": _plan_day(s), "rain_mode": bool(st.get("rain_mode")),
         "excluded": [{"id": i, "title": EVENTS[i]["title"]} for i in st["exclude_ids"] if i in EVENTS],
     }
     return plan
@@ -347,7 +634,8 @@ def _build(s: dict) -> dict:
 
 class PlanIn(BaseModel):
     kind: Optional[str] = None  # day | evening; None = bez zmiany
-
+    date: Optional[str] = None  # YYYY-MM-DD z horyzontu; None = bez zmiany
+    rain_mode: Optional[bool] = None
 
 @app.post("/api/session/{sid}/plan")
 def make_plan(sid: str, body: PlanIn = PlanIn()):
@@ -357,10 +645,35 @@ def make_plan(sid: str, body: PlanIn = PlanIn()):
         if body.kind not in ("day", "evening"):
             raise HTTPException(400, "kind musi być 'day' albo 'evening'")
         _plan_state(s)["kind"] = body.kind
+    if body.date is not None:
+        if body.rain_mode is not None:
+            _plan_state(s)["rain_mode"] = body.rain_mode
+        if body.date not in [d.isoformat() for d in scoring.horizon_days(s["profile"])]:
+            raise HTTPException(400, "Dzień spoza horyzontu planowania")
+        _plan_state(s)["date"] = body.date
     plan = _build(s)
     with _lock:
         _persist()
     return plan
+
+
+@app.get("/api/session/{sid}/week")
+def plan_week(sid: str):
+    """plan_week – przegląd horyzontu: dla każdego dnia ile punktów zmieści się w planie i za ile."""
+    s = _session(sid)
+    st = _plan_state(s)
+    liked_events = [EVENTS[eid] for eid, v in s["swipes"].items() if v and eid in EVENTS]
+    days = []
+    saved = st.get("date")
+    for d in scoring.horizon_days(s["profile"]):
+        st["date"] = d.isoformat()
+        summary = planner.build_plan(liked_events, _effective_profile(s), s["prefs"], kind=st["kind"],
+                                     exclude_ids=set(st["exclude_ids"]), summary_only=True,
+                                     pinned_ids=set(st["pinned_ids"]))
+        days.append(summary)
+    st["date"] = saved
+    total = round(sum(d["cost"]["total_known"] for d in days), 2)
+    return {"days": days, "total_known": total, "budget_status": _budget_status(s)}
 
 
 @app.post("/api/plan_evening/{sid}")
@@ -424,8 +737,17 @@ def modify_plan(sid: str, body: ModifyIn):
             plan = _build(s)
             o = st["overrides"]
             if kind == "reset":
-                st["exclude_ids"], st["overrides"] = [], {}
+                st["exclude_ids"], st["overrides"], st["pinned_ids"], st["rain_mode"] = [], {}, [], False
                 applied.append({"op": "reset"})
+            elif kind == "swap":
+                # „Zamiast tego możesz: X” (#27): X dostaje pierwszeństwo, a punkt, z którym koliduje, wypada
+                keep, drop = _event(op["keep"]), _event(op["drop"])
+                if keep["id"] in st["exclude_ids"]:
+                    st["exclude_ids"].remove(keep["id"])
+                if drop["id"] not in st["exclude_ids"]:
+                    st["exclude_ids"].append(drop["id"])
+                st["pinned_ids"] = [i for i in st["pinned_ids"] if i != drop["id"]] + [keep["id"]]
+                applied.append({"op": "swap", "title": drop["title"], "new_title": keep["title"]})
             elif kind == "near":
                 travels = [e["travel"]["minutes"] for e in _planned_events(plan) if e.get("travel")]
                 current = o.get("max_travel_min") or (max(travels) if travels else 25)
@@ -475,6 +797,9 @@ def modify_plan(sid: str, body: ModifyIn):
                     applied.append({"op": "replace", "title": e["title"], "new_title": new["title"]})
                 else:
                     applied.append({"op": "replace_none", "title": e["title"]})
+            elif kind == "fit_budget":
+                o["fit_budget"] = True
+                applied.append({"op": "fit_budget"})
             elif kind == "add":
                 if plan["suggestions"]:
                     new = plan["suggestions"][0]["event"]
@@ -482,8 +807,53 @@ def modify_plan(sid: str, body: ModifyIn):
                     applied.append({"op": "add", "title": new["title"]})
                 else:
                     applied.append({"op": "add_none"})
+            elif kind == "rain":
+                st["rain_mode"] = bool(op.get("value", True))
+                applied.append({"op": "rain", "value": st["rain_mode"]})
+            elif kind == "swap_event":
+                rem_id, add_id = op.get("remove_id"), op.get("add_id")
+                if rem_id and rem_id in EVENTS and rem_id not in st["exclude_ids"]:
+                    st["exclude_ids"].append(rem_id)
+                if add_id and add_id in EVENTS:
+                    if add_id in st["exclude_ids"]:
+                        st["exclude_ids"].remove(add_id)
+                    _like(s, add_id)
+                    applied.append({
+                        "op": "replace",
+                        "title": EVENTS[rem_id]["title"] if rem_id in EVENTS else "",
+                        "new_title": EVENTS[add_id]["title"],
+                    })
+                else:
+                    applied.append({"op": "not_found", "value": add_id})
         _persist()
-    return {"understood": True, "applied": applied, "plan": _build(s)}
+    return {
+        "understood": True,
+        "applied": applied,
+        "plan": _build(s),
+        "liked_count": sum(1 for v in s["swipes"].values() if v),
+    }
+
+@app.get("/api/events")
+def events_on_map(days: int = 1, offset: int = 0, sid: Optional[str] = None):
+    """Mapa „Odkrywaj”: wydarzenia z ostatniego snapshotu w oknie dni [dziś+offset, +days).
+
+    Bez sesji też działa. Z sesją dolicza dojazd z punktu startowego użytkownika.
+    """
+    prof = SESSIONS.get(sid, {}).get("profile", {}) if sid else {}
+    first = datetime.now(scoring.TZ).date() + timedelta(days=max(0, offset))
+    span = [first + timedelta(days=i) for i in range(max(1, min(days, 14)))]
+    out = []
+    for e in EVENTS.values():
+        if not any(scoring.occurs_on(e, d) for d in span):
+            continue
+        a = scoring.annotate(e, prof)
+        a["visit_date"] = scoring.suggest_visit_date(e, span)
+        if a.get("description"):
+            a["description"] = a["description"][:400]
+        out.append(a)
+    out.sort(key=lambda e: (e.get("start") or e.get("date_from") or "9999"))
+    return {"from": first.isoformat(), "days": len(span), "count": len(out),
+            "with_location": sum(1 for e in out if e.get("lat") is not None), "events": out}
 
 
 @app.get("/api/events/{eid}")
@@ -517,6 +887,39 @@ def travel_time(from_lat: float, from_lon: float, to_lat: float, to_lon: float,
     return leg
 
 
+# ---------- asystent głosowy ElevenLabs ----------
+# Klucz API zostaje na serwerze. Przeglądarka dostaje tylko jednorazowy podpisany adres rozmowy
+# (agent prywatny) albo samo ID agenta (agent publiczny, gdy nie ma klucza).
+ELEVEN_API = "https://api.elevenlabs.io/v1/convai/conversation/get-signed-url"
+
+
+def _eleven_env() -> tuple[str, str]:
+    return (os.getenv("ELEVENLABS_API_KEY") or "").strip(), (os.getenv("ELEVENLABS_AGENT_ID") or "").strip()
+
+
+@app.get("/api/voice/config")
+def voice_config():
+    key, agent = _eleven_env()
+    return {"configured": bool(agent), "auth": "signed" if key and agent else ("public" if agent else None)}
+
+
+@app.get("/api/voice/session")
+def voice_session():
+    key, agent = _eleven_env()
+    if not agent:
+        raise HTTPException(503, "Asystent nieskonfigurowany: brak ELEVENLABS_AGENT_ID w .env")
+    if not key:
+        return {"agent_id": agent}
+    try:
+        r = httpx.get(ELEVEN_API, params={"agent_id": agent}, headers={"xi-api-key": key}, timeout=10)
+    except httpx.HTTPError as ex:
+        raise HTTPException(502, f"ElevenLabs niedostępny: {ex.__class__.__name__}")
+    if r.status_code != 200:
+        # nie przekazujemy dalej szczegółów odpowiedzi (mogą zawierać dane konta)
+        raise HTTPException(502, f"ElevenLabs odrzucił żądanie (HTTP {r.status_code}) – sprawdź klucz i ID agenta")
+    return {"signed_url": r.json().get("signed_url")}
+
+
 @app.get("/api/geocode")
 def geocode(q: str):
     """Punkt startowy wpisany ręcznie (przystanek / adres) -> współrzędne z Nominatim (tylko Gdańsk)."""
@@ -543,3 +946,15 @@ app.mount("/static", StaticFiles(directory=FRONTEND), name="static")
 @app.get("/")
 def index():
     return FileResponse(FRONTEND / "index.html")
+
+@app.get("/api/weather")
+def weather_endpoint(date: Optional[str] = None, lat: Optional[float] = None, lon: Optional[float] = None,
+                     from_hour: Optional[int] = None, to_hour: Optional[int] = None):
+    """weather – prognoza godzinowa (Open-Meteo) dla Gdańska. Narzędzie dla UI i agenta ElevenLabs."""
+    day = date or datetime.now(transit.TZ).date().isoformat()
+    w = weather.get_day(day, lat=lat, lon=lon)
+    if w.get("available") and (from_hour is not None or to_hour is not None):
+        lo = 0 if from_hour is None else from_hour
+        hi = 23 if to_hour is None else to_hour
+        w = {**w, "hours": {k: v for k, v in w["hours"].items() if lo <= int(k) <= hi}}
+    return w

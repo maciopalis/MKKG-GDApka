@@ -14,6 +14,7 @@ Operacje:
   {"op": "replace", "target": ...}     – zamień X na coś innego w tym samym czasie
   {"op": "add"}                        – dodaj coś w wolny czas
   {"op": "reset"}
+  {"op": "fit_budget"}                 – ułóż plan w budżecie (planer sam pomija najdroższe)
 """
 from __future__ import annotations
 
@@ -99,4 +100,9 @@ def parse(command: str) -> list[dict]:
 
     if _has(t, "dodaj", "wiecej", "cos jeszcze", "add", "more", "додай", "більше"):
         ops.append({"op": "add"})
+
+    if _has(t, "bez deszczu", "slonce", "no rain", "sunny", "без дощу"):
+        ops.append({"op": "rain", "value": False})
+    elif _has(t, "deszcz", "pada", "plan b", "pod dachem", "rain", "indoor", "дощ", "приміщ"):
+        ops.append({"op": "rain", "value": True})
     return ops

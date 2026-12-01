@@ -1,6 +1,27 @@
 {
+"107 Ogarna, Gdańsk": {
+"display_name": "107 Ogarna, 107D, Ogarna, Główne Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-826, Polska",
+"district": "Śródmieście",
+"lat": 54.3483589,
+"lon": 18.6513834,
+"osm_url": "https://www.openstreetmap.org/node/6469784279"
+},
+"Absinthe, Gdańsk": {
+"display_name": "Café Absinthe, 2, Świętego Ducha, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-834, Polska",
+"district": "Śródmieście",
+"lat": 54.3514099,
+"lon": 18.6487535,
+"osm_url": "https://www.openstreetmap.org/node/4381855148"
+},
 "Akademia Ateneum, ul. 3 Maja 25A, Gdańsk, Gdańsk": null,
 "Akademia Muzyczna im. S. Moniuszki, Gdańsk": null,
+"Akademia Muzyczna, Gdańsk": {
+"display_name": "Akademia Muzyczna, Podwale Przedmiejskie, Długie Ogrody, Śródmieście, Gdańsk, województwo pomorskie, 80-745, Polska",
+"district": "Śródmieście",
+"lat": 54.344673,
+"lon": 18.6646598,
+"osm_url": "https://www.openstreetmap.org/node/1925302732"
+},
 "Akademia Sztuk Pięknych, 80-836 Gdańsk": {
 "display_name": "Akademia Sztuk Pięknych, 6, Targ Węglowy, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-836, Polska",
 "district": "Śródmieście",
@@ -38,6 +59,36 @@
 "lon": 18.5570013,
 "osm_url": "https://www.openstreetmap.org/node/3799308531"
 },
+"B90, Gdańsk": {
+"display_name": "B90, 80, Elektryków, Drewnica, Młode Miasto, Młyniska, Gdańsk, województwo pomorskie, 80-863, Polska",
+"district": "Młyniska",
+"lat": 54.3645609,
+"lon": 18.648474,
+"osm_url": "https://www.openstreetmap.org/node/4398786717"
+},
+"Baptyści - Drugi Zbór, Gdańsk": null,
+"Basta Center Shop, Gdańsk": null,
+"Bazylika Mariacka, Gdańsk": {
+"display_name": "Bazylika Mariacka, 5, Podkramarska, Zamczysko, Główne Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-834, Polska",
+"district": "Śródmieście",
+"lat": 54.3498079,
+"lon": 18.6530094,
+"osm_url": "https://www.openstreetmap.org/way/46426385"
+},
+"Biblioteka Gdańska PAN, Gdańsk": {
+"display_name": "Biblioteka Gdańska PAN, Wałowa, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-855, Polska",
+"district": "Śródmieście",
+"lat": 54.3583645,
+"lon": 18.6496136,
+"osm_url": "https://www.openstreetmap.org/node/3065383825"
+},
+"Biblioteka Oliwska, Gdańsk": {
+"display_name": "Biblioteka Oliwska, Opata Jacka Rybińskiego, Oliwa, Gdańsk, województwo pomorskie, 80-320, Polska",
+"district": "Oliwa",
+"lat": 54.4098014,
+"lon": 18.5641948,
+"osm_url": "https://www.openstreetmap.org/node/2669322593"
+},
 "Brzeźno, Gdańsk": {
 "display_name": "Brzeźno, Gdańsk, województwo pomorskie, Polska",
 "district": "Brzeźno",
@@ -52,12 +103,26 @@
 "lon": 18.5676576,
 "osm_url": "https://www.openstreetmap.org/relation/2642942"
 },
+"CH Osowa, Gdańsk": {
+"display_name": "Spacerowa, Rynarzewo, Oliwa, Gdańsk, województwo pomorskie, 80-328, Polska",
+"district": "Oliwa",
+"lat": 54.4214375,
+"lon": 18.515447,
+"osm_url": "https://www.openstreetmap.org/way/19788989"
+},
 "CK Bowling, Gdańsk": {
 "display_name": "CK Bowling, Aresa, Olimp, Kowale, gmina Kolbudy, powiat gdański, województwo pomorskie, 80-180, Polska",
 "district": "Olimp",
 "lat": 54.3110893,
 "lon": 18.5675018,
 "osm_url": "https://www.openstreetmap.org/node/14098952348"
+},
+"CONRADINUM, Gdańsk": {
+"display_name": "Conradinum, Grzegorza Piramowicza, Wrzeszcz Górny, Gdańsk, województwo pomorskie, 80-218, Polska",
+"district": "Wrzeszcz Górny",
+"lat": 54.3749432,
+"lon": 18.6233949,
+"osm_url": "https://www.openstreetmap.org/node/13702562780"
 },
 "Chełm, Gdańsk": {
 "display_name": "Chełm, Gdańsk, województwo pomorskie, Polska",
@@ -80,6 +145,21 @@
 "lon": 18.6568577,
 "osm_url": "https://www.openstreetmap.org/way/97338426"
 },
+"Cinema1, Gdańsk": {
+"display_name": "Cinema1, Franciszka Rakoczego, Nowolipie, Siedlce, Gdańsk, województwo pomorskie, 80-163, Polska",
+"district": "Siedlce",
+"lat": 54.3517876,
+"lon": 18.5941803,
+"osm_url": "https://www.openstreetmap.org/node/4450623606"
+},
+"Compass, Gdańsk": null,
+"Cooltura Okopowa 7, Gdańsk": {
+"display_name": "Cooltura, 7, Okopowa, Piaskownia, Stare Przedmieście, Śródmieście, Gdańsk, województwo pomorskie, 80-748, Polska",
+"district": "Śródmieście",
+"lat": 54.3487927,
+"lon": 18.6466252,
+"osm_url": "https://www.openstreetmap.org/node/4278850517"
+},
 "Cystersów 18, Gdańsk": {
 "display_name": "Pałac Opatów, 18, Cystersów, Oliwa, Gdańsk, województwo pomorskie, 80-330, Polska",
 "district": "Oliwa",
@@ -94,6 +174,13 @@
 "lon": 18.5592971,
 "osm_url": "https://www.openstreetmap.org/way/103801306"
 },
+"Czułosfera, Gdańsk": {
+"display_name": "Czułosfera, 37, Zeusa, Osowa, Gdańsk, województwo pomorskie, 80-299, Polska",
+"district": "Osowa",
+"lat": 54.4248334,
+"lon": 18.4657535,
+"osm_url": "https://www.openstreetmap.org/node/12229850301"
+},
 "Człuchowska 6, Gdańsk": {
 "display_name": "6, Człuchowska, Ujeścisko, Ujeścisko - Łostowice, Gdańsk, województwo pomorskie, 80-180, Polska",
 "district": "Ujeścisko - Łostowice",
@@ -101,12 +188,55 @@
 "lon": 18.5831406,
 "osm_url": "https://www.openstreetmap.org/way/155249960"
 },
+"Designer Outlet Gdańsk, Gdańsk": {
+"display_name": "Designer Outlet Gdańsk, 8, Przywidzka, Rębowo, Jasień, Gdańsk, województwo pomorskie, 80-174, Polska",
+"district": "Jasień",
+"lat": 54.319661,
+"lon": 18.5522176,
+"osm_url": "https://www.openstreetmap.org/way/111609684"
+},
 "Doki 4, Gdańsk": {
 "display_name": "Doki 4, 4, Doki, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-863, Polska",
 "district": "Śródmieście",
 "lat": 54.3601941,
 "lon": 18.6498037,
 "osm_url": "https://www.openstreetmap.org/node/5809343599"
+},
+"Dom Kultury Młyniec, Gdańsk": {
+"display_name": "Dom Kultury Młyniec, 3, Pilotów, Zaspa-Młyniec, Gdańsk, województwo pomorskie, 80-460, Polska",
+"district": "Zaspa-Młyniec",
+"lat": 54.3924531,
+"lon": 18.5970889,
+"osm_url": "https://www.openstreetmap.org/node/4959490871"
+},
+"Dom Literatury w Gdańsku, Gdańsk": {
+"display_name": "Dom Literatury w Gdańsku, 35, Długa, Bystra, gmina Pruszcz Gdański, powiat gdański, województwo pomorskie, 80-711, Polska",
+"district": null,
+"lat": 54.3043237,
+"lon": 18.7611845,
+"osm_url": "https://www.openstreetmap.org/node/13647101001"
+},
+"Dom Sąsiedzki Hombanda, Gdańsk": null,
+"Dom sąsiedzki Zakopianka, Gdańsk": {
+"display_name": "Dom Sąsiedzki „Zakopianka”, Zakopiańska, Kolonia Wyżyny, Siedlce, Gdańsk, województwo pomorskie, 80-139, Polska",
+"district": "Siedlce",
+"lat": 54.3498031,
+"lon": 18.6212659,
+"osm_url": "https://www.openstreetmap.org/node/6740102696"
+},
+"Dom sąsiedzki, Gdańsk": {
+"display_name": "Dom Sąsiedzki, Gościnna, Ptaszniki, Orunia, Orunia - Święty Wojciech - Lipce, Gdańsk, województwo pomorskie, 80-032, Polska",
+"district": "Orunia - Święty Wojciech - Lipce",
+"lat": 54.3241382,
+"lon": 18.6335142,
+"osm_url": "https://www.openstreetmap.org/way/1029114542"
+},
+"Drizzly Grizzly, Gdańsk": {
+"display_name": "Drizzly Grizzly, Elektryków, Ulica Elektryków, Młode Miasto, Młyniska, Gdańsk, województwo pomorskie, 80-864, Polska",
+"district": "Młyniska",
+"lat": 54.3648187,
+"lon": 18.6484322,
+"osm_url": "https://www.openstreetmap.org/node/8982967062"
 },
 "Duża Scena w Gdańsku oraz Scena Kameralna w Sopocie, Gdańsk": null,
 "Duża Scena w Gdańsku, Gdańsk": null,
@@ -131,6 +261,13 @@
 "lon": 18.6307857,
 "osm_url": "https://www.openstreetmap.org/way/1309966161"
 },
+"Dwór Bractwa Św. Jerzego, Gdańsk": {
+"display_name": "Dwór Bractwa św. Jerzego, 27, Targ Węglowy, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-836, Polska",
+"district": "Śródmieście",
+"lat": 54.3498055,
+"lon": 18.648024,
+"osm_url": "https://www.openstreetmap.org/way/60064083"
+},
 "Dziedziniec Klasztoru OO. Dominikanów w Gdańsku, ul. Świętojańska 72 (przejście na dziedziniec od ulicy Pańskiej), Gdańsk": null,
 "Długa 35, Gdańsk": {
 "display_name": "Lwi Zamek, 35, Długa, Główne Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-827, Polska",
@@ -138,6 +275,13 @@
 "lat": 54.3486825,
 "lon": 18.6517581,
 "osm_url": "https://www.openstreetmap.org/way/60064079"
+},
+"Długa 4, Gdańsk": {
+"display_name": "4, Długa, Główne Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-827, Polska",
+"district": "Śródmieście",
+"lat": 54.3494245,
+"lon": 18.6483807,
+"osm_url": "https://www.openstreetmap.org/way/96619094"
 },
 "Długa, Gdańsk": {
 "display_name": "Długa, Główne Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-801, Polska",
@@ -160,6 +304,8 @@
 "lon": 18.6543301,
 "osm_url": "https://www.openstreetmap.org/way/143317482"
 },
+"Długi Targ, przy Gdańskiej Choince, Gdańsk": null,
+"ECHO SFERA, Gdańsk": null,
 "Elektryków 1, Gdańsk": {
 "display_name": "Elektryków, Drewnica, Młode Miasto, Młyniska, Gdańsk, województwo pomorskie, 80-864, Polska",
 "district": "Młyniska",
@@ -188,6 +334,27 @@
 "lon": 18.6494189,
 "osm_url": "https://www.openstreetmap.org/way/179780270"
 },
+"Europejskie Centrum..., Gdańsk": {
+"display_name": "Europejskie Centrum Solidarności, 1, Plac Solidarności, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-863, Polska",
+"district": "Śródmieście",
+"lat": 54.3613609,
+"lon": 18.6494189,
+"osm_url": "https://www.openstreetmap.org/way/179780270"
+},
+"Festoria, Gdańsk": {
+"display_name": "Festoria, Jana Sobieskiego, Królewska Dolina, Wrzeszcz Górny, Gdańsk, województwo pomorskie, 80-216, Polska",
+"district": "Wrzeszcz Górny",
+"lat": 54.3671284,
+"lon": 18.6126512,
+"osm_url": "https://www.openstreetmap.org/node/13479431313"
+},
+"Filharmonia Bałtycka, Gdańsk": {
+"display_name": "Polska Filharmonia Bałtycka im. Fryderyka Chopina, 1, Ołowianka, Zamczysko, Ołowianka, Śródmieście, Gdańsk, województwo pomorskie, 80-751, Polska",
+"district": "Śródmieście",
+"lat": 54.352477,
+"lon": 18.659703,
+"osm_url": "https://www.openstreetmap.org/way/67810598"
+},
 "Forum Gdańsk, Gdańsk": {
 "display_name": "Forum Gdańsk, 7, Targ Sienny, Piaskownia, Biskupia Górka, Śródmieście, Gdańsk, województwo pomorskie, 80-806, Polska",
 "district": "Śródmieście",
@@ -209,10 +376,64 @@
 "lon": 18.5929599,
 "osm_url": "https://www.openstreetmap.org/way/88386558"
 },
+"Fundacja Akademia Molki, Gdańsk": null,
 "Fundacja LEKKOŚĆ, ul. Wita Stwosza 23 (III p.), Gdańsk Oliwa, Gdańsk": null,
+"Fundacja Lekkość, Gdańsk": null,
+"Fundacja Palma, Gdańsk": {
+"display_name": "Fundacja Palma, Jaśkowa Dolina, Wrzeszcz Górny, Gdańsk, województwo pomorskie, 80-247, Polska",
+"district": "Wrzeszcz Górny",
+"lat": 54.3769735,
+"lon": 18.6083447,
+"osm_url": "https://www.openstreetmap.org/node/13019617292"
+},
 "GAK Plama, GAK Gama, GAK Winda, Gdańsk": null,
+"GAK, Gdańsk": {
+"display_name": "Gdański Archipelag Kultury, Dworcowa, Ptaszniki, Orunia, Orunia - Święty Wojciech - Lipce, Gdańsk, województwo pomorskie, 80-026, Polska",
+"district": "Orunia - Święty Wojciech - Lipce",
+"lat": 54.325471,
+"lon": 18.6337928,
+"osm_url": "https://www.openstreetmap.org/way/1097634335"
+},
 "GAK. Dom Sztuki, ul. Stryjewskiego 25, Gdańsk": null,
 "GAK. Scena Muzyczna, ul. Nowiny 2B, Gdańsk Orunia, Gdańsk": null,
+"GAK. Scena Muzyczna, ul. Nowiny 2B, Gdańsk, Gdańsk": null,
+"GAK. Scena Muzyczna, ul. Nowiny 2b, Gdańsk, Gdańsk": null,
+"GAK. Stacja Orunia, Gdańsk": null,
+"GAK. Stacja Orunia, ul. Dworcowa 9, Gdańsk, Gdańsk": null,
+"GAK. Winda, Gdańsk": null,
+"GCSW Jaskółcza, Gdańsk": null,
+"GCSW Piwna, Gdańsk": null,
+"GCSW Powroźnicza, Gdańsk": null,
+"GCSW Szeroka, Gdańsk": null,
+"GTPS, Gdańsk": null,
+"Gabriela Narutowicza 11/12, Gdańsk": {
+"display_name": "Gmach Główny, 11/12, Gabriela Narutowicza, Wrzeszcz Górny, Gdańsk, województwo pomorskie, 80-233, Polska",
+"district": "Wrzeszcz Górny",
+"lat": 54.3714192,
+"lon": 18.6192758,
+"osm_url": "https://www.openstreetmap.org/way/88442684"
+},
+"Galeria Metropolia, Gdańsk": {
+"display_name": "Galeria Metropolia, 4, Jana Kilińskiego, Kuźniczki, Wrzeszcz Dolny, Gdańsk, województwo pomorskie, 80-452, Polska",
+"district": "Wrzeszcz Dolny",
+"lat": 54.3828306,
+"lon": 18.6052177,
+"osm_url": "https://www.openstreetmap.org/way/405799076"
+},
+"Galeria Przymorze, Gdańsk": {
+"display_name": "Galeria Przymorze, 1, Obrońców Wybrzeża, Przymorze Wielkie, Gdańsk, województwo pomorskie, 80-398, Polska",
+"district": "Przymorze Wielkie",
+"lat": 54.4098101,
+"lon": 18.5918135,
+"osm_url": "https://www.openstreetmap.org/way/88405401"
+},
+"Gama, Gdańsk": {
+"display_name": "Gama, 10, Jana Heweliusza, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-890, Polska",
+"district": "Śródmieście",
+"lat": 54.3553636,
+"lon": 18.647892,
+"osm_url": "https://www.openstreetmap.org/node/5431459617"
+},
 "Garncarska 18/20, Gdańsk": {
 "display_name": "Kot, 18/20, Garncarska, Grodzisko, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-894, Polska",
 "district": "Śródmieście",
@@ -226,6 +447,20 @@
 "lat": 54.352948,
 "lon": 18.646973,
 "osm_url": "https://www.openstreetmap.org/way/96595799"
+},
+"Garnizon, Gdańsk": {
+"display_name": "Garnizon, Wrzeszcz Górny, Gdańsk, województwo pomorskie, Polska",
+"district": "Wrzeszcz Górny",
+"lat": 54.3845063,
+"lon": 18.5928283,
+"osm_url": "https://www.openstreetmap.org/relation/17995285"
+},
+"Gdańska Galeria Fotografii, Gdańsk": {
+"display_name": "Gdańska Galeria Fotografii, Stefana Jaracza, Stare Miasto, Młyniska, Gdańsk, województwo pomorskie, 80-864, Polska",
+"district": "Młyniska",
+"lat": 54.363216,
+"lon": 18.6478733,
+"osm_url": "https://www.openstreetmap.org/node/13866026695"
 },
 "Gdański Archipelag Kultury, Gdańsk": {
 "display_name": "Gdański Archipelag Kultury, Dworcowa, Ptaszniki, Orunia, Orunia - Święty Wojciech - Lipce, Gdańsk, województwo pomorskie, 80-026, Polska",
@@ -241,6 +476,7 @@
 "lon": 18.6479094,
 "osm_url": "https://www.openstreetmap.org/relation/10669626"
 },
+"Good Time, Gdańsk": null,
 "Gradowa 6, Gdańsk": {
 "display_name": "6, Gradowa, Grodzisko, Nowe Ogrody, Śródmieście, Gdańsk, województwo pomorskie, 80-802, Polska",
 "district": "Śródmieście",
@@ -255,6 +491,13 @@
 "lon": 18.6410916,
 "osm_url": "https://www.openstreetmap.org/way/256960867"
 },
+"Grid Arthub, Gdańsk": {
+"display_name": "Grid Arthub, Stolarzy, Drewnica, Młode Miasto, Młyniska, Gdańsk, województwo pomorskie, 80-866, Polska",
+"district": "Młyniska",
+"lat": 54.3642174,
+"lon": 18.6455536,
+"osm_url": "https://www.openstreetmap.org/node/8830000647"
+},
 "Grid Arthub, ul. Niterów 3, Gdańsk": null,
 "Grzegorza Piramowicza 1/2, Gdańsk": {
 "display_name": "1/2, Grzegorza Piramowicza, Wrzeszcz Górny, Gdańsk, województwo pomorskie, 80-218, Polska",
@@ -263,6 +506,13 @@
 "lon": 18.6219222,
 "osm_url": "https://www.openstreetmap.org/way/88604899"
 },
+"Góra Gradowa, Gdańsk": {
+"display_name": "Góra Gradowa, Gdańsk, województwo pomorskie, 80-802, Polska",
+"district": null,
+"lat": 54.357641,
+"lon": 18.6402587,
+"osm_url": "https://www.openstreetmap.org/node/1902129321"
+},
 "Główne Miasto, Gdańsk": {
 "display_name": "Główne Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-828, Polska",
 "district": "Śródmieście",
@@ -270,8 +520,54 @@
 "lon": 18.6534817,
 "osm_url": "https://www.openstreetmap.org/node/2905346862"
 },
+"Hala OLIVIA, Gdańsk": {
+"display_name": "Hala Olivia, 470, Aleja Grunwaldzka, Olivia Centre, Oliwa, Gdańsk, województwo pomorskie, 80-309, Polska",
+"district": "Oliwa",
+"lat": 54.4011075,
+"lon": 18.5713193,
+"osm_url": "https://www.openstreetmap.org/way/88488456"
+},
+"Hala Targowa, Gdańsk": {
+"display_name": "Гандлёвая гала, 1/2, Plac Dominikański, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-844, Polska",
+"district": "Śródmieście",
+"lat": 54.3527658,
+"lon": 18.6520316,
+"osm_url": "https://www.openstreetmap.org/way/256592642"
+},
 "Hala Targowa, Plac Dominikański 1, Gdańsk, Gdańsk": null,
+"Hard Rock Cafe, Gdańsk": {
+"display_name": "Hard Rock Cafe, Długi Targ, Główne Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-828, Polska",
+"district": "Śródmieście",
+"lat": 54.3484268,
+"lon": 18.6542315,
+"osm_url": "https://www.openstreetmap.org/node/2952400308"
+},
+"Helios Forum Gdańsk, Gdańsk": null,
+"Helios Metropolia, Gdańsk": null,
+"Hevelianum, Gdańsk": {
+"display_name": "Hevelianum, 10, Gradowa, Grodzisko, Nowe Ogrody, Śródmieście, Gdańsk, województwo pomorskie, 80-802, Polska",
+"district": "Śródmieście",
+"lat": 54.3564109,
+"lon": 18.6388477,
+"osm_url": "https://www.openstreetmap.org/node/4394419589"
+},
+"Hotel Arkon Park, Gdańsk": {
+"display_name": "Arkon Park, 10, Śląska, Przymorze Małe, Gdańsk, województwo pomorskie, 80-384, Polska",
+"district": "Przymorze Małe",
+"lat": 54.4060868,
+"lon": 18.5762612,
+"osm_url": "https://www.openstreetmap.org/way/289166295"
+},
+"I Like Chopin, Gdańsk": null,
+"Imprezy malarskie, Gdańsk": null,
 "Inkubator Starter, Gdańsk": null,
+"Instytut Kultury Miejskiej, Gdańsk": {
+"display_name": "Instytut Kultury Miejskiej, 11, Targ Rakowy, Piaskownia, Biskupia Górka, Śródmieście, Gdańsk, województwo pomorskie, 80-806, Polska",
+"district": "Śródmieście",
+"lat": 54.3504754,
+"lon": 18.644728,
+"osm_url": "https://www.openstreetmap.org/node/11214962493"
+},
 "Instytut Kultury Miejskiej, Targ Rakowy 11, Gdańsk, Gdańsk": null,
 "Jana III Sobieskiego 13, Gdańsk": {
 "display_name": "13, Jana Sobieskiego, Królewska Dolina, Wrzeszcz Górny, Gdańsk, województwo pomorskie, 80-216, Polska",
@@ -336,12 +632,51 @@
 "lon": 18.5888897,
 "osm_url": "https://www.openstreetmap.org/way/185967696"
 },
+"Jägspot, Gdańsk": {
+"display_name": "Jägspot, 12/14, Świętego Ducha, Zamczysko, Główne Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-834, Polska",
+"district": "Śródmieście",
+"lat": 54.3509204,
+"lon": 18.6505445,
+"osm_url": "https://www.openstreetmap.org/node/9595316609"
+},
+"Katedra Oliwska, Gdańsk": null,
+"Kinguin Esports Lounge, Gdańsk": null,
+"Kino IKM, Gdańsk": null,
+"Kino Kameralne Cafe, Gdańsk": {
+"display_name": "Kino Kameralne Cafe, Długa, Główne Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-801, Polska",
+"district": "Śródmieście",
+"lat": 54.3493629,
+"lon": 18.6512594,
+"osm_url": "https://www.openstreetmap.org/node/8833358064"
+},
+"Kino Żak, Gdańsk": {
+"display_name": "Klub Żak, 195/197, Aleja Grunwaldzka, Strzyża, Gdańsk, województwo pomorskie, 80-266, Polska",
+"district": "Strzyża",
+"lat": 54.3869957,
+"lon": 18.5922208,
+"osm_url": "https://www.openstreetmap.org/way/28073432"
+},
+"Klub Filmowy Kosmos, Gdańsk": null,
+"Klub ŻAK, Gdańsk": {
+"display_name": "Klub Żak, 195/197, Aleja Grunwaldzka, Strzyża, Gdańsk, województwo pomorskie, 80-266, Polska",
+"district": "Strzyża",
+"lat": 54.3869957,
+"lon": 18.5922208,
+"osm_url": "https://www.openstreetmap.org/way/28073432"
+},
 "Kokoszki, Gdańsk": {
 "display_name": "Kokoszki, Gdańsk, województwo pomorskie, Polska",
 "district": "Kokoszki",
 "lat": 54.354766,
 "lon": 18.4911709,
 "osm_url": "https://www.openstreetmap.org/relation/2642945"
+},
+"Kolonia, Gdańsk": {
+"display_name": "Kolonia, Wrzeszcz Dolny, Gdańsk, województwo pomorskie, 80-405, Polska",
+"district": "Wrzeszcz Dolny",
+"lat": 54.384503,
+"lon": 18.6272818,
+"osm_url": "https://www.openstreetmap.org/node/11564694588"
 },
 "Konrada Leczkowa 27, Gdańsk": {
 "display_name": "27, Konrada Leczkowa, Nowe Szkoty, Wrzeszcz Dolny, Gdańsk, województwo pomorskie, 80-432, Polska",
@@ -356,6 +691,23 @@
 "lat": 54.3539639,
 "lon": 18.6480183,
 "osm_url": "https://www.openstreetmap.org/way/96143656"
+},
+"Kościół Zielonoświątkowy, Gdańsk": {
+"display_name": "Zbór Kościoła Zielonoświątkowego, Menonitów, Piaskownia, Biskupia Górka, Śródmieście, Gdańsk, województwo pomorskie, 80-805, Polska",
+"district": "Śródmieście",
+"lat": 54.3470957,
+"lon": 18.6431766,
+"osm_url": "https://www.openstreetmap.org/way/200490860"
+},
+"Książka i Wino, Gdańsk": null,
+"Księgarnia Książka i Wino, Stary Rynek Oliwski 19, Gdańsk": null,
+"Kurort Stara Wędzarnia, ul. Nadwiślańska 79, Gdańsk, Gdańsk": null,
+"Kwadratowa, Gdańsk": {
+"display_name": "Akademicki Klub Politechniki Gdańskiej „Kwadratowa”, 4, Siedlicka, Studzienka, Wrzeszcz Górny, Gdańsk, województwo pomorskie, 80-222, Polska",
+"district": "Wrzeszcz Górny",
+"lat": 54.3707586,
+"lon": 18.6154962,
+"osm_url": "https://www.openstreetmap.org/node/6284197609"
 },
 "Kwietnia 39, Gdańsk": {
 "display_name": "Aleja Ofiar 10 Kwietnia, Głębokie, Borkowo, gmina Pruszcz Gdański, powiat gdański, województwo pomorskie, 80-480, Polska",
@@ -378,6 +730,21 @@
 "lon": 18.6484108,
 "osm_url": "https://www.openstreetmap.org/relation/2642947"
 },
+"Liceum Sztuk Plastycznych, Gdańsk": null,
+"Lęborska 3B, Gdańsk": {
+"display_name": "Gdański Inkubator Przedsiębiorczości, 3B, Lęborska, Mała Warszawa, Przymorze Małe, Gdańsk, województwo pomorskie, 80-386, Polska",
+"district": "Przymorze Małe",
+"lat": 54.4048162,
+"lon": 18.5761405,
+"osm_url": "https://www.openstreetmap.org/way/239280436"
+},
+"Magari, Gdańsk": {
+"display_name": "Magari, Stągiewna, Wyspa Spichrzów, Śródmieście, Gdańsk, województwo pomorskie, 80-750, Polska",
+"district": "Śródmieście",
+"lat": 54.3474739,
+"lon": 18.6590037,
+"osm_url": "https://www.openstreetmap.org/node/13057542705"
+},
 "Malarnia, Gdańsk": null,
 "Marcina Dragana 16H, Gdańsk": {
 "display_name": "16H, Marcina Dragana, Chełm G, Chełm, Gdańsk, województwo pomorskie, 80-807, Polska",
@@ -393,6 +760,7 @@
 "lon": 18.6547827,
 "osm_url": "https://www.openstreetmap.org/way/96707828"
 },
+"Marina Beach Gym, Gdańsk": null,
 "Matarnia, Gdańsk": {
 "display_name": "Matarnia, Gdańsk, województwo pomorskie, Polska",
 "district": "Matarnia",
@@ -406,6 +774,41 @@
 "lat": 54.4142458,
 "lon": 18.5751807,
 "osm_url": "https://www.openstreetmap.org/way/27477394"
+},
+"MegaMocni Jasień, Gdańsk": {
+"display_name": "MegaMocni, 7, Przywidzka, Rębowo, Jasień, Gdańsk, województwo pomorskie, 80-174, Polska",
+"district": "Jasień",
+"lat": 54.3234811,
+"lon": 18.5518117,
+"osm_url": "https://www.openstreetmap.org/node/11508544379"
+},
+"MegaMocni Stogi, Gdańsk": {
+"display_name": "MegaMocni, 5, Profesora Witolda Andruszkiewicza, Stogi, Gdańsk, województwo pomorskie, 80-601, Polska",
+"district": "Stogi",
+"lat": 54.3675322,
+"lon": 18.692105,
+"osm_url": "https://www.openstreetmap.org/node/11508525151"
+},
+"MegaMocni Ujeścisko, Gdańsk": {
+"display_name": "MegaMocni Ujeścisko, Przemyska, Ujeścisko, Ujeścisko - Łostowice, Gdańsk, województwo pomorskie, 80-158, Polska",
+"district": "Ujeścisko - Łostowice",
+"lat": 54.3274068,
+"lon": 18.591203,
+"osm_url": "https://www.openstreetmap.org/node/11805565346"
+},
+"MegaMocni Zaspa, Gdańsk": {
+"display_name": "MegaMocni, 4A, Startowa, Zaspa-Młyniec, Gdańsk, województwo pomorskie, 80-461, Polska",
+"district": "Zaspa-Młyniec",
+"lat": 54.3971132,
+"lon": 18.5950255,
+"osm_url": "https://www.openstreetmap.org/node/5467637201"
+},
+"Miasto., Gdańsk": {
+"display_name": "Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-848, Polska",
+"district": "Śródmieście",
+"lat": 54.3544073,
+"lon": 18.6500661,
+"osm_url": "https://www.openstreetmap.org/node/2905346863"
 },
 "Międzygwiezdna 2/2, Gdańsk": {
 "display_name": "Międzygwiezdna, Osiedle Planeta, Owczarnia, Osowa, Gdańsk, województwo pomorskie, 81-598, Polska",
@@ -435,6 +838,15 @@
 "lon": 18.6611212,
 "osm_url": "https://www.openstreetmap.org/relation/6808053"
 },
+"Muzeum Narodowe, Gdańsk": {
+"display_name": "Muzeum Narodowe w Gdańsku, 1, Toruńska, Kłodno, Stare Przedmieście, Śródmieście, Gdańsk, województwo pomorskie, 80-822, Polska",
+"district": "Śródmieście",
+"lat": 54.3455536,
+"lon": 18.6469034,
+"osm_url": "https://www.openstreetmap.org/way/60064063"
+},
+"NCK, Gdańsk": null,
+"NOMUS - Nowe Muzeum Sztuki, ul. Stefana Jaracza 14, Gdańsk": null,
 "NOMUS – Nowe Muzeum Sztuki, ul. Stefana Jaracza 14, Gdańsk, Gdańsk": null,
 "Nadwiślańska 79, Gdańsk": {
 "display_name": "Stara Wędzarnia, 79, Nadwiślańska, Górki Wschodnie, Wyspa Sobieszewska, Gdańsk, województwo pomorskie, 80-680, Polska",
@@ -443,12 +855,27 @@
 "lon": 18.8013023,
 "osm_url": "https://www.openstreetmap.org/way/114271829"
 },
+"Narodowe Muzeum Morskie, Gdańsk": {
+"display_name": "Narodowe Muzeum Morskie, 9/13, Ołowianka, Zamczysko, Ołowianka, Śródmieście, Gdańsk, województwo pomorskie, 80-751, Polska",
+"district": "Śródmieście",
+"lat": 54.3512345,
+"lon": 18.6590379,
+"osm_url": "https://www.openstreetmap.org/way/373530777"
+},
+"Natura Sztuki, Gdańsk": null,
 "Niterów 3, Gdańsk": {
 "display_name": "31B, 3, Niterów, Drewnica, Młode Miasto, Młyniska, Gdańsk, województwo pomorskie, 80-864, Polska",
 "district": "Młyniska",
 "lat": 54.3644215,
 "lon": 18.6456106,
 "osm_url": "https://www.openstreetmap.org/way/614180053"
+},
+"Nomus, Gdańsk": {
+"display_name": "NOMUS, 14, Stefana Jaracza, Stare Miasto, Młyniska, Gdańsk, województwo pomorskie, 80-863, Polska",
+"district": "Młyniska",
+"lat": 54.363173,
+"lon": 18.6480478,
+"osm_url": "https://www.openstreetmap.org/way/124813991"
 },
 "Norwida Cypriana Kamila 1, Gdańsk": {
 "display_name": "Gato, 1, Cypriana Kamila Norwida, Garnizon, Wrzeszcz Górny, Gdańsk, województwo pomorskie, 80-280, Polska",
@@ -478,6 +905,7 @@
 "lon": 18.668784,
 "osm_url": "https://www.openstreetmap.org/relation/2642949"
 },
+"Nowy Warzywniak Galeria Sztuki, Gdańsk": null,
 "Obrońców Wybrzeża 1, Gdańsk": {
 "display_name": "Zielona Ściana, 1, Obrońców Wybrzeża, Przymorze Wielkie, Gdańsk, województwo pomorskie, 80-398, Polska",
 "district": "Przymorze Wielkie",
@@ -492,7 +920,9 @@
 "lon": 18.5985256,
 "osm_url": "https://www.openstreetmap.org/way/101742442"
 },
+"Oddział Etnografii MNG, Gdańsk": null,
 "Oddział Etnografii, Cystersów 19, Gdańsk, Gdańsk": null,
+"Oddział Etnografii, ul. Cystersów 19, Gdańsk, Gdańsk": null,
 "Oddział Sztuki Nowoczesnej w Pałacu Opatów Cystersów 18, Gdańsk, Gdańsk": null,
 "Odlewników, 80-863 Gdańsk": {
 "display_name": "Odlewników, Stocznia Cesarska, Młode Miasto, Młyniska, Gdańsk, województwo pomorskie, 80-858, Polska",
@@ -522,12 +952,21 @@
 "lon": 18.6465691,
 "osm_url": "https://www.openstreetmap.org/way/96616553"
 },
+"Olivia Garden, Gdańsk": null,
+"Olivia Star Top, Gdańsk": null,
 "Oliwa, Gdańsk": {
 "display_name": "Oliwa, Gdańsk, województwo pomorskie, Polska",
 "district": "Oliwa",
 "lat": 54.4087889,
 "lon": 18.5568465,
 "osm_url": "https://www.openstreetmap.org/relation/2642950"
+},
+"Oliwski Ratusz Kultury, Gdańsk": {
+"display_name": "Oliwski Ratusz Kultury, 25, Opata Jacka Rybińskiego, Oliwa, Gdańsk, województwo pomorskie, 80-320, Polska",
+"district": "Oliwa",
+"lat": 54.4089324,
+"lon": 18.559318,
+"osm_url": "https://www.openstreetmap.org/node/5907569344"
 },
 "Opata Jacka Rybińskiego 25, Gdańsk": {
 "display_name": "25, Opata Jacka Rybińskiego, Oliwa, Gdańsk, województwo pomorskie, 80-320, Polska",
@@ -556,6 +995,13 @@
 "lat": 54.3726379,
 "lon": 18.6251465,
 "osm_url": "https://www.openstreetmap.org/relation/4602232"
+},
+"Oria Magic House, Gdańsk": {
+"display_name": "Oria Magic House, 4/1, Stara Stocznia, Wiadrownia, Ołowianka, Śródmieście, Gdańsk, województwo pomorskie, 80-862, Polska",
+"district": "Śródmieście",
+"lat": 54.3547404,
+"lon": 18.6633654,
+"osm_url": "https://www.openstreetmap.org/node/12301917074"
 },
 "Orunia Górna, Gdańsk": {
 "display_name": "Orunia Górna, Orunia Górna - Gdańsk Południe, Gdańsk, województwo pomorskie, 80-041, Polska",
@@ -592,7 +1038,30 @@
 "lon": 18.6590379,
 "osm_url": "https://www.openstreetmap.org/way/373530777"
 },
+"Ośrodek Kultury Miejskiej, ul. Tokarska 21-25, IV piętro, Gdańsk": null,
+"Ośrodek Kultury Morskiej, Gdańsk": {
+"display_name": "Ośrodek Kultury Morskiej, 21/25, Tokarska, Zamczysko, Wyspa Spichrzów, Śródmieście, Gdańsk, województwo pomorskie, 80-888, Polska",
+"district": "Śródmieście",
+"lat": 54.3508523,
+"lon": 18.6573609,
+"osm_url": "https://www.openstreetmap.org/way/61051818"
+},
+"PJATK, Gdańsk": null,
 "Park Diany w Osowej, Gdańsk": null,
+"Park Oliwski, Gdańsk": {
+"display_name": "Park Oliwski im. Adama Mickiewicza, Oliwa, Gdańsk, województwo pomorskie, 80-338, Polska",
+"district": "Oliwa",
+"lat": 54.4111282,
+"lon": 18.5625221,
+"osm_url": "https://www.openstreetmap.org/way/168928581"
+},
+"Parlament, Gdańsk": {
+"display_name": "Parlament, 2, Świętego Ducha, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-834, Polska",
+"district": "Śródmieście",
+"lat": 54.3511359,
+"lon": 18.6498358,
+"osm_url": "https://www.openstreetmap.org/node/3038627657"
+},
 "Partyzantów 8/112, Gdańsk": {
 "display_name": "Partyzantów, Wrzeszcz Górny, Gdańsk, województwo pomorskie, 80-261, Polska",
 "district": "Wrzeszcz Górny",
@@ -600,7 +1069,21 @@
 "lon": 18.598781,
 "osm_url": "https://www.openstreetmap.org/way/1154069600"
 },
+"Paszcza Lwa, Gdańsk": {
+"display_name": "Paszcza Lwa, 39, Kwietna, Zaklęsy, Oliwa, Gdańsk, województwo pomorskie, 80-330, Polska",
+"district": "Oliwa",
+"lat": 54.4085956,
+"lon": 18.553907,
+"osm_url": "https://www.openstreetmap.org/node/9448718971"
+},
 "Patio ASP, Gdańsk": null,
+"Pałac Opatów, Gdańsk": {
+"display_name": "Pałac Opatów, 18, Cystersów, Oliwa, Gdańsk, województwo pomorskie, 80-330, Polska",
+"district": "Oliwa",
+"lat": 54.4112043,
+"lon": 18.5604013,
+"osm_url": "https://www.openstreetmap.org/way/261941676"
+},
 "Pańska 7/8, Gdańsk": {
 "display_name": "7/8, Pańska, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-884, Polska",
 "district": "Śródmieście",
@@ -608,6 +1091,14 @@
 "lon": 18.6509529,
 "osm_url": "https://www.openstreetmap.org/way/96646256"
 },
+"Peron 5, Gdańsk": {
+"display_name": "peron 5, Podwale Grodzkie, Grodzisko, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-854, Polska",
+"district": "Śródmieście",
+"lat": 54.3573607,
+"lon": 18.6450655,
+"osm_url": "https://www.openstreetmap.org/way/60147309"
+},
+"Piaskownica, Gdańsk": null,
 "Piecewska 27, Gdańsk": {
 "display_name": "Dwór Uphagenów, 27, Piecewska, Wyspa Piecewska, Piecki, Piecki-Migowo, Gdańsk, województwo pomorskie, 80-288, Polska",
 "district": "Piecki-Migowo",
@@ -672,6 +1163,15 @@
 "lon": 18.5608255,
 "osm_url": "https://www.openstreetmap.org/way/103335936"
 },
+"Polsat Plus Arena Gdańsk, Gdańsk": {
+"display_name": "Polsat Plus Arena Gdańsk, Żaglowa, Narwik, Letnica, Gdańsk, województwo pomorskie, 80-560, Polska",
+"district": "Letnica",
+"lat": 54.3899714,
+"lon": 18.6403066,
+"osm_url": "https://www.openstreetmap.org/way/121394325"
+},
+"Pomorska Regionalna..., Gdańsk": null,
+"Pomorski Klub Orientacji..., Gdańsk": null,
 "Powroźnicza 13/15, Gdańsk": {
 "display_name": "13/15, Powroźnicza, Główne Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-828, Polska",
 "district": "Śródmieście",
@@ -685,6 +1185,13 @@
 "lat": 54.409907,
 "lon": 18.6049294,
 "osm_url": "https://www.openstreetmap.org/way/858683384"
+},
+"Projektornia, Gdańsk": {
+"display_name": "Projektornia, 29A, Dworska, Brzeźno, Gdańsk, województwo pomorskie, 80-506, Polska",
+"district": "Brzeźno",
+"lat": 54.4041227,
+"lon": 18.6307857,
+"osm_url": "https://www.openstreetmap.org/way/1309966161"
 },
 "Przemyska 17, Gdańsk": {
 "display_name": "17, Przemyska, Kozacza Góra, Ujeścisko, Ujeścisko - Łostowice, Gdańsk, województwo pomorskie, 80-180, Polska",
@@ -721,6 +1228,13 @@
 "lon": 18.5525106,
 "osm_url": "https://www.openstreetmap.org/node/3679356218"
 },
+"Pub Torpeda, Gdańsk": {
+"display_name": "Torpeda, Poli Gojawiczyńskiej, A, Piecki, Piecki-Migowo, Gdańsk, województwo pomorskie, 80-287, Polska",
+"district": "Piecki-Migowo",
+"lat": 54.3599263,
+"lon": 18.5901438,
+"osm_url": "https://www.openstreetmap.org/node/12345995810"
+},
 "Racławicka 17, Gdańsk": {
 "display_name": "17, Racławicka, Kolonia, Wrzeszcz Dolny, Gdańsk, województwo pomorskie, 80-406, Polska",
 "district": "Wrzeszcz Dolny",
@@ -742,8 +1256,34 @@
 "lon": 18.6506877,
 "osm_url": "https://www.openstreetmap.org/way/93283980"
 },
+"Ratusz Staromiejski, Gdańsk": null,
+"Restauracja Magiel, Gdańsk": null,
+"SP 12, Gdańsk": {
+"display_name": "Gdańsk, województwo pomorskie, Polska",
+"district": null,
+"lat": 54.3482907,
+"lon": 18.6540233,
+"osm_url": "https://www.openstreetmap.org/relation/1553098"
+},
+"Sala Artystyczna Empire Music, Gdańsk": null,
+"Sala BHP, Gdańsk": {
+"display_name": "Sala BHP, 6, Księdza Jerzego Popiełuszki, Stocznia Cesarska, Młode Miasto, Młyniska, Gdańsk, województwo pomorskie, 80-864, Polska",
+"district": "Młyniska",
+"lat": 54.3614611,
+"lon": 18.6520353,
+"osm_url": "https://www.openstreetmap.org/way/124812372"
+},
+"Sala Fajnie, Gdańsk": null,
 "Scena Jarmarku Bożonarodzeniowego, Targ Węglowy, Gdańsk, Gdańsk": null,
 "Scena Malarnia w Gdańsku, Gdańsk": null,
+"Scena Monk, Gdańsk": null,
+"Scena Muzyczna Gdańsk, Gdańsk": {
+"display_name": "GAK Scena Muzyczna, 2B, Nowiny, Orunia, Orunia - Święty Wojciech - Lipce, Gdańsk, województwo pomorskie, 80-020, Polska",
+"district": "Orunia - Święty Wojciech - Lipce",
+"lat": 54.321818,
+"lon": 18.627736,
+"osm_url": "https://www.openstreetmap.org/node/13867678018"
+},
 "Scena Teatralna NOT, Gdańsk": {
 "display_name": "Scena Teatralna NOT, 6, Rajska, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-850, Polska",
 "district": "Śródmieście",
@@ -765,6 +1305,13 @@
 "lon": 18.6153708,
 "osm_url": "https://www.openstreetmap.org/way/88444558"
 },
+"Sołdek, Gdańsk": {
+"display_name": "SS Sołdek, Długie Pobrzeże, Zamczysko, Wyspa Spichrzów, Śródmieście, Gdańsk, województwo pomorskie, 80-888, Polska",
+"district": "Śródmieście",
+"lat": 54.351451,
+"lon": 18.6586312,
+"osm_url": "https://www.openstreetmap.org/way/125199669"
+},
 "Spacerowa 48, Gdańsk": {
 "display_name": "Rossmann, 48, Spacerowa, Osowa, Gdańsk, województwo pomorskie, 80-299, Polska",
 "district": "Osowa",
@@ -779,6 +1326,8 @@
 "lon": 18.4801658,
 "osm_url": "https://www.openstreetmap.org/way/367994476"
 },
+"Stacja Food Hall, Gdańsk": null,
+"Stacja Orunia GAK, Gdańsk": null,
 "Stanisława Wyspiańskiego 28/2, Gdańsk": {
 "display_name": "Stanisława Wyspiańskiego, Brunów, Wrzeszcz Dolny, Gdańsk, województwo pomorskie, 80-411, Polska",
 "district": "Wrzeszcz Dolny",
@@ -856,6 +1405,8 @@
 "lon": 18.7128242,
 "osm_url": "https://www.openstreetmap.org/relation/2642958"
 },
+"Stowarzyszenie Architektów..., Gdańsk": null,
+"Stowarzyszenie Nadbałtyckie..., Gdańsk": null,
 "Stryjewskiego 25, Gdańsk": {
 "display_name": "25, Wilhelma Stryjewskiego, Stogi, Gdańsk, województwo pomorskie, 80-625, Polska",
 "district": "Stogi",
@@ -869,6 +1420,13 @@
 "lat": 54.3869446,
 "lon": 18.5829104,
 "osm_url": "https://www.openstreetmap.org/relation/2642959"
+},
+"Stągiewna 1, Gdańsk": {
+"display_name": "1, Stągiewna, Wyspa Spichrzów, Śródmieście, Gdańsk, województwo pomorskie, 80-750, Polska",
+"district": "Śródmieście",
+"lat": 54.3475327,
+"lon": 18.6569235,
+"osm_url": "https://www.openstreetmap.org/way/97338434"
 },
 "Stągiewna 26, Gdańsk": {
 "display_name": "Puro Hotel Gdańsk, 26, Stągiewna, Wyspa Spichrzów, Śródmieście, Gdańsk, województwo pomorskie, 80-750, Polska",
@@ -898,12 +1456,21 @@
 "lon": 18.6535487,
 "osm_url": "https://www.openstreetmap.org/way/96645473"
 },
+"Szkoła Tańca Smile, Gdańsk": null,
 "Szpaki 1, Gdańsk": {
 "display_name": "1, Szpaki, Stogi, Gdańsk, województwo pomorskie, 80-624, Polska",
 "district": "Stogi",
 "lat": 54.3615525,
 "lon": 18.7136489,
 "osm_url": "https://www.openstreetmap.org/way/1181509600"
+},
+"Sztukarium, Gdańsk": null,
+"Targ Drzewny 3, Gdańsk": {
+"display_name": "Gemini, 3, Targ Drzewny, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-886, Polska",
+"district": "Śródmieście",
+"lat": 54.352596,
+"lon": 18.6487582,
+"osm_url": "https://www.openstreetmap.org/node/5077729936"
 },
 "Targ Drzewny 9/11, Gdańsk": {
 "display_name": "9/11, Targ Drzewny, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-894, Polska",
@@ -940,6 +1507,13 @@
 "lon": 18.6573128,
 "osm_url": "https://www.openstreetmap.org/way/96702279"
 },
+"Targ Rybny, Gdańsk": {
+"display_name": "Targ Rybny, Zamczysko, Ołowianka, Śródmieście, Gdańsk, województwo pomorskie, 80-838, Polska",
+"district": "Śródmieście",
+"lat": 54.3533456,
+"lon": 18.6575568,
+"osm_url": "https://www.openstreetmap.org/way/174189327"
+},
 "Targ Sienny 7, Gdańsk": {
 "display_name": "Forum Gdańsk, 7, Targ Sienny, Piaskownia, Biskupia Górka, Śródmieście, Gdańsk, województwo pomorskie, 80-806, Polska",
 "district": "Śródmieście",
@@ -968,6 +1542,7 @@
 "lon": 18.6482484,
 "osm_url": "https://www.openstreetmap.org/way/429384441"
 },
+"Targu Rakowym 11, Gdańsk": null,
 "Teatr Miniatura, Gdańsk": {
 "display_name": "Teatr Miniatura, 16, Aleja Grunwaldzka, Wrzeszcz Górny, Gdańsk, województwo pomorskie, 80-236, Polska",
 "district": "Wrzeszcz Górny",
@@ -1004,6 +1579,28 @@
 "lon": 18.6501245,
 "osm_url": "https://www.openstreetmap.org/way/97341681"
 },
+"Treinta y tres, Gdańsk": {
+"display_name": "Treinta y Tres, Aleja Grunwaldzka, Olivia Centre, Oliwa, Gdańsk, województwo pomorskie, 80-309, Polska",
+"district": "Oliwa",
+"lat": 54.4033498,
+"lon": 18.5708608,
+"osm_url": "https://www.openstreetmap.org/node/12002670868"
+},
+"Trening personalny A. Sztetner, Gdańsk": null,
+"Tryton Business House, Gdańsk": {
+"display_name": "Tryton Business House, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, Polska",
+"district": "Śródmieście",
+"lat": 54.3599917,
+"lon": 18.6467992,
+"osm_url": "https://www.openstreetmap.org/way/455501549"
+},
+"TuszTusz, Gdańsk": {
+"display_name": "TuszTusz, 28, Stanisława Wyspiańskiego, Brunów, Wrzeszcz Dolny, Gdańsk, województwo pomorskie, 80-434, Polska",
+"district": "Wrzeszcz Dolny",
+"lat": 54.380902,
+"lon": 18.6160579,
+"osm_url": "https://www.openstreetmap.org/node/12964567164"
+},
 "Ujeścisko, Gdańsk": {
 "display_name": "Ujeścisko, Ujeścisko - Łostowice, Gdańsk, województwo pomorskie, 80-158, Polska",
 "district": "Ujeścisko - Łostowice",
@@ -1011,6 +1608,14 @@
 "lon": 18.5888593,
 "osm_url": "https://www.openstreetmap.org/node/2912806403"
 },
+"Uniwersytet WSB Merito, Gdańsk": {
+"display_name": "Uniwersytet WSB Merito, Feliksa Nowowiejskiego, Strzyża, Gdańsk, województwo pomorskie, 80-268, Polska",
+"district": "Strzyża",
+"lat": 54.3893318,
+"lon": 18.5842879,
+"osm_url": "https://www.openstreetmap.org/way/1097840104"
+},
+"Viva Kolor, Gdańsk": null,
 "Wałowa 15, Gdańsk": {
 "display_name": "15, Wałowa, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-858, Polska",
 "district": "Śródmieście",
@@ -1031,6 +1636,21 @@
 "lat": 54.3499303,
 "lon": 18.6465239,
 "osm_url": "https://www.openstreetmap.org/way/39518679"
+},
+"Whiskey On The Rocks, Gdańsk": {
+"display_name": "Whiskey on the Rocks, 31, Prezydenta Lecha Kaczyńskiego, Przymorze Wielkie, Gdańsk, województwo pomorskie, 80-365, Polska",
+"district": "Przymorze Wielkie",
+"lat": 54.4100529,
+"lon": 18.6057273,
+"osm_url": "https://www.openstreetmap.org/node/9394398016"
+},
+"Wielka Zbrojownia, Gdańsk": null,
+"Winda, Gdańsk": {
+"display_name": "Winda, 17, Racławicka, Osiedle Roosevelta, Wrzeszcz Dolny, Gdańsk, województwo pomorskie, 80-406, Polska",
+"district": "Wrzeszcz Dolny",
+"lat": 54.3866394,
+"lon": 18.6284136,
+"osm_url": "https://www.openstreetmap.org/node/12696645573"
 },
 "Wita Stwosza 23, Gdańsk": {
 "display_name": "23, Wita Stwosza, Oliwa, Gdańsk, województwo pomorskie, 80-312, Polska",
@@ -1053,6 +1673,13 @@
 "lon": 18.6479094,
 "osm_url": "https://www.openstreetmap.org/relation/10669626"
 },
+"Wojewódzka Biblioteka..., Gdańsk": {
+"display_name": "Wojewódzka i Miejska Biblioteka Publiczna Filia nr 46, 6, Emilii Hoene, Orunia Górna, Orunia Górna - Gdańsk Południe, Gdańsk, województwo pomorskie, 80-041, Polska",
+"district": "Orunia Górna - Gdańsk Południe",
+"lat": 54.3270126,
+"lon": 18.6243258,
+"osm_url": "https://www.openstreetmap.org/way/105697425"
+},
 "Wrzeszcz, Gdańsk": {
 "display_name": "Wrzeszcz, Jana Kochanowskiego, Kolonia Żeńcy, Wrzeszcz Dolny, Gdańsk, województwo pomorskie, 80-409, Polska",
 "district": "Wrzeszcz Dolny",
@@ -1060,6 +1687,21 @@
 "lon": 18.6306512,
 "osm_url": "https://www.openstreetmap.org/node/12952812678"
 },
+"Wydział Biologii UG, Gdańsk": {
+"display_name": "Wydział Biologii UG, 59, Wita Stwosza, Polanki, Oliwa, Gdańsk, województwo pomorskie, 80-308, Polska",
+"district": "Oliwa",
+"lat": 54.3952107,
+"lon": 18.5766389,
+"osm_url": "https://www.openstreetmap.org/relation/7594075"
+},
+"Wydział Nauk Społecznych UG, Gdańsk": {
+"display_name": "Wydział Nauk Społecznych UG, 3, Profesor Marii Janion, Polanki, Oliwa, Gdańsk, województwo pomorskie, 80-309, Polska",
+"district": "Oliwa",
+"lat": 54.3990279,
+"lon": 18.5732189,
+"osm_url": "https://www.openstreetmap.org/way/166052387"
+},
+"Wykrzyknik akademia zabawy, Gdańsk": null,
 "Wyspa Sobieszewska, Gdańsk": {
 "display_name": "Wyspa Sobieszewska, Gdańsk, gmina Pruszcz Gdański, powiat gdański, województwo pomorskie, Polska",
 "district": null,
@@ -1081,6 +1723,13 @@
 "lon": 18.6062574,
 "osm_url": "https://www.openstreetmap.org/way/25097946"
 },
+"ZPAP Gdańsk, Gdańsk": {
+"display_name": "Galeria ZPAP Dom Liter, 67/68, Piwna, Główne Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-831, Polska",
+"district": "Śródmieście",
+"lat": 54.3505078,
+"lon": 18.6499908,
+"osm_url": "https://www.openstreetmap.org/node/13182295273"
+},
 "Zakopiańska 40, Gdańsk": {
 "display_name": "40, Zakopiańska, Kolonia Wyżyny, Siedlce, Gdańsk, województwo pomorskie, 80-139, Polska",
 "district": "Siedlce",
@@ -1101,6 +1750,13 @@
 "lat": 54.4248357,
 "lon": 18.465821,
 "osm_url": "https://www.openstreetmap.org/way/949504410"
+},
+"Zielona Brama, Gdańsk": {
+"display_name": "Muzeum Narodowe w Gdańsku o/Zielona Brama, 24, Długi Targ, Główne Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-828, Polska",
+"district": "Śródmieście",
+"lat": 54.3478678,
+"lon": 18.6557171,
+"osm_url": "https://www.openstreetmap.org/node/1777255594"
 },
 "Zielony Most i Długi Targ w Gdańsku, Gdańsk": null,
 "Zofii Nałkowskiej 3, Gdańsk": {
@@ -1183,6 +1839,13 @@
 "lat": 54.4087889,
 "lon": 18.5568465,
 "osm_url": "https://www.openstreetmap.org/relation/2642950"
+},
+"online, Gdańsk": {
+"display_name": "Centrum Pacjenta Online, 2/4U, Letnicka, Gwiazda Morza, Letnica, Gdańsk, województwo pomorskie, 80-536, Polska",
+"district": "Letnica",
+"lat": 54.4013709,
+"lon": 18.6475893,
+"osm_url": "https://www.openstreetmap.org/node/11944862984"
 },
 "pl. Dominikański 1, Gdańsk": {
 "display_name": "Piwnica Romańska, 1, Plac Dominikański, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-884, Polska",
