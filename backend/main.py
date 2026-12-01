@@ -4,9 +4,14 @@ Uruchom:  uvicorn backend.main:app --reload   ->  http://localhost:8000
 """
 from __future__ import annotations
 
+import copy
 import json
+import os
+import re
 import threading
+import time
 import uuid
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Optional
 
@@ -16,7 +21,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from backend import geo, planner, scoring
+from backend import commands, geo, planner, scoring
 
 load_dotenv()
 ROOT = Path(__file__).resolve().parent.parent
@@ -26,10 +31,68 @@ FRONTEND = ROOT / "frontend"
 
 app = FastAPI(title="Gdańsk na dziś – API")
 
-# ---------- dane ----------
-_snapshot = json.loads((DATA / "snapshot.json").read_text(encoding="utf-8")) if (DATA / "snapshot.json").exists() else {"events": []}
-EVENTS: dict[str, dict] = {e["id"]: e for e in _snapshot["events"]}
-DISTRICTS = json.loads((DATA / "districts.json").read_text(encoding="utf-8")) if (DATA / "districts.json").exists() else []
+# ---------- dane (snapshot + automatyczne odświeżanie w tle) ----------
+EVENTS: dict[str, dict] = {}
+DISTRICTS: list[dict] = []
+_snapshot: dict = {"events": []}
+_data_lock = threading.Lock()
+REFRESH = {"running": False, "last_error": None, "last_run": None}
+# Co ile godzin pobierać świeże dane ze źródeł (0 = wyłączone, np. na demo bez internetu).
+REFRESH_HOURS = float(os.getenv("REFRESH_HOURS", "6"))
+
+
+def _load_snapshot() -> None:
+    """Wczytuje data/snapshot.json i podmienia dane w pamięci (w miejscu, bez restartu serwera)."""
+    global _snapshot, EVENTS, DISTRICTS
+    snap_file, dist_file = DATA / "snapshot.json", DATA / "districts.json"
+    snap = json.loads(snap_file.read_text(encoding="utf-8")) if snap_file.exists() else {"events": []}
+    dists = json.loads(dist_file.read_text(encoding="utf-8")) if dist_file.exists() else []
+    with _data_lock:
+        # Podmiana przez przypisanie: trwające zapytania dokończą na starym słowniku.
+        _snapshot, EVENTS, DISTRICTS = snap, {e["id"]: e for e in snap["events"]}, dists
+
+
+def _snapshot_is_stale() -> bool:
+    gen = _snapshot.get("generated_at")
+    if not gen:
+        return True
+    age_h = (datetime.now(datetime.fromisoformat(gen).tzinfo) - datetime.fromisoformat(gen)).total_seconds() / 3600
+    return age_h >= REFRESH_HOURS
+
+
+def refresh_now() -> None:
+    """Scrapery -> nowy snapshot -> podmiana w pamięci. Błąd źródła nie psuje działającej aplikacji."""
+    from scrapers import run_all  # import tutaj: scrapery są potrzebne tylko przy odświeżaniu
+
+    if REFRESH["running"]:
+        return
+    REFRESH["running"] = True
+    try:
+        run_all.main(days=7)
+        _load_snapshot()
+        REFRESH["last_error"] = None
+    except Exception as ex:  # zostajemy na poprzednim snapshocie
+        REFRESH["last_error"] = str(ex)
+        print(f"[refresh] błąd: {ex}")
+    finally:
+        REFRESH["running"] = False
+        REFRESH["last_run"] = datetime.now().isoformat(timespec="seconds")
+
+
+def _refresh_loop() -> None:
+    while True:
+        if _snapshot_is_stale():
+            refresh_now()
+        time.sleep(600)
+
+
+_load_snapshot()
+
+
+@app.on_event("startup")
+def _start_refresher() -> None:
+    if REFRESH_HOURS > 0:
+        threading.Thread(target=_refresh_loop, name="refresh", daemon=True).start()
 
 # ---------- sesje (lokalnie, w pamięci + plik; dane osobowe minimalne i opcjonalne) ----------
 _lock = threading.Lock()
@@ -104,6 +167,8 @@ def meta():
     sources = sorted({e["source"] for e in EVENTS.values()})
     return {
         "generated_at": _snapshot.get("generated_at"),
+        "refreshing": REFRESH["running"],
+        "refresh_every_hours": REFRESH_HOURS,
         "events": len(EVENTS),
         "sources": sources,
         "districts": DISTRICTS,
@@ -192,25 +257,61 @@ def liked(sid: str):
     return {"events": items}
 
 
+# ---------- plan (stan po stronie serwera, żeby UI i agent głosowy widzieli to samo) ----------
+
+def _plan_state(s: dict) -> dict:
+    st = s.get("plan") or {}
+    st.setdefault("kind", "day")
+    st.setdefault("exclude_ids", [])
+    st.setdefault("overrides", {})
+    s["plan"] = st
+    return st
+
+
+def _effective_profile(s: dict) -> dict:
+    prof = copy.deepcopy(s["profile"])
+    o = _plan_state(s)["overrides"]
+    when = prof.setdefault("when", {})
+    if o.get("from"):
+        when["from"] = o["from"]
+    if o.get("to"):
+        when["to"] = o["to"]
+    if "budget" in o:
+        prof["budget"] = o["budget"]
+    if o.get("free_only"):
+        prof["free_only"] = True
+    if o.get("max_travel_min") is not None:
+        prof["max_travel_min"] = o["max_travel_min"]
+    return prof
+
+
+def _build(s: dict) -> dict:
+    st = _plan_state(s)
+    liked_events = [EVENTS[eid] for eid, v in s["swipes"].items() if v and eid in EVENTS]
+    unseen = [e for eid, e in EVENTS.items() if eid not in s["swipes"]]
+    plan = planner.build_plan(liked_events, _effective_profile(s), s["prefs"], kind=st["kind"],
+                              exclude_ids=set(st["exclude_ids"]), extra_pool=unseen)
+    plan["state"] = {
+        "kind": st["kind"], "overrides": st["overrides"],
+        "excluded": [{"id": i, "title": EVENTS[i]["title"]} for i in st["exclude_ids"] if i in EVENTS],
+    }
+    return plan
+
+
 class PlanIn(BaseModel):
-    kind: str = "day"  # day | evening
-    exclude_ids: list[str] = []
+    kind: Optional[str] = None  # day | evening; None = bez zmiany
 
 
 @app.post("/api/session/{sid}/plan")
-def make_plan(sid: str, body: PlanIn):
+def make_plan(sid: str, body: PlanIn = PlanIn()):
     """plan_day / plan_evening – harmonogram z polubionych: bez nakładania, z dojazdem i przerwami."""
-    if body.kind not in ("day", "evening"):
-        raise HTTPException(400, "kind musi być 'day' albo 'evening'")
     s = _session(sid)
-    for eid in body.exclude_ids:
-        _event(eid)  # walidacja ID
-    liked_events = [EVENTS[eid] for eid, v in s["swipes"].items() if v and eid in EVENTS]
-    unseen = [e for eid, e in EVENTS.items() if eid not in s["swipes"]]
-    plan = planner.build_plan(liked_events, s["profile"], s["prefs"], kind=body.kind,
-                              exclude_ids=set(body.exclude_ids), extra_pool=unseen)
+    if body.kind is not None:
+        if body.kind not in ("day", "evening"):
+            raise HTTPException(400, "kind musi być 'day' albo 'evening'")
+        _plan_state(s)["kind"] = body.kind
+    plan = _build(s)
     with _lock:
-        s["plan"] = {"kind": body.kind, "exclude_ids": body.exclude_ids}
         _persist()
     return plan
 
@@ -223,6 +324,119 @@ def plan_evening(sid: str):
 @app.post("/api/plan_day/{sid}")
 def plan_day(sid: str):
     return make_plan(sid, PlanIn(kind="day"))
+
+
+class ModifyIn(BaseModel):
+    command: Optional[str] = None  # np. „coś bliżej”, „bez wieczoru”, „taniej”, „zamień 2”
+    ops: Optional[list[dict]] = None  # albo gotowe operacje (format: backend/commands.py)
+
+
+def _planned_events(plan: dict) -> list[dict]:
+    return [it["event"] for it in plan["items"] if it["type"] == "event"]
+
+
+def _resolve_target(s: dict, plan: dict, target: Optional[str]) -> Optional[dict]:
+    """Numer punktu w planie (1, 2, -1 = ostatni) albo fragment tytułu -> wydarzenie z bazy."""
+    evs = _planned_events(plan)
+    if target is None:
+        return evs[-1] if len(evs) == 1 else None
+    if re.fullmatch(r"-?\d+", target):
+        i = int(target)
+        if evs and (1 <= i <= len(evs) or i == -1):
+            return evs[i - 1] if i > 0 else evs[-1]
+        return None
+    words = [w for w in commands.norm(target).split() if len(w) > 2]
+    pool = evs + [EVENTS[eid] for eid, v in s["swipes"].items() if v and eid in EVENTS]
+    best, best_hits = None, 0
+    for e in pool:
+        title = commands.norm(e["title"])
+        hits = sum(1 for w in words if w in title)
+        if hits > best_hits:
+            best, best_hits = e, hits
+    return best
+
+
+def _like(s: dict, eid: str) -> None:
+    e = _event(eid)
+    s["swipes"][eid] = True
+    scoring.learn(s["prefs"], e, True)
+
+
+@app.post("/api/session/{sid}/plan/modify")
+def modify_plan(sid: str, body: ModifyIn):
+    """modify_plan – zmiana planu prostym poleceniem albo listą operacji. Zwraca nowy plan i co zmieniono."""
+    s = _session(sid)
+    st = _plan_state(s)
+    ops = body.ops if body.ops is not None else commands.parse(body.command or "")
+    if not ops:
+        return {"understood": False, "applied": [], "plan": _build(s)}
+    applied = []
+    with _lock:
+        for op in ops:
+            kind = op.get("op")
+            plan = _build(s)
+            o = st["overrides"]
+            if kind == "reset":
+                st["exclude_ids"], st["overrides"] = [], {}
+                applied.append({"op": "reset"})
+            elif kind == "near":
+                travels = [e["travel"]["minutes"] for e in _planned_events(plan) if e.get("travel")]
+                current = o.get("max_travel_min") or (max(travels) if travels else 25)
+                o["max_travel_min"] = max(8, current - 5)
+                applied.append({"op": "near", "value": o["max_travel_min"]})
+            elif kind == "set_to":
+                o["to"] = op["time"]
+                applied.append({"op": "set_to", "value": op["time"]})
+            elif kind == "set_from":
+                t = op["time"]
+                if t.startswith("+"):
+                    base = datetime.fromisoformat(plan["window"]["from"]) + timedelta(minutes=int(t[1:]))
+                    t = base.strftime("%H:%M")
+                o["from"] = t
+                applied.append({"op": "set_from", "value": t})
+            elif kind == "cheaper":
+                total = plan["cost"]["total_known"]
+                if total > 0:
+                    o["budget"] = max(0.0, float(int(total)) - 1)
+                    applied.append({"op": "cheaper", "value": o["budget"]})
+                else:
+                    o["free_only"], o["budget"] = True, 0.0
+                    applied.append({"op": "free"})
+            elif kind == "free":
+                o["free_only"], o["budget"] = True, 0.0
+                applied.append({"op": "free"})
+            elif kind == "kind" and op.get("kind") in ("day", "evening"):
+                st["kind"] = op["kind"]
+                applied.append({"op": "kind", "value": op["kind"]})
+            elif kind in ("remove", "replace"):
+                e = _resolve_target(s, plan, op.get("target"))
+                if not e:
+                    applied.append({"op": "not_found", "value": op.get("target")})
+                    continue
+                if e["id"] not in st["exclude_ids"]:
+                    st["exclude_ids"].append(e["id"])
+                if kind == "remove":
+                    applied.append({"op": "remove", "title": e["title"]})
+                    continue
+                # zamiennik: najlepsza propozycja z luki, w której był usunięty punkt
+                after = _build(s)
+                start = e.get("start") or ""
+                sugg = [x for x in after["suggestions"] if x["gap"]["from"] <= start <= x["gap"]["to"]] or after["suggestions"]
+                if sugg:
+                    new = sugg[0]["event"]
+                    _like(s, new["id"])
+                    applied.append({"op": "replace", "title": e["title"], "new_title": new["title"]})
+                else:
+                    applied.append({"op": "replace_none", "title": e["title"]})
+            elif kind == "add":
+                if plan["suggestions"]:
+                    new = plan["suggestions"][0]["event"]
+                    _like(s, new["id"])
+                    applied.append({"op": "add", "title": new["title"]})
+                else:
+                    applied.append({"op": "add_none"})
+        _persist()
+    return {"understood": True, "applied": applied, "plan": _build(s)}
 
 
 @app.get("/api/events/{eid}")

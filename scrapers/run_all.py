@@ -7,8 +7,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import unicodedata
+from datetime import date
 from pathlib import Path
 
 from backend import geo
@@ -81,21 +83,43 @@ def build_districts() -> list[dict]:
     return out
 
 
+def _previous_events() -> list[dict]:
+    if not SNAPSHOT.exists():
+        return []
+    try:
+        return json.loads(SNAPSHOT.read_text(encoding="utf-8"))["events"]
+    except (json.JSONDecodeError, KeyError):
+        return []
+
+
 def main(days: int) -> None:
+    previous = _previous_events()
+    today = date.today().isoformat()
     all_events: list[Event] = []
-    for name, fn in [("trojmiasto", lambda: trojmiasto.scrape(days=days)), ("gak", gak.scrape), ("gdansk.pl", gdansk_pl.scrape)]:
+    sources = [("trojmiasto.pl", lambda: trojmiasto.scrape(days=days)), ("gak.gda.pl", gak.scrape), ("gdansk.pl", gdansk_pl.scrape)]
+    for name, fn in sources:
         try:
-            all_events += fn()
+            got = fn()
         except Exception as ex:  # jedno źródło nie może zatrzymać reszty
             print(f"[{name}] BŁĄD: {ex}")
+            got = []
+        if not got:
+            # Źródło nie odpowiedziało -> zostawiamy jego wcześniejsze, wciąż aktualne rekordy (z oryginalnym fetched_at).
+            kept = [Event(**e) for e in previous if e["source"] == name and (e.get("date_to") or e.get("date_from") or "") >= today]
+            print(f"[{name}] brak nowych danych – zostawiam {len(kept)} rekordów z poprzedniego pobrania")
+            got = kept
+        all_events += got
     events = dedupe(all_events)
     print(f"[run_all] {len(all_events)} -> {len(events)} po deduplikacji")
     enrich_geo(events)
     build_districts()
-    SNAPSHOT.write_text(
+    # Zapis atomowy: serwer czytający snapshot nigdy nie zobaczy połowy pliku.
+    tmp = SNAPSHOT.with_suffix(".tmp")
+    tmp.write_text(
         json.dumps({"generated_at": now_iso(), "events": [e.model_dump() for e in events]}, ensure_ascii=False, indent=1),
         encoding="utf-8",
     )
+    os.replace(tmp, SNAPSHOT)
     print(f"[run_all] zapisano {SNAPSHOT}")
 
 

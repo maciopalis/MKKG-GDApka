@@ -16,7 +16,11 @@ uvicorn backend.main:app --reload
 
 Otwórz http://localhost:8000.
 
-W repo jest gotowy `data/snapshot.json`, więc aplikacja działa od razu. Odświeżenie danych z prawdziwych źródeł (kilka minut, bo pobieramy uprzejmie: 1 zapytanie/s i geokodowanie Nominatim 1/s):
+W repo jest gotowy `data/snapshot.json`, więc aplikacja działa od razu, także bez internetu.
+
+**Dane aktualizują się same:** serwer w tle sprawdza co 10 min, czy snapshot jest starszy niż `REFRESH_HOURS` (domyślnie 6 h). Jeśli tak, uruchamia scrapery, geokoduje nowe adresy i podmienia dane w pamięci bez restartu. Gdy jakieś źródło nie odpowie, zostają jego poprzednie, wciąż aktualne rekordy. Godzina ostatniego pobrania jest w stopce aplikacji i w `/api/meta`. `REFRESH_HOURS=0` wyłącza odświeżanie.
+
+Ręczne odświeżenie (kilka minut, bo pobieramy uprzejmie: 1 zapytanie/s i geokodowanie Nominatim 1/s):
 
 ```powershell
 python -m scrapers.run_all --days 7
@@ -43,7 +47,10 @@ Myśleliśmy o konkretnych osobach: pani Krystyna (Orunia, laska), Kuba (student
 
 Planer jest deterministyczny (ważone planowanie przedziałów z czasem dojazdu). Źródła prawie nigdy nie podają godziny końca, więc czas trwania szacujemy według kategorii i oznaczamy „~ koniec szacunkowo”.
 
-Planowane: plan B na deszcz (Open-Meteo), zmiana planu poleceniem („coś bliżej”, „bez wieczoru”), plan tygodniowy, asystent głosowy ElevenLabs, wspólne wyjście.
+| Zmiana planu jednym zdaniem | „coś bliżej”, „bez wieczoru”, „taniej”, „za darmo”, „zamień 2”, „usuń pierwszy”, „od 14”, „dodaj coś”, „od nowa” – po polsku, ukraińsku lub angielsku, wpisane albo jednym przyciskiem. Parser jest deterministyczny (bez AI), a ten sam endpoint obsłuży agenta głosowego | wszyscy; szybkie przyciski dla osób, które nie chcą pisać |
+| Zamiennik, gdy coś odpada | „Zamień” przy punkcie planu wstawia najlepiej dopasowane wydarzenie z tej samej luki czasowej | wszyscy |
+
+Planowane: plan B na deszcz (Open-Meteo), plan tygodniowy, informacje o barierach z OSM, asystent głosowy ElevenLabs, wspólne wyjście.
 
 ## d) Źródła danych
 

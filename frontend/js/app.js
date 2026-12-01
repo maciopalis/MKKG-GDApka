@@ -407,19 +407,19 @@ function drawMap() {
 
 // ---------- plan ----------
 const hm = (iso) => (iso ? iso.slice(11, 16) : "");
-state.planKind = "day";
-state.exclude = [];
+state.planKind = null; // null = serwer pamięta ostatni wybór
 state.plan = null;
 
-async function renderPlan() {
+const QUICK = [["near", "qNear"], ["set_to", "qNoEvening", { time: "18:00" }], ["cheaper", "qCheaper"], ["free", "qFree"], ["add", "qAdd"]];
+
+async function renderPlan(given = null, feedback = "") {
   const body = $("#plan-body");
-  body.innerHTML = `<div class="empty">…</div>`;
-  const p = await api(`/api/session/${state.sid}/plan`, { method: "POST", body: { kind: state.planKind, exclude_ids: state.exclude } });
+  if (!given) body.innerHTML = `<div class="empty">…</div>`;
+  const p = given || await api(`/api/session/${state.sid}/plan`, { method: "POST", body: { kind: state.planKind } });
   state.plan = p;
-  if (!p.event_count && !p.unscheduled.length) {
-    body.innerHTML = `<div class="empty">${t("planEmpty")}</div>`;
-    return;
-  }
+  state.planKind = p.state.kind;
+  document.querySelectorAll("#plan-kind .seg-btn").forEach((x) => x.classList.toggle("active", x.dataset.kind === state.planKind));
+
   const c = p.cost;
   const costLine = `${t("cost")}: <b>${c.total_known} zł</b> <span class="est">(${t("knownPrices")})</span>`
     + (c.unknown_count ? ` · ${c.unknown_count} ${t("unknownPrices")}` : "")
@@ -442,7 +442,8 @@ async function renderPlan() {
     return `<li class="tl ev"><time>${hm(it.start)}<small>–${hm(it.end)}${it.end_estimated ? "~" : ""}</small></time>
       <div class="item"><h3><span class="num">${n}</span> ${esc(e.title)}</h3>${facts(e)}
       ${it.end_estimated ? `<p class="est">~ ${t("endEst")}</p>` : ""}
-      <button type="button" class="btn ghost small" data-remove="${esc(e.id)}">✕ ${t("remove")}</button></div></li>`;
+      <div class="row"><button type="button" class="btn ghost small" data-op="replace" data-target="${n}">⇄ ${t("replace")}</button>
+      <button type="button" class="btn ghost small" data-op="remove" data-target="${n}">✕ ${t("remove")}</button></div></div></li>`;
   }).join("");
 
   const sugg = p.suggestions.length ? `<h2 class="sec">${t("fitsGap")}</h2>` + p.suggestions.map((s) => `
@@ -454,15 +455,39 @@ async function renderPlan() {
     ${nf.map((u) => `<li><b>${esc(u.event.title)}</b> – ${t("r_" + u.reason)}${u.conflict_with ? ` „${esc(u.conflict_with)}”` : ""}${u.reason === "no_time" ? ` · <a href="${esc(u.event.source_url)}" target="_blank" rel="noopener">${t("openSource")}</a>` : ""}</li>`).join("")}
     </ul></details>` : "";
 
+  const o = p.state.overrides || {};
+  const active = [
+    o.max_travel_min != null ? `${t("qNear")} ≤ ${o.max_travel_min} ${t("minutes")}` : null,
+    o.from ? `${t("from")} ${o.from}` : null,
+    o.to ? `${t("to")} ${o.to}` : null,
+    o.free_only ? t("qFree") : (o.budget != null ? `${t("budget")} ${o.budget} zł` : null),
+    ...p.state.excluded.map((x) => `✕ ${x.title}`),
+  ].filter(Boolean);
+
   body.innerHTML = `<p class="context-line">${esc(p.date)} · ${hm(p.window.from)}–${hm(p.window.to)} · ${t("start")}: ${esc(state.profile.start.name || "—")}</p>
+    <form id="cmd-form" class="cmd" autocomplete="off">
+      <label for="cmd" class="cmd-label">${t("cmdLabel")}</label>
+      <div class="row"><input id="cmd" placeholder="${esc(t("cmdPlaceholder"))}"><button class="btn primary small" type="submit">${t("cmdGo")}</button></div>
+      <div class="chips">${QUICK.map(([op, k], i) => `<button type="button" class="chip" data-quick="${i}">${t(k)}</button>`).join("")}</div>
+    </form>
+    ${feedback ? `<p class="feedback" role="status">${feedback}</p>` : ""}
+    ${active.length ? `<p class="est">${t("activeChanges")}: ${active.map(esc).join(" · ")} · <button type="button" class="linkish" id="plan-restore">${t("restore")}</button></p>` : ""}
     <p>${costLine}</p>
-    ${p.event_count ? `<ol class="timeline">${rows}</ol><div id="plan-map"></div>` : `<div class="empty">${t("planNone")}</div>`}
-    ${state.exclude.length ? `<button type="button" class="btn ghost small" id="plan-restore">${t("restore")}</button>` : ""}
+    ${p.event_count ? `<ol class="timeline">${rows}</ol><div id="plan-map"></div>` : `<div class="empty">${p.unscheduled.length || p.suggestions.length ? t("planNone") : t("planEmpty")}</div>`}
     ${sugg}${notFit}
     <p class="est">${t("planNote")}</p>`;
 
-  body.querySelectorAll("[data-remove]").forEach((b) => b.addEventListener("click", () => {
-    state.exclude.push(b.dataset.remove); renderPlan().catch(onError);
+  const modify = async (payload) => {
+    const r = await api(`/api/session/${state.sid}/plan/modify`, { method: "POST", body: payload });
+    renderPlan(r.plan, r.understood ? r.applied.map(appliedText).join(" ") : esc(t("notUnderstood")));
+  };
+  $("#cmd-form").addEventListener("submit", (ev) => { ev.preventDefault(); const v = $("#cmd").value.trim(); if (v) modify({ command: v }).catch(onError); });
+  body.querySelectorAll("[data-quick]").forEach((b) => b.addEventListener("click", () => {
+    const [op, , extra] = QUICK[Number(b.dataset.quick)];
+    modify({ ops: [{ op, ...(extra || {}) }] }).catch(onError);
+  }));
+  body.querySelectorAll("[data-op]").forEach((b) => b.addEventListener("click", () => {
+    modify({ ops: [{ op: b.dataset.op, target: b.dataset.target }] }).catch(onError);
   }));
   body.querySelectorAll("[data-add]").forEach((b) => b.addEventListener("click", async () => {
     const r = await api(`/api/session/${state.sid}/swipe`, { method: "POST", body: { event_id: b.dataset.add, liked: true } });
@@ -470,8 +495,27 @@ async function renderPlan() {
     renderPlan().catch(onError);
   }));
   const rs = $("#plan-restore");
-  if (rs) rs.addEventListener("click", () => { state.exclude = []; renderPlan().catch(onError); });
+  if (rs) rs.addEventListener("click", () => modify({ ops: [{ op: "reset" }] }).catch(onError));
   if (p.event_count) drawPlanMap(p);
+}
+
+function appliedText(a) {
+  const map = {
+    near: () => `${t("qNear")}: ≤ ${a.value} ${t("minutes")}.`,
+    set_to: () => `${t("to")} ${a.value}.`,
+    set_from: () => `${t("from")} ${a.value}.`,
+    cheaper: () => `${t("qCheaper")}: ${t("budget")} ${a.value} zł.`,
+    free: () => `${t("qFree")}.`,
+    kind: () => `${a.value === "evening" ? t("planEvening") : t("planDay")}.`,
+    remove: () => `✕ ${a.title}.`,
+    replace: () => `⇄ ${a.title} → ${a.new_title}.`,
+    replace_none: () => `✕ ${a.title} – ${t("noReplacement")}.`,
+    add: () => `＋ ${a.title}.`,
+    add_none: () => t("noReplacement") + ".",
+    not_found: () => `${t("notFoundItem")}: ${a.value ?? ""}.`,
+    reset: () => `${t("restore")}.`,
+  };
+  return esc((map[a.op] || (() => ""))());
 }
 
 let planMap = null;
@@ -551,8 +595,6 @@ async function init() {
   $("#go-home").addEventListener("click", () => show(state.sid ? "swipe" : "survey"));
   document.querySelectorAll("#plan-kind .seg-btn").forEach((b) => b.addEventListener("click", () => {
     state.planKind = b.dataset.kind;
-    state.exclude = [];
-    document.querySelectorAll("#plan-kind .seg-btn").forEach((x) => x.classList.toggle("active", x === b));
     renderPlan().catch(onError);
   }));
   document.querySelectorAll("#view-liked .seg-btn").forEach((b) => b.addEventListener("click", () => {
