@@ -534,7 +534,7 @@ function shortPrice(e) {
   return p.basis === "from" ? `${t("fromPrice")} ${zl(p.amount)}` : zl(p.amount);
 }
 
-function cardImageUrl(url) {
+function eventImageUrl(url) {
   // Podstrona Trójmiasto.pl linkuje w galerii do tego samego zdjęcia bez kadru miniatury.
   const thumb = /^https:\/\/s-trojmiasto\.pl\/zdj\/c\/n\/(\d+\/\d+)\/185x185\/(\d+)(?:__c_\d+_\d+_\d+_\d+)?__kr\.webp(?:[?#].*)?$/.exec(url);
   return thumb ? `https://s-trojmiasto.pl/zdj/c/n/${thumb[1]}/2000x0/${thumb[2]}.webp` : url;
@@ -546,7 +546,7 @@ function loadEventImage(img, url) {
     if (img.getAttribute("src") === url) img.remove();
     else img.src = url;
   });
-  img.src = cardImageUrl(url);
+  img.src = eventImageUrl(url);
 }
 
 function cardHtml(e) {
@@ -1709,7 +1709,7 @@ function openDetail(id) {
   const liked = explore.liked.has(id);
   const box = $("#explore-detail");
   box.innerHTML = `<article class="item">
-      ${e.image_url ? `<div class="img" style="background-image:url('${esc(e.image_url)}')"></div>` : ""}
+      ${e.image_url ? `<img class="img" alt="" decoding="async">` : ""}
       <h3>${esc(e.title)}</h3>
       ${facts(e, { showVisit: true })}
       ${e.description ? `<p class="desc">${esc(e.description.slice(0, 260))}${e.description.length > 260 ? "…" : ""}</p>` : ""}
@@ -1718,6 +1718,7 @@ function openDetail(id) {
         <button type="button" class="btn ghost" id="d-close">${t("close")}</button>
       </div>
     </article>`;
+  loadEventImage(box.querySelector("img.img"), e.image_url);
   box.hidden = false;
   box.scrollIntoView({ behavior: "smooth", block: "start" });
   $("#d-close").addEventListener("click", () => { box.hidden = true; explore.sel = null; refreshPin(id); });
@@ -2028,7 +2029,7 @@ function voiceCtx() {
     getSid: () => state.sid,
     getProfile: () => state.profile,
     async ensureSession() { if (!state.sid) { await saveSession(); $("#tabbar").hidden = false; } },
-    show, esc, shortWhen, shortPrice, openSheet, openCalendar, gcalLink,
+    show, esc, shortWhen, shortPrice, openSheet, openCalendar, gcalLink, loadEventImage,
     cardFor: (id) => state.cards.find((c) => c.id === id) || null,
     // wydarzenie, o którym mówi agent, wskakuje na wierzch talii (jeśli jest w kartach)
     focusCard(id) {
