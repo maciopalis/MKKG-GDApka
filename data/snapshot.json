@@ -30,7 +30,8 @@
     "mecz",
     "Planuj Tydzień"
    ],
-   "indoor": null,
+   "indoor": false,
+   "indoor_source_url": "https://www.openstreetmap.org/way/121394325",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -77,7 +78,8 @@
     "wykład / prezentacja",
     "muzyka dawna"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/67810598",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -124,7 +126,8 @@
     "wykład / prezentacja",
     "muzyka dawna"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/67810598",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -170,7 +173,8 @@
    "tags": [
     "pop"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/10763141693",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -217,7 +221,8 @@
     "muzyka poważna",
     "muzyka filmowa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/67810598",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -264,7 +269,8 @@
     "muzyka alternatywna",
     "pop"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/5868874695",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -313,6 +319,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -361,6 +368,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -405,6 +413,7 @@
    "category": "spektakle",
    "tags": [],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -451,6 +460,7 @@
     "spektakl teatralny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -497,6 +507,7 @@
     "stand up"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -544,6 +555,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -590,7 +602,8 @@
     "teatr dla dzieci",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/93721635",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -638,7 +651,8 @@
     "wstęp wolny",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/93721635",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -687,6 +701,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -737,6 +752,7 @@
     "Planuj Tydzień"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -783,6 +799,7 @@
     "muzyka poważna"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -831,6 +848,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -877,7 +895,8 @@
     "wystawa",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/28073432",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -924,7 +943,8 @@
     "wystawa",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/relation/10669626",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -972,6 +992,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -1018,7 +1039,8 @@
     "wystawa",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/6740102696",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -1065,6 +1087,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -1113,6 +1136,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -1158,7 +1182,8 @@
    "tags": [
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/28073432",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -1204,7 +1229,8 @@
    "tags": [
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/28073432",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -1252,6 +1278,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -1297,7 +1324,8 @@
    "tags": [
     "jarmark"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/5127090489",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -1345,6 +1373,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -1391,7 +1420,8 @@
     "wystawa",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/3065383825",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -1439,6 +1469,7 @@
     "wernisaż"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -1485,7 +1516,8 @@
     "wystawa",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/3065383825",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -1531,7 +1563,8 @@
    "tags": [
     "pokaz"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/5127090489",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -1580,6 +1613,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -1625,7 +1659,8 @@
    "tags": [
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/373530777",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -1673,6 +1708,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -1721,7 +1757,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/1777255594",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -1768,7 +1805,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/1777255594",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -1817,6 +1855,7 @@
     "wernisaż"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -1863,7 +1902,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/13866026695",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -1910,7 +1950,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/13866026695",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -1957,7 +1998,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/1777255594",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -2004,7 +2046,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/1777255594",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -2052,7 +2095,8 @@
     "wstęp wolny",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/relation/10669626",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -2100,7 +2144,8 @@
     "wstęp wolny",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/relation/10669626",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -2147,7 +2192,8 @@
     "wystawa",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/104729713",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -2199,7 +2245,8 @@
     "dzieci",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/5127090489",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -2248,7 +2295,8 @@
     "muzyka na żywo",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/14098952348",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -2297,6 +2345,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -2343,7 +2392,8 @@
     "spotkanie",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/2669322593",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -2392,7 +2442,8 @@
     "warsztat kulinarny",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -2440,6 +2491,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -2487,6 +2539,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -2533,7 +2586,8 @@
     "wystawa",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/13182295273",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -2581,6 +2635,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -2628,6 +2683,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -2674,7 +2730,8 @@
     "wystawa",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/125199669",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -2723,7 +2780,8 @@
     "spektakl teatralny",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -2770,7 +2828,8 @@
     "warsztaty",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/67810598",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -2817,7 +2876,8 @@
     "wystawa",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/61051818",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -2864,7 +2924,8 @@
     "wystawa",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/61051818",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -2912,6 +2973,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -2957,7 +3019,8 @@
    "tags": [
     "pop"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/67810598",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -3004,7 +3067,8 @@
     "muzyka poważna",
     "muzyka filmowa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/67810598",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -3050,7 +3114,8 @@
    "tags": [
     "pop"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/10763141693",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -3097,7 +3162,8 @@
     "pop",
     "muzyka dawna"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/5868874695",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -3145,6 +3211,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -3191,7 +3258,8 @@
     "teatr dla dzieci",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/93721635",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -3239,7 +3307,8 @@
     "wstęp wolny",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/93721635",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -3286,6 +3355,7 @@
     "muzyka poważna"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -3335,6 +3405,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -3384,6 +3455,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -3433,7 +3505,8 @@
     "wstęp wolny",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/13867678018",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -3481,7 +3554,8 @@
    "tags": [
     "warsztaty"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1309966161",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -3528,7 +3602,8 @@
     "wystawa",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/relation/10669626",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -3576,6 +3651,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -3622,6 +3698,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -3668,6 +3745,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -3714,6 +3792,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -3761,6 +3840,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -3806,7 +3886,8 @@
    "tags": [
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/28073432",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -3852,7 +3933,8 @@
    "tags": [
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/28073432",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -3898,7 +3980,8 @@
    "tags": [
     "jarmark"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/5127090489",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -3946,6 +4029,7 @@
     "wernisaż"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -3991,7 +4075,8 @@
    "tags": [
     "pokaz"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/5127090489",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -4037,7 +4122,8 @@
    "tags": [
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/373530777",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -4084,7 +4170,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/1777255594",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -4131,7 +4218,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/1777255594",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -4180,6 +4268,7 @@
     "wernisaż"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -4226,7 +4315,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/13866026695",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -4273,7 +4363,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/13866026695",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -4320,7 +4411,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/1777255594",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -4367,7 +4459,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/1777255594",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -4415,7 +4508,8 @@
     "wstęp wolny",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/relation/10669626",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -4463,7 +4557,8 @@
     "wstęp wolny",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/relation/10669626",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -4513,6 +4608,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -4560,7 +4656,8 @@
     "muzyka na żywo",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/4381855148",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -4612,7 +4709,8 @@
     "dzieci",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/5127090489",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -4661,7 +4759,8 @@
     "muzyka na żywo",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/14098952348",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -4710,7 +4809,8 @@
     "warsztat kulinarny",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -4758,6 +4858,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -4806,7 +4907,8 @@
     "spektakl teatralny",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -4853,7 +4955,8 @@
     "wystawa",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/61051818",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -4900,7 +5003,8 @@
     "wystawa",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/61051818",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -4948,6 +5052,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -4994,7 +5099,8 @@
     "hip-hop",
     "Planuj Tydzień"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/4398786717",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -5041,7 +5147,8 @@
     "stand up",
     "Planuj Tydzień"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/5868874695",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -5088,7 +5195,8 @@
     "stand up",
     "Planuj Tydzień"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/5868874695",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -5136,6 +5244,7 @@
     "hip-hop"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -5181,7 +5290,8 @@
    "tags": [
     "muzyka elektroniczna"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/8982967062",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -5229,6 +5339,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -5276,7 +5387,8 @@
     "folk / reggae / world",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/4394419589",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -5325,7 +5437,8 @@
     "teatr dla dzieci",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/93721635",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -5373,7 +5486,8 @@
     "wstęp wolny",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/93721635",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -5421,6 +5535,7 @@
     "pop"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -5467,6 +5582,7 @@
     "muzyka poważna"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -5515,6 +5631,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -5561,7 +5678,8 @@
     "spotkanie",
     "warsztaty"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/124813991",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -5608,7 +5726,8 @@
     "spotkanie",
     "warsztaty"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/124813991",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -5655,7 +5774,8 @@
     "wystawa",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/relation/10669626",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -5703,6 +5823,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -5749,6 +5870,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -5797,6 +5919,7 @@
     "wykład / prezentacja"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -5843,6 +5966,7 @@
     "wieczór literacki"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -5889,6 +6013,7 @@
     "wieczór literacki"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -5935,6 +6060,7 @@
     "spotkanie"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -5981,6 +6107,7 @@
     "warsztaty"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -6028,7 +6155,8 @@
     "gra miejska",
     "warsztat kulinarny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -6075,6 +6203,7 @@
     "festiwal"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -6121,6 +6250,7 @@
     "warsztaty"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -6168,6 +6298,7 @@
     "targ"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -6214,6 +6345,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -6260,6 +6392,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -6307,6 +6440,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -6353,6 +6487,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -6398,7 +6533,8 @@
    "tags": [
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/28073432",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -6444,7 +6580,8 @@
    "tags": [
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/28073432",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -6492,7 +6629,8 @@
     "dancing",
     "pubbing"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/6284197609",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -6539,6 +6677,7 @@
     "joga"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -6585,7 +6724,8 @@
     "transmisja telewizyjna",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/9595316609",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -6634,6 +6774,7 @@
     "gry"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -6680,6 +6821,7 @@
     "warsztaty"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -6726,6 +6868,7 @@
     "warsztaty"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -6772,6 +6915,7 @@
     "warsztaty"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -6819,6 +6963,7 @@
     "festiwal"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -6866,6 +7011,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -6913,6 +7059,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -6960,6 +7107,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -7007,6 +7155,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -7053,7 +7202,8 @@
     "spotkanie",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/28073432",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -7100,7 +7250,8 @@
     "spotkanie",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/28073432",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -7148,7 +7299,8 @@
     "kurs tańca",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/28073432",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -7196,7 +7348,8 @@
     "kurs tańca",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/28073432",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -7244,7 +7397,8 @@
     "wstęp wolny",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/relation/10669626",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -7292,7 +7446,8 @@
     "wstęp wolny",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/relation/10669626",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -7339,7 +7494,8 @@
     "konferencja",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/11214962493",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -7388,7 +7544,8 @@
     "pop",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/2952400308",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -7435,7 +7592,8 @@
     "clubbing / disko",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/5127090489",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -7487,7 +7645,8 @@
     "dzieci",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/5127090489",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -7536,7 +7695,8 @@
     "muzyka na żywo",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/14098952348",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -7585,6 +7745,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -7633,7 +7794,8 @@
     "maraton",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/124813991",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -7682,7 +7844,8 @@
     "maraton",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/124813991",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -7729,7 +7892,8 @@
     "spotkanie",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/179780270",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -7776,7 +7940,8 @@
     "muzyka na żywo",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/13057542705",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -7825,7 +7990,8 @@
     "pubbing",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/12345995810",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -7872,7 +8038,8 @@
     "teatr dla dzieci",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/10763141693",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -7919,7 +8086,8 @@
     "teatr dla dzieci",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/10763141693",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -7968,7 +8136,8 @@
     "spektakl teatralny",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -8018,6 +8187,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -8064,7 +8234,8 @@
     "wystawa",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/61051818",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -8111,7 +8282,8 @@
     "wystawa",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/61051818",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -8160,6 +8332,7 @@
     "ciężkie brzmienia"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -8206,7 +8379,8 @@
     "widowisko / show",
     "Planuj Tydzień"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/88488456",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -8253,7 +8427,8 @@
     "widowisko / show",
     "Planuj Tydzień"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/88488456",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -8299,7 +8474,8 @@
    "tags": [
     "muzyka alternatywna"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/4398786717",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -8345,7 +8521,8 @@
    "tags": [
     "muzyka poważna"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/67810598",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -8391,7 +8568,8 @@
    "tags": [
     "spektakl teatralny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/12696645573",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -8437,7 +8615,8 @@
    "tags": [
     "projekcje filmowe"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/12696645573",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -8484,6 +8663,7 @@
     "konferencja"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -8530,6 +8710,7 @@
     "konferencja"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -8576,6 +8757,7 @@
     "konferencja"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -8622,7 +8804,8 @@
     "muzyka alternatywna",
     "poezja śpiewana"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/5907569344",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -8669,7 +8852,8 @@
     "rock / punk",
     "hip-hop"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/3038627657",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -8715,7 +8899,8 @@
    "tags": [
     "spektakl teatralny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/10763141693",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -8761,7 +8946,8 @@
    "tags": [
     "spektakl teatralny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/10763141693",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -8810,6 +8996,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -8856,6 +9043,7 @@
     "ciężkie brzmienia"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -8906,6 +9094,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -8952,7 +9141,8 @@
     "teatr dla dzieci",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/93721635",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -9000,7 +9190,8 @@
     "wstęp wolny",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/93721635",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -9052,7 +9243,8 @@
     "dzieci",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/5127090489",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -9100,6 +9292,7 @@
     "imprezy świąteczne"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -9148,6 +9341,7 @@
     "imprezy świąteczne"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -9196,7 +9390,8 @@
     "spektakl teatralny",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -9245,7 +9440,8 @@
     "muzyka na żywo",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/14098952348",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -9292,6 +9488,7 @@
     "muzyka na żywo"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -9338,6 +9535,7 @@
     "rock / punk"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -9384,7 +9582,8 @@
     "projekcje filmowe",
     "impreza filmowa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/8833358064",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -9431,7 +9630,8 @@
     "projekcje filmowe",
     "impreza filmowa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/8833358064",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -9478,6 +9678,7 @@
     "degustacja"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -9524,6 +9725,7 @@
     "warsztaty"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -9571,6 +9773,7 @@
     "warsztaty"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -9616,7 +9819,8 @@
    "tags": [
     "warsztaty"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/4394419589",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -9663,6 +9867,7 @@
     "warsztaty"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -9711,6 +9916,7 @@
     "warsztaty"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -9758,7 +9964,8 @@
     "Mikołajki",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/4959490871",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -9805,7 +10012,8 @@
     "spotkanie",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/2669322593",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -9852,7 +10060,8 @@
     "wernisaż",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/relation/6808053",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -9899,7 +10108,8 @@
     "warsztaty",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1029114542",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -9948,6 +10158,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -9994,7 +10205,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/1777255594",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -10041,7 +10253,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/1777255594",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -10090,6 +10303,7 @@
     "wernisaż"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -10136,7 +10350,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/13866026695",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -10183,7 +10398,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/13866026695",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -10230,7 +10446,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/1777255594",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -10277,7 +10494,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/1777255594",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -10324,7 +10542,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/124813991",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -10371,7 +10590,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/124813991",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -10418,6 +10638,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -10464,6 +10685,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -10510,6 +10732,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -10556,6 +10779,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -10603,6 +10827,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -10650,6 +10875,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -10695,7 +10921,8 @@
    "tags": [
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/373530777",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -10742,6 +10969,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -10788,6 +11016,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -10834,6 +11063,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -10880,6 +11110,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -10926,6 +11157,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -10972,6 +11204,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -11017,7 +11250,8 @@
    "tags": [
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/61051818",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -11063,7 +11297,8 @@
    "tags": [
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/61051818",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -11110,6 +11345,7 @@
     "kurs tańca"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -11155,7 +11391,8 @@
    "tags": [
     "debata"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/105697425",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -11201,7 +11438,8 @@
    "tags": [
     "kurs tańca"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/28073432",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -11247,7 +11485,8 @@
    "tags": [
     "kurs tańca"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/28073432",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -11296,6 +11535,7 @@
     "muzyka filmowa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -11341,7 +11581,8 @@
    "tags": [
     "projekcje filmowe"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/4450623606",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -11389,6 +11630,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -11435,7 +11677,8 @@
     "wystawa",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/relation/10669626",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -11483,6 +11726,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -11530,7 +11774,8 @@
     "wstęp wolny",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/relation/10669626",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -11578,7 +11823,8 @@
     "wstęp wolny",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/relation/10669626",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -11625,7 +11871,8 @@
     "konferencja",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/11214962493",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -11674,6 +11921,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -11720,7 +11968,8 @@
     "clubbing / disko",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/5127090489",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -11768,6 +12017,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -11814,7 +12064,8 @@
     "muzyka na żywo",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/12002670868",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -11863,7 +12114,8 @@
     "muzyka na żywo",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/9394398016",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -11913,6 +12165,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -11961,6 +12214,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -12009,6 +12263,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -12058,6 +12313,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -12105,7 +12361,8 @@
     "transmisja telewizyjna",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/9595316609",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -12154,6 +12411,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -12202,6 +12460,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -12250,6 +12509,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -12298,6 +12558,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -12346,6 +12607,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -12395,6 +12657,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -12444,6 +12707,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -12493,6 +12757,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -12542,6 +12807,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -12591,6 +12857,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -12641,6 +12908,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -12687,7 +12955,8 @@
     "pop",
     "Planuj Tydzień"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/relation/10669626",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -12738,6 +13007,7 @@
     "Planuj Tydzień"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -12787,6 +13057,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -12833,7 +13104,8 @@
     "mecz",
     "Planuj Tydzień"
    ],
-   "indoor": null,
+   "indoor": false,
+   "indoor_source_url": "https://www.openstreetmap.org/way/121394325",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -12882,6 +13154,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -12928,7 +13201,8 @@
     "muzyka poważna",
     "opera / operetka"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/67810598",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -12975,7 +13249,8 @@
     "muzyka poważna",
     "opera / operetka"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/67810598",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -13021,7 +13296,8 @@
    "tags": [
     "piosenka aktorska"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/67810598",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -13067,7 +13343,8 @@
    "tags": [
     "muzyka poważna"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/67810598",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -13113,7 +13390,8 @@
    "tags": [
     "jazz"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/5907569344",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -13162,7 +13440,8 @@
     "degustacja",
     "Mikołajki"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/12301917074",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -13210,6 +13489,7 @@
     "muzyka chóralna"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -13255,7 +13535,8 @@
    "tags": [
     "teatr tańca"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/28073432",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -13307,6 +13588,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -13352,7 +13634,8 @@
    "tags": [
     "projekcje filmowe"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/12696645573",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -13400,7 +13683,8 @@
     "Mikołajki",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/12696645573",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -13449,6 +13733,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -13494,7 +13779,8 @@
    "tags": [
     "spektakl teatralny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/10763141693",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -13540,7 +13826,8 @@
    "tags": [
     "spektakl teatralny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/10763141693",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -13590,6 +13877,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -13639,6 +13927,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -13688,6 +13977,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -13737,6 +14027,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -13786,6 +14077,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -13834,6 +14126,7 @@
     "Mikołajki"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -13882,6 +14175,7 @@
     "Mikołajki"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -13930,6 +14224,7 @@
     "Mikołajki"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -13979,6 +14274,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -14029,6 +14325,7 @@
     "kiermasz"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -14077,7 +14374,8 @@
     "wykład / prezentacja",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/60064063",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -14126,7 +14424,8 @@
     "wykład / prezentacja",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/60064063",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -14174,7 +14473,8 @@
     "wystawa",
     "wykład / prezentacja"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/373530777",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -14223,6 +14523,7 @@
     "Mikołajki"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -14271,6 +14572,7 @@
     "Mikołajki"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -14319,6 +14621,7 @@
     "Mikołajki"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -14367,6 +14670,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -14414,7 +14718,8 @@
     "Planuj Tydzień",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/8830000647",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -14464,6 +14769,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -14513,6 +14819,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -14559,7 +14866,8 @@
     "wystawa",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/relation/10669626",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -14607,6 +14915,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -14653,6 +14962,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -14699,6 +15009,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -14745,7 +15056,8 @@
     "wystawa",
     "warsztaty"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/104729713",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -14792,7 +15104,8 @@
     "warsztaty",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/relation/10669626",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -14839,7 +15152,8 @@
     "warsztaty",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/relation/10669626",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -14886,6 +15200,7 @@
     "zajęcia rekreacyjne"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -14935,6 +15250,7 @@
     "Mikołajki"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -14981,7 +15297,8 @@
     "projekcje filmowe",
     "Mikołajki"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/28073432",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -15028,6 +15345,7 @@
     "projekcje filmowe"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -15074,7 +15392,8 @@
     "projekcje filmowe",
     "impreza filmowa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/8833358064",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -15121,7 +15440,8 @@
     "projekcje filmowe",
     "impreza filmowa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/8833358064",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -15167,7 +15487,8 @@
    "tags": [
     "warsztaty"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/67810598",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -15213,7 +15534,8 @@
    "tags": [
     "warsztaty"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/67810598",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -15259,7 +15581,8 @@
    "tags": [
     "warsztaty"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/67810598",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -15306,6 +15629,7 @@
     "warsztaty"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -15353,6 +15677,7 @@
     "warsztaty"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -15400,6 +15725,7 @@
     "Mikołajki"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -15445,7 +15771,8 @@
    "tags": [
     "warsztaty"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/46426385",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -15494,6 +15821,7 @@
     "degustacja"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -15542,6 +15870,7 @@
     "degustacja"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -15588,6 +15917,7 @@
     "gry"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -15634,7 +15964,8 @@
     "warsztaty",
     "Mikołajki"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/12229850301",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -15683,6 +16014,7 @@
     "kiermasz"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -15729,6 +16061,7 @@
     "dni otwarte"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -15775,6 +16108,7 @@
     "dni otwarte"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -15821,6 +16155,7 @@
     "dni otwarte"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -15867,7 +16202,8 @@
     "spotkanie",
     "wykład / prezentacja"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/124813991",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -15914,7 +16250,8 @@
     "spotkanie",
     "wykład / prezentacja"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/124813991",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -15961,7 +16298,8 @@
     "jarmark",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/5127090489",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -16010,6 +16348,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -16056,7 +16395,8 @@
     "pokaz",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/5127090489",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -16102,7 +16442,8 @@
    "tags": [
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/373530777",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -16149,7 +16490,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/1777255594",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -16196,7 +16538,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/1777255594",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -16246,6 +16589,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -16292,7 +16636,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/13866026695",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -16339,7 +16684,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/13866026695",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -16386,7 +16732,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/1777255594",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -16433,7 +16780,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/1777255594",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -16480,7 +16828,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/124813991",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -16527,7 +16876,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/124813991",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -16575,6 +16925,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -16622,6 +16973,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -16668,6 +17020,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -16714,6 +17067,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -16761,6 +17115,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -16808,6 +17163,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -16853,7 +17209,8 @@
    "tags": [
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/373530777",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -16900,6 +17257,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -16946,6 +17304,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -16995,6 +17354,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -17044,6 +17404,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -17091,6 +17452,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -17138,7 +17500,8 @@
     "wstęp wolny",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/93721635",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -17187,6 +17550,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -17233,7 +17597,8 @@
     "wystawa",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/28073432",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -17280,7 +17645,8 @@
     "wystawa",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/28073432",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -17328,6 +17694,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -17375,6 +17742,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -17422,6 +17790,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -17468,7 +17837,8 @@
     "debata",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/105697425",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -17516,6 +17886,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -17562,7 +17933,8 @@
     "muzyka na żywo",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/12002670868",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -17610,6 +17982,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -17657,7 +18030,8 @@
     "Mikołajki",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/5907569344",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -17704,7 +18078,8 @@
     "teatr dla dzieci",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/93721635",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -17751,7 +18126,8 @@
     "teatr dla dzieci",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/93721635",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -17798,7 +18174,8 @@
     "teatr dla dzieci",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/93721635",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -17849,6 +18226,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -17898,6 +18276,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -17945,7 +18324,8 @@
     "Mikołajki",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/28073432",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -17995,6 +18375,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -18044,6 +18425,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -18092,6 +18474,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -18140,6 +18523,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -18188,6 +18572,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -18237,6 +18622,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -18285,6 +18671,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -18333,6 +18720,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -18382,6 +18770,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -18429,6 +18818,7 @@
     "muzyka alternatywna"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -18475,7 +18865,8 @@
     "pop",
     "Planuj Tydzień"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/8982967062",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -18523,7 +18914,8 @@
     "Mikołajki",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/67810598",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -18573,6 +18965,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -18622,6 +19015,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -18672,6 +19066,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -18717,7 +19112,8 @@
    "tags": [
     "projekcje filmowe"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/12696645573",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -18764,6 +19160,7 @@
     "pop"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -18809,7 +19206,8 @@
    "tags": [
     "pokaz"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/5907569344",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -18857,6 +19255,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -18904,6 +19303,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -18952,7 +19352,8 @@
     "piosenki świąteczne",
     "Mikołajki"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/200490860",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -18999,7 +19400,8 @@
     "teatr dla dzieci",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/93721635",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -19046,7 +19448,8 @@
     "teatr dla dzieci",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/93721635",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -19093,7 +19496,8 @@
     "teatr dla dzieci",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/93721635",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -19140,6 +19544,7 @@
     "spektakl teatralny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -19187,7 +19592,8 @@
     "wstęp wolny",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/93721635",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -19238,6 +19644,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -19284,6 +19691,7 @@
     "muzyka poważna"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -19331,7 +19739,8 @@
     "Mikołajki",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/12696645573",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -19377,7 +19786,8 @@
    "tags": [
     "stand up"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/6469784279",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -19425,7 +19835,8 @@
     "Mikołajki",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/relation/4602232",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -19473,6 +19884,7 @@
     "Mikołajki"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -19519,6 +19931,7 @@
     "stand up"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -19566,6 +19979,7 @@
     "Mikołajki"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -19613,7 +20027,8 @@
     "Mikołajki",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/321745520",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -19662,7 +20077,8 @@
     "Mikołajki",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/179780270",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -19711,7 +20127,8 @@
     "stand up",
     "Mikołajki"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/13479431313",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -19757,7 +20174,8 @@
    "tags": [
     "teatr tańca"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/28073432",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -19806,6 +20224,7 @@
     "Mikołajki"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -19854,7 +20273,8 @@
     "pubbing",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/12345995810",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -19901,6 +20321,7 @@
     "festyn"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -19949,6 +20370,7 @@
     "Mikołajki"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -19998,6 +20420,7 @@
     "Mikołajki"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -20045,7 +20468,8 @@
     "Mikołajki",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/5127090489",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -20095,6 +20519,7 @@
     "pop"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -20146,7 +20571,8 @@
     "dzieci",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/5127090489",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -20195,6 +20621,7 @@
     "imprezy świąteczne"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -20243,7 +20670,8 @@
     "spektakl teatralny",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -20291,6 +20719,7 @@
     "Mikołajki"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -20338,6 +20767,7 @@
     "Mikołajki"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -20383,7 +20813,8 @@
    "tags": [
     "kiermasz"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/124812372",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -20433,6 +20864,7 @@
     "Mikołajki"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -20480,7 +20912,8 @@
     "wystawa",
     "gala"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/5907569344",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -20529,6 +20962,7 @@
     "Mikołajki"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -20577,6 +21011,7 @@
     "Mikołajki"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -20623,6 +21058,7 @@
     "warsztaty"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -20670,6 +21106,7 @@
     "targ"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -20716,6 +21153,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -20762,6 +21200,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -20808,6 +21247,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -20855,6 +21295,7 @@
     "wernisaż"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -20900,7 +21341,8 @@
    "tags": [
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/28073432",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -20946,7 +21388,8 @@
    "tags": [
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/28073432",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -20996,6 +21439,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -21043,6 +21487,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -21091,7 +21536,8 @@
     "pubbing",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/4278850517",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -21138,6 +21584,7 @@
     "morsowanie"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -21184,7 +21631,8 @@
     "zajęcia rekreacyjne",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": false,
+   "indoor_source_url": "https://www.openstreetmap.org/way/168928581",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -21232,6 +21680,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -21277,7 +21726,8 @@
    "tags": [
     "degustacja"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/12002670868",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -21324,6 +21774,7 @@
     "kiermasz"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -21371,7 +21822,8 @@
     "Planuj Tydzień",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/8830000647",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -21418,7 +21870,8 @@
     "wystawa",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/relation/10669626",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -21466,6 +21919,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -21512,7 +21966,8 @@
     "warsztaty",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/relation/10669626",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -21559,7 +22014,8 @@
     "warsztaty",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/relation/10669626",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -21608,7 +22064,8 @@
     "muzyka na żywo",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/14098952348",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -21656,7 +22113,8 @@
     "Mikołajki",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/179780270",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -21706,7 +22164,8 @@
     "projekcje filmowe",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/8833358064",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -21753,7 +22212,8 @@
     "warsztaty",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/2952400308",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -21802,6 +22262,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -21850,6 +22311,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -21897,6 +22359,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -21946,6 +22409,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -21993,6 +22457,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -22040,6 +22505,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -22087,6 +22553,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -22134,6 +22601,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -22181,7 +22649,8 @@
     "kiermasz",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/5868874695",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -22230,7 +22699,8 @@
     "debata",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/105697425",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -22280,6 +22750,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -22329,6 +22800,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -22377,6 +22849,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -22425,6 +22898,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -22473,6 +22947,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -22522,6 +22997,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -22570,6 +23046,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -22618,6 +23095,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -22665,7 +23143,8 @@
     "Mikołajki",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/12696645573",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -22715,6 +23194,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -22764,6 +23244,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -22813,6 +23294,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -22862,6 +23344,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -22911,6 +23394,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -22960,6 +23444,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -23009,6 +23494,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -23058,6 +23544,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -23107,6 +23594,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -23155,7 +23643,8 @@
     "gry",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/4394419589",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -23204,7 +23693,8 @@
     "gry",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/4394419589",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -23251,7 +23741,8 @@
     "pokaz",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/4394419589",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -23298,7 +23789,8 @@
     "pokaz",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/4394419589",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -23345,7 +23837,8 @@
     "wystawa",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/61051818",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -23392,7 +23885,8 @@
     "wystawa",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/61051818",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -23439,7 +23933,8 @@
     "pop",
     "piosenki świąteczne"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/5868874695",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -23485,7 +23980,8 @@
    "tags": [
     "muzyka filmowa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/67810598",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -23532,6 +24028,7 @@
     "projekcje filmowe"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -23578,7 +24075,8 @@
     "muzyka poważna",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/67810598",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -23625,7 +24123,8 @@
     "muzyka poważna",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/67810598",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -23672,6 +24171,7 @@
     "muzyka poważna"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -23718,6 +24218,7 @@
     "projekcje filmowe"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -23767,6 +24268,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -23813,7 +24315,8 @@
     "wystawa",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/relation/10669626",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -23861,6 +24364,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -23907,6 +24411,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -23953,6 +24458,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -24000,7 +24506,8 @@
     "wstęp wolny",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/relation/10669626",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -24048,7 +24555,8 @@
     "wstęp wolny",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/relation/10669626",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -24095,7 +24603,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/60064063",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -24142,7 +24651,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/60064063",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -24188,7 +24698,8 @@
    "tags": [
     "stand up"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/3038627657",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -24236,6 +24747,7 @@
     "wernisaż"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -24281,7 +24793,8 @@
    "tags": [
     "pokaz"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/5127090489",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -24328,7 +24841,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/1777255594",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -24375,7 +24889,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/1777255594",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -24424,6 +24939,7 @@
     "wernisaż"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -24470,7 +24986,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/13866026695",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -24517,7 +25034,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/13866026695",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -24564,7 +25082,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/1777255594",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -24611,7 +25130,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/1777255594",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -24658,7 +25178,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/124813991",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -24705,7 +25226,8 @@
     "spotkanie",
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/124813991",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -24752,6 +25274,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -24798,6 +25321,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -24844,6 +25368,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -24890,6 +25415,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -24937,6 +25463,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -24984,6 +25511,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -25029,7 +25557,8 @@
    "tags": [
     "wystawa"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/373530777",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -25076,6 +25605,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -25122,6 +25652,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -25168,6 +25699,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -25214,6 +25746,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -25260,6 +25793,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -25306,6 +25840,7 @@
     "wystawa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -25354,6 +25889,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -25400,7 +25936,8 @@
     "czytanie performatywne",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/179780270",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -25454,7 +25991,8 @@
     "dzieci",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/5127090489",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -25503,7 +26041,8 @@
     "muzyka na żywo",
     "wstęp wolny"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/14098952348",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -25551,6 +26090,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -25598,6 +26138,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -25647,6 +26188,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -25696,6 +26238,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -25744,6 +26287,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -25791,6 +26335,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -25838,6 +26383,7 @@
     "wstęp wolny"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -25885,7 +26431,8 @@
     "teatr dla dzieci",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/5868874695",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -25934,7 +26481,8 @@
     "spektakl teatralny",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -25981,7 +26529,8 @@
     "wystawa",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/61051818",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -26028,7 +26577,8 @@
     "wystawa",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/61051818",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -26076,6 +26626,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -26123,6 +26674,7 @@
     "dzieci"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -26170,7 +26722,8 @@
     "cykliczne – dni w źródle",
     "seniorzy"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Dorośli , Młodzież , Seniorzy",
    "languages": [],
@@ -26217,7 +26770,8 @@
     "GAK",
     "cykliczne – dni w źródle"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Dorośli , Młodzież",
    "languages": [],
@@ -26265,7 +26819,8 @@
     "cykliczne – dni w źródle",
     "seniorzy"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Seniorzy",
    "languages": [],
@@ -26313,7 +26868,8 @@
     "cykliczne – dni w źródle",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Dorośli , Dzieci , Młodzież",
    "languages": [],
@@ -26360,7 +26916,8 @@
     "GAK",
     "cykliczne – dni w źródle"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Familijne",
    "languages": [],
@@ -26407,7 +26964,8 @@
     "GAK",
     "cykliczne – dni w źródle"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Dorośli",
    "languages": [],
@@ -26454,7 +27012,8 @@
     "GAK",
     "cykliczne – dni w źródle"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Dorośli",
    "languages": [],
@@ -26502,7 +27061,8 @@
     "cykliczne – dni w źródle",
     "seniorzy"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Dorośli , Młodzież , Seniorzy",
    "languages": [],
@@ -26549,7 +27109,8 @@
     "GAK",
     "cykliczne – dni w źródle"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -26596,7 +27157,8 @@
     "GAK",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Dzieci , Familijne",
    "languages": [],
@@ -26644,7 +27206,8 @@
     "cykliczne – dni w źródle",
     "seniorzy"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Seniorzy",
    "languages": [],
@@ -26692,7 +27255,8 @@
     "cykliczne – dni w źródle",
     "seniorzy"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Dorośli , Młodzież , Seniorzy",
    "languages": [],
@@ -26740,7 +27304,8 @@
     "cykliczne – dni w źródle",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Dorośli , Dzieci , Młodzież",
    "languages": [],
@@ -26788,7 +27353,8 @@
     "cykliczne – dni w źródle",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Dzieci , Famillijne , Młodzież",
    "languages": [],
@@ -26838,7 +27404,8 @@
     "cykliczne – dni w źródle",
     "seniorzy"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Dorośli , Seniorzy",
    "languages": [],
@@ -26884,7 +27451,8 @@
    "tags": [
     "GAK"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Familijne",
    "languages": [],
@@ -26932,7 +27500,8 @@
    "tags": [
     "GAK"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "familijny",
    "languages": [],
@@ -26978,7 +27547,8 @@
    "tags": [
     "GAK"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "familijny",
    "languages": [],
@@ -27024,7 +27594,8 @@
    "tags": [
     "GAK"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Familijne",
    "languages": [],
@@ -27072,7 +27643,8 @@
     "cykliczne – dni w źródle",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Dzieci",
    "languages": [],
@@ -27120,7 +27692,8 @@
     "cykliczne – dni w źródle",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Dorośli , Dzieci , Młodzież",
    "languages": [],
@@ -27166,7 +27739,8 @@
    "tags": [
     "GAK"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Familijne",
    "languages": [],
@@ -27212,7 +27786,8 @@
    "tags": [
     "GAK"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Dorośli , Młodzież",
    "languages": [],
@@ -27260,7 +27835,8 @@
     "cykliczne – dni w źródle",
     "seniorzy"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Dorośli , Młodzież , Seniorzy",
    "languages": [],
@@ -27307,7 +27883,8 @@
     "GAK",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Dorośli , Dzieci , Młodzież",
    "languages": [],
@@ -27355,7 +27932,8 @@
     "cykliczne – dni w źródle",
     "seniorzy"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Dorośli , Młodzież , Seniorzy",
    "languages": [],
@@ -27403,7 +27981,8 @@
     "dzieci",
     "seniorzy"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Dorośli , Dzieci , Młodzież , Seniorzy",
    "languages": [],
@@ -27450,7 +28029,8 @@
     "GAK",
     "seniorzy"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Dorośli , Seniorzy",
    "languages": [],
@@ -27496,7 +28076,8 @@
    "tags": [
     "GAK"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Dorośli , Młodzież",
    "languages": [],
@@ -27542,7 +28123,8 @@
    "tags": [
     "GAK"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Familijne",
    "languages": [],
@@ -27590,7 +28172,8 @@
     "cykliczne – dni w źródle",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Dorośli , Dzieci",
    "languages": [],
@@ -27636,7 +28219,8 @@
    "tags": [
     "GAK"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Familijne",
    "languages": [],
@@ -27683,7 +28267,8 @@
     "GAK",
     "cykliczne – dni w źródle"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Dorośli , Familijne , Młodzież",
    "languages": [],
@@ -27731,7 +28316,8 @@
     "dzieci",
     "seniorzy"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Dorośli , Dzieci , Familijne , Młodzież , Seniorzy",
    "languages": [],
@@ -27779,7 +28365,8 @@
     "dzieci",
     "seniorzy"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Dorośli , Dzieci , Familijne , Młodzież , Seniorzy",
    "languages": [],
@@ -27826,7 +28413,8 @@
     "GAK",
     "seniorzy"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Dorośli , Seniorzy",
    "languages": [],
@@ -27873,7 +28461,8 @@
     "GAK",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Dorośli , Dzieci , Familijne , Młodzież",
    "languages": [],
@@ -27920,7 +28509,8 @@
     "GAK",
     "seniorzy"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Dorośli , Młodzież , Seniorzy",
    "languages": [],
@@ -27967,7 +28557,8 @@
     "GAK",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Dzieci , Familijne",
    "languages": [],
@@ -28014,7 +28605,8 @@
     "GAK",
     "dzieci"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/1097634335",
    "age_min": null,
    "audience": "Dzieci , Familijne",
    "languages": [],
@@ -28061,6 +28653,7 @@
     "org: Akademia Muzyczna im. Stanisława Moniuszki w Gdańsku"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -28107,6 +28700,7 @@
     "org: Fundacja Młodego Kina"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -28152,7 +28746,8 @@
    "tags": [
     "org: KoszelaArt"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/node/5868874695",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -28199,6 +28794,7 @@
     "org: Polski Chór Kameralny Schola Cantorum Gedanensis"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -28244,7 +28840,8 @@
    "tags": [
     "org: Europejskie Centrum Solidarności"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/179780270",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -28290,7 +28887,8 @@
    "tags": [
     "org: Europejskie Centrum Solidarności"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/179780270",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -28336,7 +28934,8 @@
    "tags": [
     "org: Europejskie Centrum Solidarności"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/way/179780270",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -28383,6 +28982,7 @@
     "org: Fundacja LEKKOŚĆ"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -28429,6 +29029,7 @@
     "org: Instytut Kultury Miejskiej"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -28474,7 +29075,8 @@
    "tags": [
     "org: Gdański Teatr Szekspirowski"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/relation/10669626",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -28521,6 +29123,7 @@
     "org: Caritas"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -28567,6 +29170,7 @@
     "org: AI Salon Gdańsk"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -28613,6 +29217,7 @@
     "org: Muzeum Narodowe w Gdańsku"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -28659,6 +29264,7 @@
     "org: Forum Gdańsk"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -28705,6 +29311,7 @@
     "org: Instytut Kultury Miejskiej"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -28751,6 +29358,7 @@
     "org: Muzeum Narodowe w Gdańsku"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -28797,6 +29405,7 @@
     "org: Muzeum Narodowe w Gdańsku"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -28843,6 +29452,7 @@
     "org: GAK"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -28888,7 +29498,8 @@
    "tags": [
     "org: Muzeum II Wojny Światowej"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/relation/6808053",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -28935,6 +29546,7 @@
     "org: Gdański Archipelag Kultury"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -28981,6 +29593,7 @@
     "org: Klasztor oo. Dominikanów"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -29027,6 +29640,7 @@
     "org: Teatr Wybrzeże"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -29073,6 +29687,7 @@
     "org: Samorząd Studentów ASP w Gdańsku, Samorząd Studentów aMUZ w Gdańsku, Teatr Wybrzeże"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -29119,6 +29734,7 @@
     "org: Rada Dzielnicy Osowa i Stowarzyszenie INNE jest piękne"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -29165,6 +29781,7 @@
     "org: Gdański Archipelag Kultury"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -29210,7 +29827,8 @@
    "tags": [
     "org: Fundacja Droga na Szczyt"
    ],
-   "indoor": null,
+   "indoor": false,
+   "indoor_source_url": "https://www.openstreetmap.org/way/121394336",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -29257,6 +29875,7 @@
     "org: Gdańsk Nowe Południe"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -29303,6 +29922,7 @@
     "org: Fundacja Impact Heroes"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -29349,6 +29969,7 @@
     "org: Fundacja Moonami"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -29395,6 +30016,7 @@
     "org: Hala Targowa"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -29441,6 +30063,7 @@
     "org: Teatr Wybrzeże"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -29487,6 +30110,7 @@
     "org: Instytut Kultury Miejskiej"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -29532,7 +30156,8 @@
    "tags": [
     "org: Teatr Avatar"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/relation/10669626",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -29579,6 +30204,7 @@
     "org: Teatr Wybrzeże"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -29622,7 +30248,8 @@
    "discounts": [],
    "category": "Teatr/Film",
    "tags": [],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/relation/10669626",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -29668,7 +30295,8 @@
    "tags": [
     "org: Ergo Arena"
    ],
-   "indoor": null,
+   "indoor": false,
+   "indoor_source_url": "https://www.openstreetmap.org/way/121394336",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -29715,6 +30343,7 @@
     "org: Fundacja CODE:ME"
    ],
    "indoor": null,
+   "indoor_source_url": null,
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -29760,7 +30389,8 @@
    "tags": [
     "org: Fundacja Wspierania Rozwoju JA TEŻ"
    ],
-   "indoor": null,
+   "indoor": true,
+   "indoor_source_url": "https://www.openstreetmap.org/relation/10669626",
    "age_min": null,
    "audience": null,
    "languages": [],
@@ -29779,5 +30409,5 @@
    "fetched_at": "2026-12-01T12:09:21+01:00"
   }
  ],
- "accessibility_enriched_at": "2026-12-01T15:54:38+01:00"
+ "accessibility_enriched_at": "2026-12-01T17:37:46+01:00"
 }

@@ -361,6 +361,25 @@ function fmtAccess(e) {
   return `${pills}${unkLine}${notes}${src}`;
 }
 
+function fmtIndoorWeather(e) {
+  const parts = [];
+  if (e.indoor === true) {
+    const src = e.indoor_source_url ? ` <a href="${esc(e.indoor_source_url)}" target="_blank" rel="noopener" class="est">(OSM)</a>` : "";
+    parts.push(`<b class="ok">🏠 ${esc(t("indoorYes"))}</b>${src}`);
+  } else if (e.indoor === false) {
+    parts.push(`<b class="bad">🌳 ${esc(t("indoorNo"))}</b>`);
+  } else {
+    parts.push(`<span class="nodata">${esc(t("indoorLabel"))}: ${esc(t("noData"))}</span>`);
+  }
+  if (e.weather) {
+    const w = e.weather;
+    const temp = w.temp_c != null ? ` ${w.temp_c}°C` : "";
+    const rain = w.precip_mm > 0 ? `, ${w.precip_mm} mm` : (w.precip_prob != null ? `, ${w.precip_prob}%` : "");
+    parts.push(`<span class="w-chip ${w.is_rain ? "rain" : ""}">${w.icon}${temp} · ${esc(t(w.condition))}${rain}</span>`);
+  }
+  return parts.join(" · ");
+}
+
 function facts(e) {
   const where = [e.venue_name, e.address].filter(Boolean).map(esc).join("<br>") || `<span class="nodata">${t("noData")}</span>`;
   const district = e.district ? ` <span class="est">(${esc(e.district)})</span>` : "";
@@ -370,6 +389,7 @@ function facts(e) {
     <li><span class="k" title="${t("where")}">📍</span><span>${where}${district}</span></li>
     <li><span class="k" title="${t("price")}">🎟</span><span>${fmtPrice(e)}</span></li>
     <li><span class="k" title="${t("distance")}">🚋</span><span>${fmtTravel(e)}</span></li>
+    <li><span class="k" title="${t("weather")}">🌦</span><span>${fmtIndoorWeather(e)}</span></li>
     <li><span class="k" title="${t("access")}">♿</span><span>${fmtAccess(e)}</span></li>
     <li><span class="k" title="${t("source")}">🔗</span><span class="src"><a href="${esc(e.source_url)}" target="_blank" rel="noopener">${t("openSource")}: ${esc(e.source)}</a>${also}</span></li>
   </ul>`;
@@ -406,7 +426,13 @@ function shortPrice(e) {
 
 function cardHtml(e) {
   const f = fxFor(e);
-  const meta = [`🕒 ${esc(shortWhen(e))}`, `🎟 ${esc(shortPrice(e))}`, e.travel ? `🚋 ${e.travel.minutes} ${t("minutes")}` : null].filter(Boolean);
+  const meta = [
+    `🕒 ${esc(shortWhen(e))}`,
+    `🎟 ${esc(shortPrice(e))}`,
+    e.travel ? `🚋 ${e.travel.minutes} ${t("minutes")}` : null,
+    e.weather ? `${e.weather.icon}${e.weather.temp_c != null ? ` ${Math.round(e.weather.temp_c)}°C` : ""}` : null,
+    e.indoor === true ? `🏠 ${esc(t("indoorYes"))}` : e.indoor === false ? `🌳 ${esc(t("indoorNo"))}` : null,
+  ].filter(Boolean);
   return `<div class="photo ph-${kindOf(e) || "other"}"><span class="ph-emoji" aria-hidden="true">${f.hero}</span>
       ${e.image_url ? `<img src="${esc(e.image_url)}" alt="" loading="eager" decoding="async" draggable="false">` : ""}</div>
     <div class="shade" aria-hidden="true"></div>
@@ -891,9 +917,20 @@ async function renderPlan(given = null, feedback = "") {
     }
     n += 1;
     const e = it.event;
+    const planBHtml = it.needs_plan_b ? `<div class="plan-b">
+      <div class="plan-b-head">${esc(t("planBTitle"))}</div>
+      <p class="est">${esc(t("planBHint"))}</p>
+      ${it.plan_b && it.plan_b.length ? it.plan_b.map((alt) => `<div class="plan-b-opt">
+        <div><b>${esc(alt.title)}</b> · ${hm(alt.start)} · ${esc(alt.venue_name || "")} · ${fmtPrice(alt)}
+          · <a href="${esc(alt.source_url)}" target="_blank" rel="noopener">${esc(t("openSource"))}</a>
+          ${alt.indoor_source_url ? ` · <a href="${esc(alt.indoor_source_url)}" target="_blank" rel="noopener">OSM</a>` : ""}</div>
+        <button type="button" class="btn primary small" data-swap-from="${esc(e.id)}" data-swap-to="${esc(alt.id)}">⇄ ${esc(t("usePlanB"))}</button>
+      </div>`).join("") : `<p class="nodata">${esc(t("planBNone"))}</p>`}
+    </div>` : "";
     return `<li class="tl ev"><time class="ev-time">${hm(it.start)}<small>– ${it.end_estimated ? "ok. " : ""}${hm(it.end)}</small></time>
       <div class="item"><h3><span class="num">${n}</span> ${esc(e.title)}</h3>${facts(e)}
       ${it.end_estimated ? `<p class="est">~ ${t("endEst")}</p>` : ""}
+      ${planBHtml}
       <div class="row"><button type="button" class="btn ghost small" data-op="replace" data-target="${n}">⇄ ${t("replace")}</button>
       <button type="button" class="btn ghost small" data-op="remove" data-target="${n}">✕ ${t("remove")}</button></div></div></li>`;
   }).join("");
@@ -914,13 +951,34 @@ async function renderPlan(given = null, feedback = "") {
     o.to ? `${t("to")} ${o.to}` : null,
     o.free_only ? t("qFree") : (o.budget != null ? `${t("budget")} ${o.budget} zł` : null),
     o.fit_budget ? `🪄 ${t("autoFit")}` : null,
+    p.state.rain_mode ? `☔ ${t("rainModeOn")}` : null,
     ...p.state.excluded.map((x) => `✕ ${x.title}`),
   ].filter(Boolean);
+
+  const wBar = (() => {
+    const w = p.weather;
+    const rainOn = !!p.state.rain_mode;
+    let info = `<span class="nodata">${esc(t("weatherNoData"))}</span>`;
+    if (w && w.available && w.summary) {
+      const s = w.summary;
+      const tr = s.temp_min != null && s.temp_max != null ? `${s.temp_min}…${s.temp_max}°C` : "";
+      const status = s.rainy
+        ? `<b class="bad">${esc(t("rainWarning"))}</b> (${s.max_precip_mm} mm, ${s.max_precip_prob}%)`
+        : esc(t("dryForecast"));
+      info = `<span class="w-ico">${s.icon}</span><div><b>${esc(t(s.condition))}</b> ${tr} · ${status}
+        <div class="est"><a href="${esc(w.source_url)}" target="_blank" rel="noopener">${esc(t("weatherSource"))}</a></div></div>`;
+    }
+    return `<div class="weather-bar">
+      <div class="weather-info">${info}</div>
+      <button type="button" id="toggle-rain" class="chip" aria-pressed="${rainOn ? "true" : "false"}">☔ ${esc(t("rainMode"))}</button>
+    </div>`;
+  })();
 
   const loc = { pl: "pl-PL", uk: "uk-UA", en: "en-GB" }[getLang()];
   const dayName = new Date(`${p.date}T12:00:00`).toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long" });
   body.innerHTML = `${p.horizon && p.horizon.length > 1 ? `<div class="week-strip" id="week-strip" role="tablist" aria-label="${t("wholeWeek")}"></div>` : ""}<header class="plan-head"><h2>${esc(dayName.charAt(0).toUpperCase() + dayName.slice(1))}</h2>
     <p>${hm(p.window.from)}–${hm(p.window.to)} · ${t("start")}: ${esc(state.profile.start.name || "—")}</p></header>
+    ${wBar}
     <form id="cmd-form" class="cmd" autocomplete="off">
       <label for="cmd" class="cmd-label">${t("cmdLabel")}</label>
       <div class="row"><input id="cmd" placeholder="${esc(t("cmdPlaceholder"))}"><button class="btn primary small" type="submit">${t("cmdGo")}</button></div>
@@ -936,12 +994,22 @@ async function renderPlan(given = null, feedback = "") {
 
   const modify = async (payload) => {
     const r = await api(`/api/session/${state.sid}/plan/modify`, { method: "POST", body: payload });
+    if (r.liked_count != null) $("#liked-count").textContent = r.liked_count;
     renderPlan(r.plan, r.understood ? r.applied.map(appliedText).join(" ") : esc(t("notUnderstood")));
   };
   $("#cmd-form").addEventListener("submit", (ev) => { ev.preventDefault(); const v = $("#cmd").value.trim(); if (v) modify({ command: v }).catch(onError); });
   body.querySelectorAll("[data-quick]").forEach((b) => b.addEventListener("click", () => {
     const [op, , extra] = QUICK[Number(b.dataset.quick)];
     modify({ ops: [{ op, ...(extra || {}) }] }).catch(onError);
+  }));
+  $("#toggle-rain")?.addEventListener("click", async () => {
+    const next = await api(`/api/session/${state.sid}/plan`, {
+      method: "POST", body: { kind: state.planKind, date: state.planDate || null, rain_mode: !p.state.rain_mode },
+    });
+    renderPlan(next);
+  });
+  body.querySelectorAll("[data-swap-to]").forEach((b) => b.addEventListener("click", () => {
+    modify({ ops: [{ op: "swap_event", remove_id: b.dataset.swapFrom, add_id: b.dataset.swapTo }] }).catch(onError);
   }));
   body.querySelectorAll("[data-op]").forEach((b) => b.addEventListener("click", () => {
     modify({ ops: [{ op: b.dataset.op, target: b.dataset.target }] }).catch(onError);
@@ -976,7 +1044,7 @@ async function renderWeekStrip(p) {
     const dt = new Date(`${d.date}T12:00:00`);
     const sel = d.date === p.state.date;
     return `<button type="button" role="tab" aria-selected="${sel}" class="day-tab${sel ? " sel" : ""}${d.event_count ? "" : " empty-day"}" data-date="${d.date}">
-      <span class="dw">${esc(dt.toLocaleDateString(loc, { weekday: "short" }))}</span><b>${dt.getDate()}</b>
+      <span class="dw">${d.weather ? d.weather.icon + " " : ""}${esc(dt.toLocaleDateString(loc, { weekday: "short" }))}</span><b>${dt.getDate()}</b>
       <span class="dn">${d.event_count ? `♥ ${d.event_count} · ${zl(d.cost.total_known)}` : "–"}</span></button>`;
   }).join("") + `<p class="week-total">${t("weekTotal")}: <b>${zl(w.total_known)}</b></p>`;
   strip.querySelectorAll("[data-date]").forEach((b) => b.addEventListener("click", () => {
@@ -1027,6 +1095,7 @@ function appliedText(a) {
     not_found: () => `${t("notFoundItem")}: ${a.value ?? ""}.`,
     reset: () => `${t("restore")}.`,
     fit_budget: () => `🪄 ${t("autoFit")}.`,
+    rain: () => (a.value ? `☔ ${t("rainModeOn")}.` : `${t("rainMode")}: off.`),
   };
   return esc((map[a.op] || (() => ""))());
 }

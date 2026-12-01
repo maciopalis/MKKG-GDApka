@@ -118,6 +118,9 @@ def parse_listing(html: str, day: str, fetched_at: str) -> list[Event]:
         )
         if "dla dzieci" in " ".join(base["tags"]).lower() or (base["category"] or "").lower().startswith("dla dzieci"):
             base["tags"].append("dzieci")
+        if any("plener" in t.lower() for t in base["tags"]):
+            base["indoor"] = False
+            base["indoor_source_url"] = url
 
         d_from, d_to = _date_range(date_text, int(day[:4]))
         if times:

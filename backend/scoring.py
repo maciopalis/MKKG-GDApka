@@ -6,6 +6,7 @@ from datetime import date, datetime, timedelta
 
 from backend.geo import travel_estimate
 from scrapers.base import TZ
+from backend import weather
 
 INTERESTS: dict[str, list[str]] = {
     "muzyka": ["koncert", "muzyk", "jazz", "rock", "pop", "chór", "filharmon", "piosenk", "orkiestr", "dj", "rap", "hip-hop", "metal", "kolęd"],
@@ -133,6 +134,7 @@ def annotate(e: dict, profile: dict) -> dict:
     out["interests"] = interests_of(e)
     out["main_interest"] = main_interest(e)
     out["my_price"] = price_for(e, profile)
+    out["weather"] = weather.at_time(e.get("start"), start.get("lat"), start.get("lon"))
     return out
 
 
@@ -145,8 +147,7 @@ def price_pref_ok(e: dict, profile: dict) -> bool:
         return e.get("is_free") is False
     return True
 
-
-def score(e: dict, profile: dict, prefs: dict) -> tuple[float, list[str]] | None:
+def score(e: dict, profile: dict, prefs: dict, *, rain_mode: bool = False) -> tuple[float, list[str]] | None:
     """Zwraca (wynik, powody) albo None, jeśli wydarzenie nie spełnia twardych warunków."""
     if not price_pref_ok(e, profile):
         return None
@@ -217,6 +218,13 @@ def score(e: dict, profile: dict, prefs: dict) -> tuple[float, list[str]] | None
             s += 0.5
 
     a = annotate(e, profile)
+    w_ev = a.get("weather")
+    if rain_mode or (w_ev and w_ev.get("is_rain")):
+        if e.get("indoor") is True:
+            s += 1.5
+            reasons.append("indoor")
+        elif e.get("indoor") is False:
+            s -= 3.0
     tr = a.get("travel")
     if tr:
         m = tr["minutes"]
