@@ -41,9 +41,6 @@ button, input, select { font: inherit; color: inherit; }
 a { color: var(--brand); }
 [hidden] { display: none !important; }
 
-/* Pasek strony znika podczas swipe'u; na krótkich ekranach treść nadal można przewinąć. */
-html:has(body[data-view="swipe"]) { scrollbar-width: none; }
-html:has(body[data-view="swipe"])::-webkit-scrollbar { display: none; }
 
 .topbar {
   position: sticky; top: 0; z-index: 1100; /* nad kontrolkami Leaflet (z-index 1000) */
@@ -577,15 +574,23 @@ body.big .card .info h3 { font-size: 1.3em; }
   .topbar select, .pill { padding: 6px 10px; }
 }
 
-/* Swipe: kolumna na wysokość ekranu – talia rośnie/maleje, przyciski zawsze widoczne nad menu */
+/* Swipe: strona ma wysokość ekranu, a zdjęcie zajmuje miejsce pozostałe po kontrolkach. */
+html:has(body[data-view="swipe"]) { overflow: clip; overscroll-behavior: none; }
+body[data-view="swipe"] {
+  display: flex; flex-direction: column; height: 100dvh; overflow: clip;
+  padding-bottom: var(--tab-h);
+}
+body[data-view="swipe"] :is(.topbar, .foot) { flex: none; }
+body[data-view="swipe"] #app {
+  display: flex; flex: 1 1 0; min-height: 0; width: 100%; padding-block: clamp(6px, 1.4dvh, 16px);
+}
 #view-swipe:not([hidden]) {
   display: flex; flex-direction: column;
-  height: calc(100dvh - var(--top-h) - var(--tab-h) - 28px);
-  min-height: 440px; max-height: 900px;
+  width: 100%; min-height: 0; max-height: 900px;
 }
-#view-swipe .context-line, #view-swipe .price-seg, #view-swipe .swipe-buttons { flex: none; }
-#view-swipe .deck-wrap { flex: 1 1 auto; min-height: 220px; display: flex; }
-#view-swipe .deck, body.big #view-swipe .deck { flex: 1; height: auto; }
+#view-swipe :is(.context-line, .price-seg, .swipe-controls) { flex: none; }
+#view-swipe .deck-wrap { flex: 1 1 0; min-height: 0; display: flex; }
+#view-swipe .deck, body.big #view-swipe .deck { flex: 1; min-width: 0; height: auto; }
 #view-swipe .swipe-buttons { margin-top: 12px; }
 .context-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .price-seg .seg-btn { white-space: nowrap; }
@@ -598,6 +603,27 @@ body.big .card .info h3 { font-size: 1.3em; }
 @media (max-height: 700px) {
   .card .info .why { display: none; }
   #view-swipe .btn.big { min-height: 52px; }
+}
+
+@media (max-height: 480px), (max-width: 400px) and (max-height: 560px) {
+  body[data-view="swipe"] .foot { display: none; }
+  body[data-view="swipe"] .topbar { padding-block: 4px; }
+  #view-swipe .context-line { margin-bottom: 4px; }
+  #view-swipe .price-seg { margin-bottom: 6px; }
+  #view-swipe .price-seg .seg-btn { min-height: 38px; padding-block: 4px; }
+  #view-swipe .swipe-controls { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+  #view-swipe .swipe-buttons { flex: 1; gap: 6px; margin-top: 0; }
+  #view-swipe .btn.big, #view-swipe .undo { min-height: 44px; padding: 4px 8px; }
+  #view-swipe .undo { margin: 0; }
+  #view-swipe .card .info { padding-block: 8px; }
+  #view-swipe .card .info h3 { font-size: 1.15em; -webkit-line-clamp: 2; }
+  #view-swipe .more-btn { min-height: 44px; bottom: 8px; }
+  #view-swipe .deck .empty { padding: 8px; }
+  body[data-view="swipe"] .tabbar .tab { min-height: 48px; padding-block: 4px; }
+}
+
+@media (max-height: 480px) and (min-width: 500px) and (max-width: 899px) {
+  body[data-view="swipe"] .tabbar > .tab { flex-direction: row; justify-content: center; }
 }
 
 /* Dolne menu na szerokim ekranie: wycentrowane, nie rozciągnięte na 1920 px */

@@ -103,11 +103,13 @@
         <div id="deck" class="deck" aria-live="polite"></div>
         <div id="fx" class="fx-layer" aria-hidden="true"></div>
       </div>
-      <div class="swipe-buttons">
-        <button id="btn-no" type="button" class="btn big no"><span aria-hidden="true">✕</span> <span data-i18n="no">Nie</span></button>
-        <button id="btn-yes" type="button" class="btn big yes"><span aria-hidden="true">♥</span> <span data-i18n="yes">Chcę</span></button>
+      <div class="swipe-controls">
+        <div class="swipe-buttons">
+          <button id="btn-no" type="button" class="btn big no"><span aria-hidden="true">✕</span> <span data-i18n="no">Nie</span></button>
+          <button id="btn-yes" type="button" class="btn big yes"><span aria-hidden="true">♥</span> <span data-i18n="yes">Chcę</span></button>
+        </div>
+        <button id="btn-undo" type="button" class="btn ghost small undo" hidden><span aria-hidden="true">↶</span> <span data-i18n="undo">Cofnij</span></button>
       </div>
-      <button id="btn-undo" type="button" class="btn ghost small undo" hidden><span aria-hidden="true">↶</span> <span data-i18n="undo">Cofnij</span></button>
     </section>
 
     <!-- POLUBIONE -->
@@ -122,10 +124,6 @@
     </section>
     <!-- PLAN -->
     <section id="view-plan" class="view" hidden>
-      <div class="seg" id="plan-kind">
-        <button type="button" class="seg-btn" data-kind="evening" data-i18n="planEvening">Wieczór</button>
-        <button type="button" class="seg-btn active" data-kind="day" data-i18n="planDay">Cały dzień</button>
-      </div>
       <div id="plan-body"></div>
     </section>
   </main>

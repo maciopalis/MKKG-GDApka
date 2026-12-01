@@ -793,7 +793,6 @@ async function restart() {
   await api(`/api/session/${state.sid}/reset_swipes`, { method: "POST" });
   state.undoable = 0;
   state.plan = null;
-  state.planKind = null;
   $("#btn-undo").hidden = true;
   state.liked = [];
   likedChanged(0);
@@ -1091,7 +1090,6 @@ function drawMap() {
 
 // ---------- plan ----------
 const hm = (iso) => (iso ? iso.slice(11, 16) : "");
-state.planKind = null; // null = serwer pamięta ostatni wybór
 state.plan = null;
 
 const QUICK = [["near", "qNear"], ["set_to", "qNoEvening", { time: "18:00" }], ["cheaper", "qCheaper"], ["free", "qFree"], ["add", "qAdd"]];
@@ -1099,11 +1097,9 @@ const QUICK = [["near", "qNear"], ["set_to", "qNoEvening", { time: "18:00" }], [
 async function renderPlan(given = null, feedback = "") {
   const body = $("#plan-body");
   if (!given) body.innerHTML = `<div class="empty">…</div>`;
-  const p = given || await api(`/api/session/${state.sid}/plan`, { method: "POST", body: { kind: state.planKind, date: state.planDate || null } });
+  const p = given || await api(`/api/session/${state.sid}/plan`, { method: "POST", body: { kind: "day", date: state.planDate || null } });
   state.planDate = p.state.date;
   state.plan = p;
-  state.planKind = p.state.kind;
-  document.querySelectorAll("#plan-kind .seg-btn").forEach((x) => x.classList.toggle("active", x.dataset.kind === state.planKind));
 
   const c = p.cost;
   const costLine = `${t("cost")}: <b>${c.total_known} zł</b> <span class="est">(${t("knownPrices")})</span>`
@@ -1530,6 +1526,7 @@ if ("ResizeObserver" in window) new ResizeObserver(syncLayout).observe(document.
 addEventListener("resize", syncLayout);
 
 function show(view, { day = null } = {}) {
+  if (view === "swipe") window.scrollTo(0, 0);
   VIEWS.forEach((v) => { $(`#view-${v}`).hidden = v !== view; });
   $("#tabbar").hidden = view === "welcome" || (!state.sid && (view === "survey" || view === "explore"));
   document.body.classList.toggle("on-welcome", view === "welcome");
@@ -1666,10 +1663,6 @@ async function init() {
     }
     renderExplore().catch(onError);
   });
-  document.querySelectorAll("#plan-kind .seg-btn").forEach((b) => b.addEventListener("click", () => {
-    state.planKind = b.dataset.kind;
-    renderPlan().catch(onError);
-  }));
   document.querySelectorAll("#view-liked .seg-btn").forEach((b) => b.addEventListener("click", () => {
     setLikedMode(b.dataset.mode);
     if (mode === "map") drawMap();

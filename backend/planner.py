@@ -55,12 +55,10 @@ def window_for(profile: dict, kind: str) -> tuple[date, datetime, datetime]:
     if kind == "evening":
         evening = w_start.replace(hour=17, minute=0)
         w_start = max(w_start, evening)
-        if w_end <= w_start:
-            w_end = w_start.replace(hour=23, minute=30)
     now = datetime.now(TZ)
     if day == now.date() and w_start < now:
         w_start = now.replace(second=0, microsecond=0)
-    return day, w_start, w_end
+    return day, min(w_start, w_end), w_end
 
 
 def _travel(a: dict | None, b: dict | None, slow: bool) -> dict | None:
