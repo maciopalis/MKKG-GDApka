@@ -66,6 +66,21 @@
   "check_date": "2024-04-09",
   "name": "MegaMocni Ujeścisko"
  },
+ "node/11944862984": {
+  "addr:city": "Gdańsk",
+  "addr:city:simc": "0933016",
+  "addr:housenumber": "2/4U",
+  "addr:postcode": "80-536",
+  "addr:street": "Letnicka",
+  "amenity": "doctors",
+  "contact:facebook": "https://www.facebook.com/profile.php?id=100092456384932",
+  "contact:instagram": "https://instagram.com/centrumpacjentaonline?igshid=NTc4MTIwNjQ2YQ==",
+  "email": "kontakt@centrumpacjentagdansk.pl",
+  "healthcare": "psychotherapist",
+  "healthcare:speciality": "behavior",
+  "name": "Centrum Pacjenta Online",
+  "phone": "+48 605 506 720"
+ },
  "node/12002670868": {
   "amenity": "restaurant",
   "contact:email": "treinta@arcorestaurant.com",
@@ -364,6 +379,19 @@
  "node/4959490871": {
   "amenity": "arts_centre",
   "name": "Dom Kultury Młyniec"
+ },
+ "node/5077729936": {
+  "addr:city": "Gdańsk",
+  "addr:housenumber": "3",
+  "addr:street": "Targ Drzewny",
+  "amenity": "pharmacy",
+  "check_date": "2025-07-04",
+  "dispensing": "yes",
+  "email": "geminitargdrzewny@aptekigemini.pl",
+  "healthcare": "pharmacy",
+  "name": "Gemini",
+  "opening_hours": "Mo-Fr 07:00-20:00; Sa-Su 09:00-18:00; PH off",
+  "ref:csioz": "1216229"
  },
  "node/5127090489": {
   "addr:city": "Gdańsk",
@@ -1345,6 +1373,17 @@
   "religion": "christian",
   "wikidata": "Q1342238",
   "wikipedia": "pl:Zbór Kościoła Zielonoświątkowego w Gdańsku"
+ },
+ "way/239280436": {
+  "addr:city": "Gdańsk",
+  "addr:housenumber": "3B",
+  "addr:postcode": "80-386",
+  "addr:street": "Lęborska",
+  "building": "commercial",
+  "name": "Gdański Inkubator Przedsiębiorczości",
+  "office": "yes",
+  "source:addr": "Urząd Miasta Gdańsk",
+  "start_date": "2011"
  },
  "way/245078323": {
   "highway": "unclassified",
@@ -2376,6 +2415,24 @@
   "source:geometry": "gis.gdansk.pl",
   "start_date": "2000"
  },
+ "way/96619094": {
+  "addr:city": "Gdańsk",
+  "addr:city:simc": "0933016",
+  "addr:housenumber": "4",
+  "addr:postcode": "80-827",
+  "addr:street": "Długa",
+  "building": "yes",
+  "building:levels": "3",
+  "heritage": "2",
+  "heritage:operator": "nid",
+  "historic": "yes",
+  "ref:nid": "451 z 27.01.1972",
+  "roof:colour": "#ff7657",
+  "roof:material": "roof_tiles",
+  "roof:shape": "gabled",
+  "source:addr": "gugik.gov.pl",
+  "source:building": "BDOT"
+ },
  "way/96645473": {
   "addr:city": "Gdańsk",
   "addr:housenumber": "37",
@@ -2531,6 +2588,17 @@
   "addr:street": "Chmielna",
   "building": "yes",
   "source:geometry": "geoportal.gov.pl:ortofoto"
+ },
+ "way/97338434": {
+  "addr:city": "Gdańsk",
+  "addr:country": "PL",
+  "addr:housenumber": "1",
+  "addr:postcode": "80-750",
+  "addr:street": "Stągiewna",
+  "building:part": "yes",
+  "source": "Bing",
+  "source:addr": "Urząd Miasta Gdańsk",
+  "source:geometry": "gis.gdansk.pl"
  },
  "way/97341681": {
   "addr:city": "Gdańsk",

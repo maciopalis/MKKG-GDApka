@@ -12,13 +12,14 @@ import re
 import threading
 import time
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
 
+import httpx
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -434,6 +435,72 @@ def liked(sid: str):
     return {"events": items}
 
 
+# ---------- kalendarz: wybrane wydarzenia jako plik .ics (Google / Apple / Outlook) ----------
+
+def _ics_text(v) -> str:
+    return str(v or "").replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\r", "").replace("\n", "\\n")
+
+
+def _ics_fold(line: str) -> list[str]:
+    """RFC 5545: linie max 75 bajtów, kontynuacja zaczyna się spacją."""
+    out, cur = [], ""
+    for ch in line:
+        if len((cur + ch).encode()) > (75 if not out else 74):
+            out.append(cur)
+            cur = ch
+        else:
+            cur += ch
+    out.append(cur)
+    return [out[0]] + [" " + x for x in out[1:]]
+
+
+def _ics_dt(iso: str) -> str:
+    return datetime.fromisoformat(iso).astimezone(transit.TZ).strftime("%Y%m%dT%H%M%S")
+
+
+def _ics_event(e: dict, stamp: str) -> list[str]:
+    lines = ["BEGIN:VEVENT", f"UID:{e['id']}@gdansk-na-dzis", f"DTSTAMP:{stamp}", f"SUMMARY:{_ics_text(e.get('title'))}"]
+    if e.get("start"):
+        lines.append(f"DTSTART;TZID=Europe/Warsaw:{_ics_dt(e['start'])}")
+        if e.get("end"):  # koniec tylko, gdy podaje go źródło – nie zgadujemy długości
+            lines.append(f"DTEND;TZID=Europe/Warsaw:{_ics_dt(e['end'])}")
+    else:  # wystawy itp.: całe dni od–do
+        d0 = datetime.fromisoformat(e["date_from"][:10])
+        d1 = datetime.fromisoformat((e.get("date_to") or e["date_from"])[:10]) + timedelta(days=1)
+        lines += [f"DTSTART;VALUE=DATE:{d0:%Y%m%d}", f"DTEND;VALUE=DATE:{d1:%Y%m%d}"]
+    where = ", ".join(x for x in (e.get("venue_name"), e.get("address")) if x)
+    if where:
+        lines.append(f"LOCATION:{_ics_text(where)}")
+    if e.get("lat") is not None and e.get("lon") is not None:
+        lines.append(f"GEO:{e['lat']};{e['lon']}")
+    desc = (e.get("description") or "")[:600]
+    lines.append(f"DESCRIPTION:{_ics_text((desc + chr(10) + chr(10) if desc else '') + 'Źródło: ' + (e.get('source_url') or ''))}")
+    if e.get("source_url"):
+        lines.append(f"URL:{e['source_url']}")
+    lines.append("END:VEVENT")
+    return lines
+
+
+@app.get("/api/session/{sid}/calendar.ics")
+def calendar_ics(sid: str):
+    """Wybrane („Chcę”) wydarzenia jako kalendarz do zaimportowania w telefonie / Google / Outlook."""
+    s = _session(sid)
+    evs = [EVENTS[eid] for eid, v in s["swipes"].items() if v and eid in EVENTS and (EVENTS[eid].get("start") or EVENTS[eid].get("date_from"))]
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Gdansk na dzis//PL", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+             "X-WR-CALNAME:Gdańsk na dziś", "X-WR-TIMEZONE:Europe/Warsaw",
+             "BEGIN:VTIMEZONE", "TZID:Europe/Warsaw",
+             "BEGIN:STANDARD", "DTSTART:19701025T030000", "RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU", "TZOFFSETFROM:+0200", "TZOFFSETTO:+0100", "TZNAME:CET", "END:STANDARD",
+             "BEGIN:DAYLIGHT", "DTSTART:19700329T020000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU", "TZOFFSETFROM:+0100", "TZOFFSETTO:+0200", "TZNAME:CEST", "END:DAYLIGHT",
+             "END:VTIMEZONE"]
+    for e in evs:
+        lines += _ics_event(e, stamp)
+    lines.append("END:VCALENDAR")
+    body = "\r\n".join(x for ln in lines for x in _ics_fold(ln)) + "\r\n"
+    return Response(body, media_type="text/calendar; charset=utf-8",
+                    headers={"Content-Disposition": 'attachment; filename="gdansk-na-dzis.ics"'})
+
+
 # ---------- plan (stan po stronie serwera, żeby UI i agent głosowy widzieli to samo) ----------
 
 def _plan_state(s: dict) -> dict:
@@ -711,6 +778,39 @@ def travel_time(from_lat: float, from_lon: float, to_lat: float, to_lon: float,
         leg = planner._leg(a, b, depart_after=dep, arrive_by=arr,
                            profile={"needs": {"no_transfers": no_transfers}}, slow=slow)
     return leg
+
+
+# ---------- asystent głosowy ElevenLabs ----------
+# Klucz API zostaje na serwerze. Przeglądarka dostaje tylko jednorazowy podpisany adres rozmowy
+# (agent prywatny) albo samo ID agenta (agent publiczny, gdy nie ma klucza).
+ELEVEN_API = "https://api.elevenlabs.io/v1/convai/conversation/get-signed-url"
+
+
+def _eleven_env() -> tuple[str, str]:
+    return (os.getenv("ELEVENLABS_API_KEY") or "").strip(), (os.getenv("ELEVENLABS_AGENT_ID") or "").strip()
+
+
+@app.get("/api/voice/config")
+def voice_config():
+    key, agent = _eleven_env()
+    return {"configured": bool(agent), "auth": "signed" if key and agent else ("public" if agent else None)}
+
+
+@app.get("/api/voice/session")
+def voice_session():
+    key, agent = _eleven_env()
+    if not agent:
+        raise HTTPException(503, "Asystent nieskonfigurowany: brak ELEVENLABS_AGENT_ID w .env")
+    if not key:
+        return {"agent_id": agent}
+    try:
+        r = httpx.get(ELEVEN_API, params={"agent_id": agent}, headers={"xi-api-key": key}, timeout=10)
+    except httpx.HTTPError as ex:
+        raise HTTPException(502, f"ElevenLabs niedostępny: {ex.__class__.__name__}")
+    if r.status_code != 200:
+        # nie przekazujemy dalej szczegółów odpowiedzi (mogą zawierać dane konta)
+        raise HTTPException(502, f"ElevenLabs odrzucił żądanie (HTTP {r.status_code}) – sprawdź klucz i ID agenta")
+    return {"signed_url": r.json().get("signed_url")}
 
 
 @app.get("/api/geocode")

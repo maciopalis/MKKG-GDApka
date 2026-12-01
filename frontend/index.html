@@ -59,6 +59,11 @@
             <span class="ico" aria-hidden="true">🗺</span>
             <span><b data-i18n="welcomeMap">Odkrywaj na mapie</b><small data-i18n="welcomeMapSub">Zobacz, co dzieje się w okolicy</small></span>
           </button>
+          <button type="button" class="btn choice alt cal" id="w-cal">
+            <span class="ico" aria-hidden="true">📅</span>
+            <span><b data-i18n="welcomeCal">Twój kalendarz</b><small id="w-cal-sub" data-i18n="welcomeCalSub">Wybrane wydarzenia – dodaj do telefonu lub Google</small></span>
+            <span class="cal-count" id="w-cal-count" hidden></span>
+          </button>
           <button type="button" class="linkish" id="w-plan" hidden></button>
         </div>
       </div>
@@ -141,10 +146,43 @@
     <button type="button" data-view="profile" class="tab"><span aria-hidden="true">👤</span><span data-i18n="tabProfile">Profil</span></button>
   </nav>
 
+  <!-- ASYSTENT GŁOSOWY: pulsująca kula -> szklany panel -->
+  <button type="button" id="voice-fab" class="voice-fab" data-i18n-label="vOpen" aria-label="Asystent głosowy" aria-haspopup="dialog">
+    <img class="fab-icon" src="/static/img/assistant-round.png" alt="" width="64" height="64" draggable="false">
+  </button>
+  <div id="voice-overlay" class="voice-overlay" hidden>
+    <div class="voice-stage">
+    <article id="voice-focus" class="voice-focus" hidden aria-live="polite"></article>
+    <section id="voice-glass" class="voice-glass" role="dialog" aria-modal="true" aria-labelledby="voice-title" data-state="idle">
+      <button type="button" id="voice-x" class="voice-x" data-i18n-label="close" aria-label="Zamknij">✕</button>
+      <div class="voice-orb-wrap" aria-hidden="true">
+        <!-- Neptun z Fontanny Neptuna (zdjęcie CC0, Wikimedia Commons) – broda „mówi” w rytm głosu agenta -->
+        <div id="voice-orb" class="voice-orb neptune">
+          <span class="nep-ring r1"></span><span class="nep-ring r2"></span>
+          <div class="nep-face">
+            <img class="nep-base" src="/static/img/neptune.jpg" alt="">
+            <img class="nep-jaw" src="/static/img/neptune.jpg" alt="">
+          </div>
+        </div>
+      </div>
+      <h2 class="voice-head"><img src="/static/img/assistant-round.png" alt="" width="32" height="32"><span id="voice-title" data-i18n="vTitle">Asystent Gdańsk na dziś</span></h2>
+      <p id="voice-status" class="voice-status" aria-live="polite"></p>
+      <div id="voice-log" class="voice-log" aria-live="polite"></div>
+      <div class="voice-actions">
+        <button type="button" id="voice-mic" class="voice-mic" hidden aria-pressed="true" aria-describedby="voice-mic-hint"></button>
+        <p id="voice-mic-hint" class="voice-mic-hint" hidden data-i18n="vMicHint">Przytrzymaj = mów · puść = odpowiem · dotknij = wł./wył. (spacja)</p>
+        <button type="button" id="voice-main" class="voice-main">🎙 Zacznij rozmowę</button>
+      </div>
+      <p class="voice-hint" data-i18n="vHint">Powiedz np. „Mam wolny wieczór i 50 zł, co polecasz?”</p>
+    </section>
+    </div>
+  </div>
+
   <div id="toasts" class="toasts" aria-live="polite"></div>
   <dialog id="budget-dlg" class="budget-dlg" aria-labelledby="budget-dlg-title"></dialog>
   <dialog id="sheet" class="sheet" aria-labelledby="sheet-title"></dialog>
   <dialog id="conflict-dlg" class="budget-dlg" aria-labelledby="conflict-dlg-title"></dialog>
+  <dialog id="cal-dlg" class="budget-dlg" aria-labelledby="cal-dlg-title"></dialog>
 
   <footer class="foot" id="foot"></footer>
 

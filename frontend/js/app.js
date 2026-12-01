@@ -1,4 +1,5 @@
 import { t, setLang, getLang, applyStatic, plural } from "./i18n.js";
+import { initVoice } from "./voice.js";
 
 // ---------- stan (profil zostaje lokalnie w przeglądarce) ----------
 const LS = "gnd_state_v1";
@@ -619,6 +620,55 @@ function openConflict(e, r) {
 
 const short = (s) => (s.length > 34 ? s.slice(0, 32) + "…" : s);
 
+// ---------- „Twój kalendarz”: wybrane wydarzenia dzień po dniu + eksport .ics / Google ----------
+const gcalStamp = (iso) => {
+  // czas lokalny Gdańska (Europe/Warsaw) w formacie Google: YYYYMMDDTHHMMSS + ctz
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Warsaw", year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+  return `${p.year}${p.month}${p.day}T${p.hour}${p.minute}${p.second}`;
+};
+const ymd = (d) => d.slice(0, 10).replaceAll("-", "");
+function gcalLink(e) {
+  let dates;
+  if (e.start) dates = `${gcalStamp(e.start)}/${gcalStamp(e.end || e.start)}`; // bez końca w źródle: nie zgadujemy długości
+  else {
+    const to = new Date(`${(e.date_to || e.date_from).slice(0, 10)}T12:00:00`); to.setDate(to.getDate() + 1);
+    dates = `${ymd(e.date_from)}/${isoDay(to).replaceAll("-", "")}`;
+  }
+  const q = new URLSearchParams({ action: "TEMPLATE", text: e.title, dates, ctz: "Europe/Warsaw",
+    location: [e.venue_name, e.address].filter(Boolean).join(", "), details: `${t("source")}: ${e.source_url || ""}` });
+  return `https://calendar.google.com/calendar/render?${q}`;
+}
+
+async function openCalendar() {
+  const dlg = $("#cal-dlg");
+  const evs = state.sid ? (await api(`/api/session/${state.sid}/liked`)).events.filter((e) => e.start || e.date_from) : [];
+  const loc = { pl: "pl-PL", uk: "uk-UA", en: "en-GB" }[getLang()];
+  const dayKey = (e) => (e.start ? isoDay(new Date(e.start)) : e.date_from.slice(0, 10));
+  const days = new Map();
+  evs.forEach((e) => { const k = dayKey(e); if (!days.has(k)) days.set(k, []); days.get(k).push(e); });
+  const dayHead = (k) => {
+    const d = new Date(`${k}T12:00:00`);
+    return `<div class="cal-day"><b>${d.getDate()}</b><span>${esc(d.toLocaleDateString(loc, { weekday: "short" }))}<br>${esc(d.toLocaleDateString(loc, { month: "short" }))}</span></div>`;
+  };
+  const time = (e) => e.start
+    ? new Date(e.start).toLocaleTimeString(loc, { hour: "2-digit", minute: "2-digit" }) + (e.end ? `–${new Date(e.end).toLocaleTimeString(loc, { hour: "2-digit", minute: "2-digit" })}` : "")
+    : (e.date_to && e.date_to !== e.date_from ? `${t("calAllDay")} · ${t("calUntil")} ${new Date(e.date_to).toLocaleDateString(loc, { day: "numeric", month: "short" })}` : t("calAllDay"));
+  dlg.innerHTML = `<form method="dialog" class="dlg cal">
+    <h2 id="cal-dlg-title">📅 ${t("calTitle")}</h2>
+    ${evs.length ? `<p class="est">${t("calLead")}</p>
+      <ol class="cal-list">${[...days].map(([k, list]) => `<li>${dayHead(k)}<ul>${list.map((e) => `<li class="cal-ev">
+        <span><b>${esc(e.title)}</b><small>🕒 ${esc(time(e))}${e.venue_name ? ` · 📍 ${esc(e.venue_name)}` : ""}</small></span>
+        <a class="btn ghost small" href="${esc(gcalLink(e))}" target="_blank" rel="noopener" aria-label="${t("calGoogle")}: ${esc(e.title)}">＋ ${t("calGoogle")}</a></li>`).join("")}</ul></li>`).join("")}</ol>
+      <a class="btn primary cal-ics" href="/api/session/${esc(state.sid)}/calendar.ics" download="gdansk-na-dzis.ics">📥 ${t("calIcs")}</a>
+      <p class="est cal-hint">${t("calIcsHint")}</p>`
+    : `<p>${t("calEmpty")}</p>`}
+    <div class="dlg-foot">${evs.length ? "" : `<button type="button" class="btn primary" id="cal-browse">${t("calBrowse")}</button>`}<button class="btn ghost" value="close">${t("calClose")}</button></div>
+  </form>`;
+  dlg.querySelector("#cal-browse")?.addEventListener("click", () => { dlg.close(); $("#w-swipe").click(); });
+  if (!dlg.open) dlg.showModal();
+}
+
 // ---------- okno „przekroczony budżet” ----------
 async function openBudget(given = null) {
   const b = given || await api(`/api/session/${state.sid}/budget`);
@@ -1096,6 +1146,8 @@ async function renderWelcome() {
     api(`/api/session/${state.sid}`).then((r) => {
       $("#liked-count").textContent = r.liked.length;
       if (r.liked.length) { planLink.textContent = fill("yourPlan", r.liked.length); planLink.hidden = false; }
+      const cc = $("#w-cal-count");
+      cc.textContent = r.liked.length; cc.hidden = !r.liked.length;
     }).catch(() => {});
   }
   try {
@@ -1364,6 +1416,7 @@ async function init() {
   } else choose.classList.add("in");
   $("#w-swipe").addEventListener("click", () => show(state.sid ? "swipe" : "survey"));
   $("#w-map").addEventListener("click", () => show("explore"));
+  $("#w-cal").addEventListener("click", () => openCalendar().catch(onError));
   $("#w-plan").addEventListener("click", () => show("liked"));
   $("#explore-days").addEventListener("click", (ev) => {
     const b = ev.target.closest(".chip");
@@ -1406,6 +1459,84 @@ async function init() {
     api(`/api/session/${state.sid}`).then((r) => { $("#liked-count").textContent = r.liked.length; }).catch(onError);
   }
   show(location.hash === "#mapa" ? "explore" : "welcome");
+  initVoice(voiceCtx());
+}
+
+// ---------- most dla asystenta głosowego: te same akcje co w UI, więc ekran zmienia się w trakcie rozmowy ----------
+function voiceCtx() {
+  const dayFromDate = (v) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+    const off = Math.round((new Date(`${v}T12:00:00`) - new Date(`${isoDay(new Date())}T12:00:00`)) / 864e5);
+    return off <= 0 ? "today" : off === 1 ? "tomorrow" : off <= 6 ? `d${off}` : "week";
+  };
+  return {
+    t, api, $, lang: getLang,
+    getSid: () => state.sid,
+    getProfile: () => state.profile,
+    async ensureSession() { if (!state.sid) { await saveSession(); $("#tabbar").hidden = false; } },
+    show, esc, shortWhen, shortPrice, openSheet,
+    cardFor: (id) => state.cards.find((c) => c.id === id) || null,
+    // wydarzenie, o którym mówi agent, wskakuje na wierzch talii (jeśli jest w kartach)
+    focusCard(id) {
+      const i = state.cards.findIndex((c) => c.id === id);
+      if (i > 0) { state.cards.unshift(...state.cards.splice(i, 1)); if (!$("#view-swipe").hidden) renderDeck(true); }
+      return i >= 0;
+    },
+    async updateProfile(patch) {
+      const p = state.profile;
+      if (patch.interests) p.interests = patch.interests.filter((k) => (state.meta.interests || []).includes(k));
+      if ("budget" in patch) p.budget = Number.isFinite(patch.budget) ? patch.budget : null;
+      if (patch.price_pref && ["any", "free", "paid"].includes(patch.price_pref)) p.price_pref = patch.price_pref;
+      if (patch.discounts) p.discounts = patch.discounts.filter((d) => ["student", "kmg", "senior"].includes(d));
+      if (patch.when) {
+        if (patch.when.day) p.when.day = dayFromDate(patch.when.day);
+        if (patch.when.slot && ["now", "afternoon", "evening", "all"].includes(patch.when.slot)) p.when.slot = patch.when.slot;
+      }
+      if (patch.needs) {
+        const n = patch.needs;
+        if (n.cane) p.needs.mobility = "cane";
+        if (n.wheelchair) p.needs.mobility = "wheelchair";
+        ["step_free", "no_transfers", "kids", "senior"].forEach((k) => { if (k in n) p.needs[k] = !!n[k]; });
+      }
+      if (patch.start) {
+        const q = String(patch.start).toLowerCase();
+        const d = (state.meta.districts || []).find((x) => x.name.toLowerCase() === q) || (state.meta.districts || []).find((x) => x.name.toLowerCase().includes(q));
+        if (d) p.start = { name: d.name, lat: d.lat, lon: d.lon };
+        else {
+          const g = await api(`/api/geocode?q=${encodeURIComponent(patch.start + ", Gdańsk")}`).catch(() => null);
+          if (g) p.start = { name: String(patch.start), lat: g.lat, lon: g.lon };
+        }
+      }
+      persist();
+      await saveSession();
+      if (!$("#view-swipe").hidden) await loadCards();
+      const w = resolveWhen(p.when);
+      return { interests: p.interests, budget: p.budget, price_pref: p.price_pref, date: w.date, days: w.days, from: w.from, to: w.to, start: p.start.name, needs: p.needs, discounts: p.discounts };
+    },
+    async like(eventId, liked) {
+      const r = await api(`/api/session/${state.sid}/swipe`, { method: "POST", body: { event_id: eventId, liked } });
+      $("#liked-count").textContent = r.liked_count;
+      const i = state.cards.findIndex((c) => c.id === eventId);
+      if (i >= 0) { const [e] = state.cards.splice(i, 1); if (i === 0 && !$("#view-swipe").hidden) { playSwipeFx(e, liked); setTimeout(() => renderDeck(true), 260); } }
+      if (liked && r.budget) {
+        const b = r.budget;
+        toast(`🎙 ♥ ${b.budget != null ? (b.over_by ? `${t("overBy")} ${zl(b.over_by)}` : `${t("left")} ${zl(b.left)}`) : `${t("spentTotal")} ${zl(b.spent)}`}`, b.over_by ? "bad" : "ok", 4000, null, "price");
+      }
+      return r;
+    },
+    async showPlan(kind, date) {
+      state.planKind = kind;
+      if (date) state.planDate = date;
+      const p = await api(`/api/session/${state.sid}/plan`, { method: "POST", body: { kind, date: state.planDate || null } });
+      show("plan");
+      return p;
+    },
+    async modifyPlan(command) {
+      const r = await api(`/api/session/${state.sid}/plan/modify`, { method: "POST", body: { command } });
+      if ($("#view-plan").hidden) show("plan"); else renderPlan(r.plan, r.understood ? r.applied.map(appliedText).join(" ") : esc(t("notUnderstood")));
+      return r;
+    },
+  };
 }
 
 init().catch((e) => { console.error(e); $("#app").innerHTML = `<p class="empty">Błąd połączenia z serwerem: ${esc(e.message)}</p>`; });

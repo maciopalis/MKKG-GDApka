@@ -276,6 +276,13 @@
 "lon": 18.6517581,
 "osm_url": "https://www.openstreetmap.org/way/60064079"
 },
+"Długa 4, Gdańsk": {
+"display_name": "4, Długa, Główne Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-827, Polska",
+"district": "Śródmieście",
+"lat": 54.3494245,
+"lon": 18.6483807,
+"osm_url": "https://www.openstreetmap.org/way/96619094"
+},
 "Długa, Gdańsk": {
 "display_name": "Długa, Główne Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-801, Polska",
 "district": "Śródmieście",
@@ -297,6 +304,7 @@
 "lon": 18.6543301,
 "osm_url": "https://www.openstreetmap.org/way/143317482"
 },
+"Długi Targ, przy Gdańskiej Choince, Gdańsk": null,
 "ECHO SFERA, Gdańsk": null,
 "Elektryków 1, Gdańsk": {
 "display_name": "Elektryków, Drewnica, Młode Miasto, Młyniska, Gdańsk, województwo pomorskie, 80-864, Polska",
@@ -388,7 +396,10 @@
 },
 "GAK. Dom Sztuki, ul. Stryjewskiego 25, Gdańsk": null,
 "GAK. Scena Muzyczna, ul. Nowiny 2B, Gdańsk Orunia, Gdańsk": null,
+"GAK. Scena Muzyczna, ul. Nowiny 2B, Gdańsk, Gdańsk": null,
+"GAK. Scena Muzyczna, ul. Nowiny 2b, Gdańsk, Gdańsk": null,
 "GAK. Stacja Orunia, Gdańsk": null,
+"GAK. Stacja Orunia, ul. Dworcowa 9, Gdańsk, Gdańsk": null,
 "GAK. Winda, Gdańsk": null,
 "GCSW Jaskółcza, Gdańsk": null,
 "GCSW Piwna, Gdańsk": null,
@@ -682,6 +693,8 @@
 "osm_url": "https://www.openstreetmap.org/way/200490860"
 },
 "Książka i Wino, Gdańsk": null,
+"Księgarnia Książka i Wino, Stary Rynek Oliwski 19, Gdańsk": null,
+"Kurort Stara Wędzarnia, ul. Nadwiślańska 79, Gdańsk, Gdańsk": null,
 "Kwadratowa, Gdańsk": {
 "display_name": "Akademicki Klub Politechniki Gdańskiej „Kwadratowa”, 4, Siedlicka, Studzienka, Wrzeszcz Górny, Gdańsk, województwo pomorskie, 80-222, Polska",
 "district": "Wrzeszcz Górny",
@@ -711,6 +724,13 @@
 "osm_url": "https://www.openstreetmap.org/relation/2642947"
 },
 "Liceum Sztuk Plastycznych, Gdańsk": null,
+"Lęborska 3B, Gdańsk": {
+"display_name": "Gdański Inkubator Przedsiębiorczości, 3B, Lęborska, Mała Warszawa, Przymorze Małe, Gdańsk, województwo pomorskie, 80-386, Polska",
+"district": "Przymorze Małe",
+"lat": 54.4048162,
+"lon": 18.5761405,
+"osm_url": "https://www.openstreetmap.org/way/239280436"
+},
 "Magari, Gdańsk": {
 "display_name": "Magari, Stągiewna, Wyspa Spichrzów, Śródmieście, Gdańsk, województwo pomorskie, 80-750, Polska",
 "district": "Śródmieście",
@@ -819,6 +839,7 @@
 "osm_url": "https://www.openstreetmap.org/way/60064063"
 },
 "NCK, Gdańsk": null,
+"NOMUS - Nowe Muzeum Sztuki, ul. Stefana Jaracza 14, Gdańsk": null,
 "NOMUS – Nowe Muzeum Sztuki, ul. Stefana Jaracza 14, Gdańsk, Gdańsk": null,
 "Nadwiślańska 79, Gdańsk": {
 "display_name": "Stara Wędzarnia, 79, Nadwiślańska, Górki Wschodnie, Wyspa Sobieszewska, Gdańsk, województwo pomorskie, 80-680, Polska",
@@ -894,6 +915,7 @@
 },
 "Oddział Etnografii MNG, Gdańsk": null,
 "Oddział Etnografii, Cystersów 19, Gdańsk, Gdańsk": null,
+"Oddział Etnografii, ul. Cystersów 19, Gdańsk, Gdańsk": null,
 "Oddział Sztuki Nowoczesnej w Pałacu Opatów Cystersów 18, Gdańsk, Gdańsk": null,
 "Odlewników, 80-863 Gdańsk": {
 "display_name": "Odlewników, Stocznia Cesarska, Młode Miasto, Młyniska, Gdańsk, województwo pomorskie, 80-858, Polska",
@@ -1009,6 +1031,7 @@
 "lon": 18.6590379,
 "osm_url": "https://www.openstreetmap.org/way/373530777"
 },
+"Ośrodek Kultury Miejskiej, ul. Tokarska 21-25, IV piętro, Gdańsk": null,
 "Ośrodek Kultury Morskiej, Gdańsk": {
 "display_name": "Ośrodek Kultury Morskiej, 21/25, Tokarska, Zamczysko, Wyspa Spichrzów, Śródmieście, Gdańsk, województwo pomorskie, 80-888, Polska",
 "district": "Śródmieście",
@@ -1391,6 +1414,13 @@
 "lon": 18.5829104,
 "osm_url": "https://www.openstreetmap.org/relation/2642959"
 },
+"Stągiewna 1, Gdańsk": {
+"display_name": "1, Stągiewna, Wyspa Spichrzów, Śródmieście, Gdańsk, województwo pomorskie, 80-750, Polska",
+"district": "Śródmieście",
+"lat": 54.3475327,
+"lon": 18.6569235,
+"osm_url": "https://www.openstreetmap.org/way/97338434"
+},
 "Stągiewna 26, Gdańsk": {
 "display_name": "Puro Hotel Gdańsk, 26, Stągiewna, Wyspa Spichrzów, Śródmieście, Gdańsk, województwo pomorskie, 80-750, Polska",
 "district": "Śródmieście",
@@ -1428,6 +1458,13 @@
 "osm_url": "https://www.openstreetmap.org/way/1181509600"
 },
 "Sztukarium, Gdańsk": null,
+"Targ Drzewny 3, Gdańsk": {
+"display_name": "Gemini, 3, Targ Drzewny, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-886, Polska",
+"district": "Śródmieście",
+"lat": 54.352596,
+"lon": 18.6487582,
+"osm_url": "https://www.openstreetmap.org/node/5077729936"
+},
 "Targ Drzewny 9/11, Gdańsk": {
 "display_name": "9/11, Targ Drzewny, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-894, Polska",
 "district": "Śródmieście",
@@ -1794,6 +1831,13 @@
 "lat": 54.4087889,
 "lon": 18.5568465,
 "osm_url": "https://www.openstreetmap.org/relation/2642950"
+},
+"online, Gdańsk": {
+"display_name": "Centrum Pacjenta Online, 2/4U, Letnicka, Gwiazda Morza, Letnica, Gdańsk, województwo pomorskie, 80-536, Polska",
+"district": "Letnica",
+"lat": 54.4013709,
+"lon": 18.6475893,
+"osm_url": "https://www.openstreetmap.org/node/11944862984"
 },
 "pl. Dominikański 1, Gdańsk": {
 "display_name": "Piwnica Romańska, 1, Plac Dominikański, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-884, Polska",
