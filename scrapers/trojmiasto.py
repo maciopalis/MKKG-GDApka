@@ -8,7 +8,9 @@ from __future__ import annotations
 import json
 import re
 from datetime import date, timedelta
+from urllib.parse import urlsplit
 
+import httpx
 from bs4 import BeautifulSoup
 
 from backend.models import Event
@@ -20,6 +22,109 @@ LIST_URL = "https://www.trojmiasto.pl/imprezy/dzien,{day},miasto,gda%C5%84sk{flt
 # żeby nie zgubić darmowych i rodzinnych wydarzeń.
 FILTERS = {"": None, ",wstepwolny,1_5": "wstęp wolny", ",dladzieci,1": "dzieci"}
 MAX_PAGES = 8
+DETAIL_DAYS = 3
+_AMOUNT = r"\d+(?:[,.]\d{1,2})?"
+_PLN = r"\s*(?:zł|pln)"
+_TICKET_TYPES = {
+    "normal": r"(?:normaln\w*|pełnopłatn\w*)",
+    "inna": r"ulgow\w*",
+    "student": r"(?:dla\s+)?student\w*",
+    "senior": r"(?:dla\s+)?senior\w*",
+    "kmg": r"(?:(?:z|dla posiadaczy)\s+)?(?:kart[ayą]\s+(?:mieszkańca(?:\s+gdańska)?|gdańszczanina)|gdańsk[aą]\s+kart[ayą]\s+mieszkańca|kmg)",
+}
+
+
+def parse_detail_prices(html: str) -> dict:
+    """Odczytuje wyłącznie pole biletów danego wydarzenia."""
+    soup = BeautifulSoup(html, "html.parser")
+    blocks = [
+        text for el in soup.select(".imp-details-list-text-tickets .price")
+        if (text := clean(el.get_text(" ", strip=True)))
+    ]
+    normal = set()
+    regular_bounds = []
+    discounts = []
+    free = False
+    for block in blocks:
+        has_currency = bool(re.search(_PLN + r"\b", block, re.I))
+        for fragment in re.split(r"\s*(?:(?<!\d),|,(?!\d)|[;|/])\s*", block):
+            part = fragment.strip().lower()
+            if re.fullmatch(r"(?:(?:wstęp|wejście)\s+)?(?:wolny|bezpłatn\w*|za darmo)", part):
+                free = True
+                continue
+            if not has_currency:
+                continue
+            plain = re.fullmatch(rf"(?:bilety?\s*)?({_AMOUNT}){_PLN}", part)
+            price_range = re.fullmatch(rf"({_AMOUNT})(?:{_PLN})?\s*[-–—]\s*({_AMOUNT}){_PLN}", part)
+            if plain:
+                normal.add(float(plain[1].replace(",", ".")))
+            if price_range:
+                regular_bounds.extend(float(value.replace(",", ".")) for value in price_range.groups())
+            for kind, label in _TICKET_TYPES.items():
+                match = re.fullmatch(rf"(?:bilet\s+)?{label}\s*[:–-]?\s*({_AMOUNT})(?:{_PLN})?", part)
+                if match is None:
+                    match = re.fullmatch(rf"({_AMOUNT}){_PLN}\s*\(?{label}\)?", part)
+                if match is None:
+                    continue
+                amount = float(match[1].replace(",", "."))
+                if kind == "normal":
+                    normal.add(amount)
+                else:
+                    discount = {"type": kind, "price": amount, "source_text": fragment.strip()}
+                    if discount not in discounts:
+                        discounts.append(discount)
+                break
+
+    regular_prices = [*normal, *regular_bounds]
+    fields = {}
+    if regular_prices:
+        normal_price = next(iter(normal)) if len(normal) == 1 and not regular_bounds else None
+        fields.update(
+            price_min=min(regular_prices), price_max=max(regular_prices),
+            is_free=False, price_normal=normal_price,
+        )
+    elif free:
+        fields.update(is_free=True, price_min=0.0, price_max=0.0, price_normal=0.0)
+    if discounts:
+        fields["discounts"] = discounts
+        reduced = {d["price"] for d in discounts if d["type"] == "inna"}
+        if len(reduced) == 1:
+            fields["price_reduced"] = next(iter(reduced))
+    if fields:
+        fields["price_text"] = " / ".join(blocks)
+    return fields
+
+
+def _enrich_ticket_prices(events: list[Event], start: date) -> None:
+    end = (start + timedelta(days=DETAIL_DAYS - 1)).isoformat()
+    first_day = start.isoformat()
+    details: dict[str, dict] = {}
+    for event in events:
+        if not event.date_from or event.date_from > end or (event.date_to or event.date_from) < first_day:
+            continue
+        url = urlsplit(event.source_url)
+        if url.scheme != "https" or url.netloc != "www.trojmiasto.pl":
+            continue
+        if not re.fullmatch(r"/(?:imprezy|sport)/[^/]+-imp\d+\.html", url.path):
+            continue
+        detail_url = url._replace(query="", fragment="").geturl()
+        if detail_url not in details:
+            try:
+                details[detail_url] = parse_detail_prices(fetch(detail_url))
+            except httpx.HTTPStatusError as exc:
+                if exc.response.status_code in {403, 429} or exc.response.status_code >= 500:
+                    print(f"[trojmiasto] szczegóły biletów: HTTP {exc.response.status_code}; zostają ceny z listingu")
+                    break
+                details[detail_url] = {}
+            except httpx.RequestError as exc:
+                print(f"[trojmiasto] szczegóły biletów: {exc}; zostają ceny z listingu")
+                break
+        fields = details[detail_url]
+        if not fields or (event.is_free and not fields.get("is_free")):
+            continue
+        parsed = Event.model_validate({**event.model_dump(), **fields})
+        for field in fields:
+            setattr(event, field, getattr(parsed, field))
 
 
 def _ld_events(soup: BeautifulSoup) -> dict[str, dict]:
@@ -159,7 +264,9 @@ def scrape(days: int = 7, start: date | None = None) -> list[Event]:
                 if f"strona={page + 1}" not in html:
                     break
         print(f"[trojmiasto] {day}: {len(seen)} rekordów łącznie")
-    return list(seen.values())
+    events = list(seen.values())
+    _enrich_ticket_prices(events, start)
+    return events
 
 
 if __name__ == "__main__":
