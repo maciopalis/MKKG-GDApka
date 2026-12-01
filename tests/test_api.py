@@ -166,3 +166,24 @@ def test_exclusions_are_per_day_but_settings_are_shared(api, busy_day):
 
     p1 = client.post(f"/api/session/{sid}/plan", json={"date": busy_day}).json()
     assert [x["id"] for x in p1["state"]["excluded"]] == [removed_id], "wykluczenie zostaje w swoim dniu"
+
+
+# ---------- #13: budżet miesięczny ----------
+
+def test_monthly_budget_left_after_picks(api, busy_day):
+    client, m = api
+    paid = [e for e in m.EVENTS.values() if e["date_from"] == busy_day and (e.get("price_min") or 0) > 0][:2]
+    if not paid:
+        pytest.skip("brak płatnych wydarzeń w tym dniu")
+    sid = make_session(client, m, busy_day, monthly_budget=300)
+    for e in paid:
+        client.post(f"/api/session/{sid}/swipe", json={"event_id": e["id"], "liked": True})
+    b = client.get(f"/api/session/{sid}/budget").json()
+    assert b["spent"] > 0
+    assert b["monthly"] == {"budget": 300, "left": round(300 - b["spent"], 2)}
+
+
+def test_no_monthly_budget_by_default(api, busy_day):
+    client, m = api
+    sid = make_session(client, m, busy_day)
+    assert client.get(f"/api/session/{sid}/budget").json()["monthly"] is None
