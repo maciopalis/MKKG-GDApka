@@ -1256,10 +1256,26 @@ async function renderProfile() {
 
 // ---------- nawigacja ----------
 const VIEWS = ["welcome", "survey", "swipe", "explore", "liked", "plan", "profile"];
+// Rzeczywista wysokość paska górnego i dolnego menu (zależy od szerokości ekranu i trybu „Duży tekst”),
+// żeby talia kart z przyciskami „Nie / Chcę” zawsze mieściła się na ekranie.
+function syncLayout() {
+  const root = document.documentElement.style;
+  const bar = $("#tabbar");
+  // Desktop: menu jest pionowym paskiem po lewej – nie zabiera wysokości, tylko szerokość.
+  const side = !bar.hidden && getComputedStyle(bar).flexDirection === "column";
+  document.body.classList.toggle("has-side", side);
+  root.setProperty("--top-h", `${$(".topbar").offsetHeight}px`);
+  root.setProperty("--tab-h", `${bar.hidden || side ? 0 : bar.offsetHeight}px`);
+}
+if ("ResizeObserver" in window) new ResizeObserver(syncLayout).observe(document.body);
+addEventListener("resize", syncLayout);
+
 function show(view) {
   VIEWS.forEach((v) => { $(`#view-${v}`).hidden = v !== view; });
   $("#tabbar").hidden = view === "welcome" || (!state.sid && (view === "survey" || view === "explore"));
   document.body.classList.toggle("on-welcome", view === "welcome");
+  document.body.dataset.view = view;
+  syncLayout();
   document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
   if (view === "welcome") renderWelcome();
   if (view === "explore") renderExplore().catch(onError);
@@ -1381,6 +1397,8 @@ async function init() {
     state.profile.simple_mode = !state.profile.simple_mode;
     document.body.classList.toggle("big", state.profile.simple_mode);
     $("#toggle-big").setAttribute("aria-pressed", String(state.profile.simple_mode));
+    syncLayout();
+    if (!$("#view-explore").hidden && explore.map) setTimeout(() => explore.map.invalidateSize(), 50);
     persist();
   });
 

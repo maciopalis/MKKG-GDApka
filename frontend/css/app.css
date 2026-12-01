@@ -556,3 +556,83 @@ body.big .card .info h3 { font-size: 1.3em; }
 .acc-pill.ok { color: var(--yes); font-weight: 700; }
 .acc-pill.bad { color: var(--no); font-weight: 700; }
 .acc-pill.unk { color: var(--muted); }
+
+/* ---------- skalowanie: telefon / tablet / laptop / duży monitor ---------- */
+:root { --top-h: 60px; --tab-h: 72px; }
+
+/* Nagłówek: nigdy nie łamie się do 2 linii; na wąskim ekranie „Duży tekst” = „A+” */
+.brand { white-space: nowrap; }
+.pill { white-space: nowrap; }
+.pill .lbl-short { display: none; font-weight: 800; }
+@media (max-width: 400px) {
+  .topbar { padding: 8px 12px; }
+  .brand { font-size: 1.05em; }
+  .pill .lbl-long { display: none; }
+  .pill .lbl-short { display: inline; }
+  .topbar select, .pill { padding: 6px 10px; }
+}
+
+/* Swipe: kolumna na wysokość ekranu – talia rośnie/maleje, przyciski zawsze widoczne nad menu */
+#view-swipe:not([hidden]) {
+  display: flex; flex-direction: column;
+  height: calc(100dvh - var(--top-h) - var(--tab-h) - 28px);
+  min-height: 440px; max-height: 900px;
+}
+#view-swipe .context-line, #view-swipe .price-seg, #view-swipe .swipe-buttons { flex: none; }
+#view-swipe .deck-wrap { flex: 1 1 auto; min-height: 220px; display: flex; }
+#view-swipe .deck, body.big #view-swipe .deck { flex: 1; height: auto; }
+#view-swipe .swipe-buttons { margin-top: 12px; }
+.context-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.price-seg .seg-btn { white-space: nowrap; }
+@media (max-width: 400px) {
+  .price-seg .seg-btn { font-size: .88em; padding: 6px 2px; }
+  #view-swipe .btn.big { min-height: 56px; }
+  .card .info h3 { font-size: 1.25em; }
+  .card .ph-emoji { font-size: 84px; }
+}
+@media (max-height: 700px) {
+  .card .info .why { display: none; }
+  #view-swipe .btn.big { min-height: 52px; }
+}
+
+/* Dolne menu na szerokim ekranie: wycentrowane, nie rozciągnięte na 1920 px */
+@media (min-width: 760px) {
+  .tabbar { justify-content: center; }
+  .tab { flex: 0 1 150px; }
+}
+
+/* Mapa „Odkrywaj” na laptopie/monitorze: szersza i wyższa kolumna */
+@media (min-width: 900px) {
+  body[data-view="explore"] main { max-width: 1100px; }
+  #explore-map { height: calc(100dvh - var(--top-h) - var(--tab-h) - 170px); min-height: 420px; max-height: none; }
+  #explore-detail .item { max-width: 640px; }
+}
+@media (min-width: 900px) { body[data-view="explore"] .foot { max-width: 1100px; } }
+/* „Duży tekst” na wąskim telefonie: menu i przełącznik ceny trochę mniejsze, żeby napisy się nie stykały */
+@media (max-width: 400px) {
+  body.big .tab { font-size: .7em; padding-left: 2px; padding-right: 2px; }
+  body.big .price-seg .seg-btn { font-size: .78em; }
+}
+
+/* ---------- desktop: menu jako pionowy pasek po lewej ---------- */
+:root { --side-w: 104px; }
+@media (min-width: 900px) {
+  .tabbar {
+    top: var(--top-h); bottom: 0; left: 0; right: auto; width: var(--side-w);
+    flex-direction: column; justify-content: flex-start; gap: 4px; padding: 14px 8px;
+    border-top: 0; border-right: 1px solid var(--line);
+  }
+  .tab { flex: 0 0 auto; min-height: 78px; border-radius: 14px; padding: 10px 4px; position: relative; }
+  .tab.active { background: color-mix(in srgb, var(--brand) 12%, transparent); }
+  .tab.active::before { content: ""; position: absolute; left: -8px; top: 14px; bottom: 14px; width: 4px; border-radius: 0 4px 4px 0; background: var(--brand); }
+  @media (hover: hover) { .tab:hover { background: color-mix(in srgb, var(--brand) 7%, transparent); } }
+  body.has-side { padding-bottom: 0; padding-left: var(--side-w); }
+  body.has-side .toasts { left: calc(50% + var(--side-w) / 2); }
+  body.big { --side-w: 120px; }
+  /* talia może być wyższa – menu nie zabiera już dołu ekranu */
+  body.has-side #view-swipe:not([hidden]) { max-height: 960px; }
+}
+@media (min-width: 900px) {
+  /* nagłówek na całą szerokość okna, nad bocznym paskiem */
+  body.has-side .topbar { margin-left: calc(-1 * var(--side-w)); }
+}
