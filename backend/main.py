@@ -752,6 +752,7 @@ _KEPT_MSG = {
     "near": "Nic nie pasuje z dojazdem do {v} min – zostawiam dotychczasowy plan.",
     "cheaper": "Nie da się ułożyć planu za maks. {v} zł – zostawiam dotychczasowy plan.",
     "free": "Żadne darmowe wydarzenie się nie mieści – zostawiam dotychczasowy plan.",
+    "set_to": "Twój wolny czas nie zaczyna się przed {v} – zostawiam dotychczasowy plan.",
 }
 
 
@@ -789,8 +790,15 @@ def modify_plan(sid: str, body: ModifyIn):
                 o["max_travel_min"] = max(8, current - 5)
                 applied.append({"op": "near", "value": o["max_travel_min"]})
             elif kind == "set_to":
-                o["to"] = op["time"]
-                applied.append({"op": "set_to", "value": op["time"]})
+                t = op["time"]
+                if "06:00" <= t <= plan["window"]["from"][11:16]:
+                    # np. „bez wieczoru” przy wolnym od 18:00 – nie zamieniamy tego w okno przez północ;
+                    # nocne godziny („do 2:00”) dalej oznaczają koniec po północy
+                    applied.append({"op": "kept", "reason": "set_to", "value": t,
+                                    "message": _KEPT_MSG["set_to"].format(v=t)})
+                else:
+                    o["to"] = t
+                    applied.append({"op": "set_to", "value": t})
             elif kind == "set_from":
                 t = op["time"]
                 if t.startswith("+"):
