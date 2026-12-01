@@ -50,11 +50,20 @@
       <div id="liked-list"></div>
       <div id="liked-map" hidden></div>
     </section>
+    <!-- PLAN -->
+    <section id="view-plan" class="view" hidden>
+      <div class="seg" id="plan-kind">
+        <button type="button" class="seg-btn" data-kind="evening" data-i18n="planEvening">Wieczór</button>
+        <button type="button" class="seg-btn active" data-kind="day" data-i18n="planDay">Cały dzień</button>
+      </div>
+      <div id="plan-body"></div>
+    </section>
   </main>
 
   <nav class="tabbar" id="tabbar" hidden>
     <button type="button" data-view="swipe" class="tab active"><span aria-hidden="true">🃏</span><span data-i18n="tabCards">Propozycje</span></button>
     <button type="button" data-view="liked" class="tab"><span aria-hidden="true">♥</span><span data-i18n="tabLiked">Wybrane</span> <b id="liked-count">0</b></button>
+    <button type="button" data-view="plan" class="tab"><span aria-hidden="true">🗓</span><span data-i18n="tabPlan">Plan</span></button>
     <button type="button" data-view="survey" class="tab"><span aria-hidden="true">⚙</span><span data-i18n="tabPrefs">Ustawienia</span></button>
   </nav>
 

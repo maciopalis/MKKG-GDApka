@@ -39,7 +39,7 @@ a { color: var(--brand); }
 [hidden] { display: none !important; }
 
 .topbar {
-  position: sticky; top: 0; z-index: 10;
+  position: sticky; top: 0; z-index: 1000;
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   padding: 10px 16px; background: var(--brand); color: var(--brand-ink);
 }
@@ -127,9 +127,29 @@ main { max-width: 640px; margin: 0 auto; padding: 16px; }
 .item h3 { margin: 0 0 6px; font-size: 1.05em; }
 #liked-map { height: 62vh; min-height: 360px; border-radius: var(--radius); overflow: hidden; }
 
+/* ---------- plan ---------- */
+.timeline { list-style: none; padding: 0; margin: 12px 0; }
+.tl { display: grid; grid-template-columns: 64px 1fr; gap: 10px; position: relative; padding-bottom: 10px; }
+.tl time { font-weight: 800; font-variant-numeric: tabular-nums; padding-top: 2px; }
+.tl time small { display: block; font-weight: 400; color: var(--muted); }
+.tl.travel > div, .tl.brk > div { border-left: 3px dashed var(--line); padding: 4px 0 4px 12px; color: var(--muted); }
+.tl.brk > div { border-left-style: dotted; }
+.tl.ev .item { margin-bottom: 0; border-left: 4px solid var(--brand); }
+.num { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--brand); color: #fff; font-size: .85em; }
+.btn.small { min-height: 40px; padding: 6px 14px; font-size: .9em; }
+.sec { font-size: 1.05em; margin: 22px 0 10px; }
+.sugg { border-style: dashed; }
+.notfit { margin: 18px 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.notfit summary { cursor: pointer; font-weight: 700; min-height: 32px; }
+.notfit li { margin: 6px 0; }
+.ok { color: var(--yes); }
+.bad { color: var(--no); }
+#plan-map { height: 320px; border-radius: var(--radius); overflow: hidden; margin: 8px 0 12px; }
+.num-pin { background: var(--brand); color: #fff; border-radius: 50%; display: grid; place-items: center; font-weight: 800; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+
 /* ---------- nawigacja ---------- */
 .tabbar {
-  position: fixed; bottom: 0; left: 0; right: 0; z-index: 20; display: flex;
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 1000; display: flex; /* nad panelami Leaflet (z-index 400+) */
   background: var(--card); border-top: 1px solid var(--line);
 }
 .tab {

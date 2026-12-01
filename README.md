@@ -37,8 +37,13 @@ Myśleliśmy o konkretnych osobach: pani Krystyna (Orunia, laska), Kuba (student
 | Uczciwe ceny i zniżki | Ceny i ulgi pokazujemy tylko, gdy podaje je źródło; w innym przypadku „brak danych o zniżce” | studenci, seniorzy, posiadacze Karty Mieszkańca |
 | Dojazd i dystans od dzielnicy/przystanku/GPS | „Za daleko” to najczęstszy powód rezygnacji | pani Krystyna, rodziny |
 | Duży tekst / tryb uproszczony, interfejs PL/UA/EN | Dostępność i bariera językowa | seniorzy, Olena |
+| Plan wieczoru / całego dnia z polubionych | Z kilku „chcę” powstaje harmonogram: punkty się nie nakładają, z dojazdem (pieszo/komunikacją), przerwami, powrotem do domu i kosztem wobec budżetu; trasa na mapie | wszyscy, zwłaszcza rodziny i seniorzy |
+| Propozycje „pasuje w wolny czas” | Plan z dwóch punktów ma luki – podpowiadamy wydarzenia, które się w nie zmieszczą (z dojazdem), dodawane jednym kliknięciem | wszyscy |
+| „Nie zmieściło się” z powodem | Uczciwie mówimy, dlaczego coś odpadło: koliduje z X, nie zdążysz dojechać, brak godziny w źródle, ponad budżet | wszyscy |
 
-Planowane: plan wieczoru/dnia/tygodnia z polubionych, plan B na deszcz (Open-Meteo), zmiana planu poleceniem, asystent głosowy ElevenLabs, wspólne wyjście.
+Planer jest deterministyczny (ważone planowanie przedziałów z czasem dojazdu). Źródła prawie nigdy nie podają godziny końca, więc czas trwania szacujemy według kategorii i oznaczamy „~ koniec szacunkowo”.
+
+Planowane: plan B na deszcz (Open-Meteo), zmiana planu poleceniem („coś bliżej”, „bez wieczoru”), plan tygodniowy, asystent głosowy ElevenLabs, wspólne wyjście.
 
 ## d) Źródła danych
 
