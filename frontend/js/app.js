@@ -253,17 +253,18 @@ function fmtWhen(e) {
 function fmtPrice(e) {
   if (e.is_free) return `<b>${t("free")}</b>`;
   const parts = [];
-  if (e.price_normal != null && e.price_reduced != null) parts.push(`${e.price_normal} zł ${t("normal")}, ${e.price_reduced} zł ${t("reduced")}`);
-  else if (e.price_min != null && e.price_max != null && e.price_min !== e.price_max) parts.push(`${e.price_min}–${e.price_max} zł`);
-  else if (e.price_normal != null) parts.push(`${e.price_normal} zł`);
-  else if (e.price_min != null) parts.push(`${e.price_min} zł`);
-  if (!parts.length) return `<span class="nodata">${t("noData")}</span>`;
-  let s = `<b>${esc(parts.join(""))}</b>`;
+  if (e.price_normal != null) parts.push(`${e.price_normal} zł ${t("normal")}`);
+  else if (e.price_min != null) {
+    parts.push(e.price_max != null && e.price_max !== e.price_min
+      ? `${e.price_min}–${e.price_max} zł` : `${e.price_min} zł`);
+  }
+  if (e.price_reduced != null) parts.push(`${e.price_reduced} zł ${t("reduced")}`);
+  let s = parts.length ? `<b>${esc(parts.join(", "))}</b>` : `<span class="nodata">${t("noData")}</span>`;
   const mine = state.profile.discounts || [];
   if (mine.length) {
     const hit = (e.discounts || []).filter((d) => mine.includes(d.type));
     s += hit.length
-      ? `<br><span class="est">${hit.map((d) => esc(d.source_text)).join("; ")}</span>`
+      ? hit.map((d) => `<br><span class="est">${esc(t(d.type))}${d.price == null ? "" : ` · ${esc(d.price)} zł`} · „${esc(d.source_text)}”</span>`).join("")
       : `<br><span class="est">${t("discountNoData")}</span>`;
   }
   return s;
