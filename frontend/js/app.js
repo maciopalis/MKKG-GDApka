@@ -348,7 +348,7 @@ function cardHtml(e) {
       ${facts(e)}
       ${e.description ? `<p class="desc">${esc(e.description.slice(0, 260))}${e.description.length > 260 ? "…" : ""}</p>` : ""}
     </div>
-    <div class="stamp yes">${t("yes")}</div><div class="stamp no">${t("no")}</div>`;
+    <div class="stamp yes">${t("yes")} ${fxFor(e).hero}</div><div class="stamp no">${t("no")}</div>`;
 }
 
 // ---------- swipe ----------
@@ -358,7 +358,7 @@ async function loadCards() {
   renderDeck();
 }
 
-function renderDeck() {
+function renderDeck(animate = false) {
   const deck = $("#deck");
   const w = resolveWhen(state.profile.when);
   $("#context-line").textContent = `${w.date}, ${w.from}–${w.to} · ${t("start")}: ${state.profile.start.name || "—"}`;
@@ -369,8 +369,53 @@ function renderDeck() {
   }
   $("#btn-yes").disabled = $("#btn-no").disabled = false;
   const e = state.cards[0];
-  deck.innerHTML = `<article class="card" tabindex="0" aria-label="${esc(e.title)}">${cardHtml(e)}</article>`;
+  deck.innerHTML = `<article class="card${animate ? " enter" : ""}" tabindex="0" aria-label="${esc(e.title)}">${cardHtml(e)}</article>`;
   enableDrag(deck.firstElementChild);
+}
+
+// ---------- animacja po swipe: emotka pasująca do rodzaju wydarzenia ----------
+// move = ruch dużej emotki, flow = jak rozlatują się małe (burst: na boki, rise: do góry falami).
+const FX = {
+  rozrywka:         { hero: "💃", parts: ["🕺", "🪩", "🎉", "✨", "🎊"], move: "dance", flow: "burst" },
+  muzyka:           { hero: "🎸", parts: ["🎵", "🎶", "🎤", "🎷", "🎵"], move: "rock", flow: "rise" },
+  teatr_film:       { hero: "🎭", parts: ["🎬", "🍿", "🎟️", "⭐", "🍿"], move: "flip", flow: "burst" },
+  sztuka:           { hero: "🎨", parts: ["🔴", "🟡", "🔵", "🟢", "🖌️"], move: "spin", flow: "burst" },
+  warsztaty:        { hero: "🧶", parts: ["✂️", "🧵", "🪡", "🛠️", "✨"], move: "roll", flow: "burst" },
+  ruch_sport:       { hero: "🏃", parts: ["⚽", "🚴", "🏐", "💨", "🏅"], move: "run", flow: "burst" },
+  dzieci_rodzina:   { hero: "🧸", parts: ["🎈", "🎈", "🎠", "🪁", "🎈"], move: "bounce", flow: "rise" },
+  spotkania_ludzie: { hero: "🤝", parts: ["☕", "💬", "🎲", "😊", "💬"], move: "shake", flow: "burst" },
+  nauka_wyklady:    { hero: "💡", parts: ["🎓", "📚", "🔬", "✨", "🧠"], move: "glow", flow: "burst" },
+};
+const FX_DEFAULT = { hero: "💖", parts: ["✨", "⭐", "💫", "✨", "💖"], move: "pop", flow: "burst" };
+const kindOf = (e) => e.main_interest || (e.interests || [])[0];
+const fxFor = (e) => FX[kindOf(e)] || FX_DEFAULT;
+const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function playSwipeFx(e, liked) {
+  const layer = $("#fx");
+  if (!layer) return;
+  const box = document.createElement("div");
+  box.className = `fx ${liked ? "fx-yes" : "fx-no"}`;
+  if (!liked) {
+    box.innerHTML = `<span class="fx-hero wave">👋</span>`;
+  } else {
+    const f = fxFor(e), k = kindOf(e);
+    const n = reduceMotion() ? 0 : 14;
+    const parts = Array.from({ length: n }, (_, i) => {
+      const a = (i / n) * Math.PI * 2 + Math.random() * 0.5;
+      const dist = 110 + Math.random() * 90;
+      const [dx, dy] = f.flow === "rise"
+        ? [(Math.random() - 0.5) * 260, -(160 + Math.random() * 160)]
+        : [Math.cos(a) * dist, Math.sin(a) * dist - 30];
+      const style = `--dx:${dx.toFixed(0)}px;--dy:${dy.toFixed(0)}px;--r:${((Math.random() - 0.5) * 140).toFixed(0)}deg;--d:${(Math.random() * 0.18).toFixed(2)}s;--s:${(0.8 + Math.random() * 0.7).toFixed(2)}`;
+      return `<span class="fx-p ${f.flow}" style="${style}">${f.parts[i % f.parts.length]}</span>`;
+    }).join("");
+    box.innerHTML = `${parts}<span class="fx-hero ${f.move}">${f.hero}</span>
+      <span class="fx-label">♥ ${esc(k ? t("int_" + k) : t("yes"))}</span>`;
+    if (navigator.vibrate) try { navigator.vibrate(18); } catch {}
+  }
+  layer.appendChild(box);
+  setTimeout(() => box.remove(), liked ? 1500 : 800);
 }
 
 state.pendingSwipe = Promise.resolve();
@@ -381,15 +426,16 @@ async function decide(liked) {
   if (!e) return;
   const el = $("#deck .card");
   if (el) {
-    el.style.transform = `translateX(${liked ? 120 : -120}%) rotate(${liked ? 12 : -12}deg)`;
-    el.style.opacity = "0";
+    el.classList.remove("dragging", "enter");
+    el.classList.add(liked ? "out-yes" : "out-no");
   }
+  playSwipeFx(e, liked);
   state.pendingSwipe = api(`/api/session/${state.sid}/swipe`, { method: "POST", body: { event_id: e.id, liked } })
     .then((r) => { $("#liked-count").textContent = r.liked_count; if (state.cards.length < 3) loadCards(); })
     .catch(onError);
   state.undoable += 1;
   $("#btn-undo").hidden = false;
-  setTimeout(renderDeck, 220);
+  setTimeout(() => renderDeck(true), 260);
 }
 
 // #15: cofnij ostatni swipe – karta wraca na wierzch talii, ranking zapomina ten swipe.
@@ -719,7 +765,7 @@ const explore = { map: null, layer: null, days: 1, offset: 0, events: [], liked:
 
 const pinIcon = (e) => L.divIcon({
   className: "",
-  html: `<div class="ev-pin${explore.liked.has(e.id) ? " liked" : ""}${explore.sel === e.id ? " sel" : ""}"><span>${PIN[(e.interests || [])[0]] || "📍"}</span></div>`,
+  html: `<div class="ev-pin${explore.liked.has(e.id) ? " liked" : ""}${explore.sel === e.id ? " sel" : ""}"><span>${PIN[e.main_interest || (e.interests || [])[0]] || "📍"}</span></div>`,
   iconSize: [34, 34], iconAnchor: [17, 34],
 });
 

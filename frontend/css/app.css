@@ -338,3 +338,84 @@ body.on-welcome.scrolled .topbar { background: linear-gradient(90deg, var(--bran
 .sec .count { background: var(--brand); color: #fff; border-radius: 999px; padding: 0 9px; font-size: .8em; vertical-align: middle; }
 .btn.wide { width: 100%; }
 .linkish.danger { display: block; margin: 20px auto 0; color: var(--no); min-height: 44px; }
+
+/* ---------- swipe: wylot karty, wejście następnej, emotki ---------- */
+.deck-wrap { position: relative; }
+/* Tylko klatka „to” – animacja startuje z miejsca, w którym palec puścił kartę. */
+.card.out-yes { animation: outYes .42s cubic-bezier(.4,0,.7,.4) forwards; pointer-events: none; }
+.card.out-no  { animation: outNo .38s cubic-bezier(.4,0,.7,.4) forwards; pointer-events: none; }
+.card.out-yes .stamp.yes, .card.out-no .stamp.no { opacity: 1 !important; transition: opacity .1s; }
+@keyframes outYes { to { transform: translate(130%, -12%) rotate(22deg); opacity: 0; } }
+@keyframes outNo  { to { transform: translate(-130%, 8%) rotate(-18deg); opacity: 0; } }
+.card.enter { animation: cardIn .45s cubic-bezier(.2,.9,.3,1.25) both; }
+@keyframes cardIn { from { transform: translateY(18px) scale(.9); opacity: .3; } to { transform: none; opacity: 1; } }
+
+.fx-layer { position: absolute; inset: 0; pointer-events: none; z-index: 20; }
+.fx { position: absolute; left: 50%; top: 42%; width: 0; height: 0; }
+.fx-hero { position: absolute; left: 0; top: 0; font-size: 96px; line-height: 1; translate: -50% -50%; filter: drop-shadow(0 6px 14px rgba(0,0,0,.25)); }
+.fx-label {
+  position: absolute; left: 0; top: 70px; translate: -50% 0; white-space: nowrap;
+  background: var(--yes); color: #fff; font-weight: 800; padding: 6px 16px; border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(0,0,0,.2); animation: labelPop 1.4s cubic-bezier(.2,.9,.3,1.3) both;
+}
+.fx-p { position: absolute; left: 0; top: 0; font-size: calc(30px * var(--s)); translate: -50% -50%; opacity: 0; }
+.fx-p.burst { animation: burst 1.15s var(--d) cubic-bezier(.15,.8,.3,1) both; }
+.fx-p.rise  { animation: rise 1.4s var(--d) ease-out both; }
+@keyframes burst {
+  0% { transform: translate(0,0) scale(.2) rotate(0); opacity: 0; }
+  15% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(1) rotate(var(--r)); opacity: 0; }
+}
+@keyframes rise { /* nuty i baloniki lecą do góry, kołysząc się */
+  0% { transform: translate(0, 20px) scale(.3); opacity: 0; }
+  15% { opacity: 1; }
+  35% { transform: translate(calc(var(--dx) * .3 + 18px), calc(var(--dy) * .35)) scale(1) rotate(calc(var(--r) * .3)); }
+  65% { transform: translate(calc(var(--dx) * .65 - 18px), calc(var(--dy) * .7)) scale(1) rotate(calc(var(--r) * -.3)); opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(.9) rotate(var(--r)); opacity: 0; }
+}
+@keyframes labelPop { 0% { transform: scale(.3); opacity: 0; } 15% { transform: scale(1.1); opacity: 1; } 25% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px); } }
+
+/* ruchy dużej emotki – wspólny wjazd/wyjazd + charakter rodzaju wydarzenia */
+.fx-yes .fx-hero { animation: heroIn 1.4s cubic-bezier(.2,.9,.3,1.3) both, var(--move) 1.1s .15s ease-in-out both; }
+@keyframes heroIn { 0% { scale: .2; opacity: 0; } 14% { scale: 1.25; opacity: 1; } 24% { scale: 1; } 82% { opacity: 1; } 100% { scale: .7; opacity: 0; } }
+.fx-hero.dance  { --move: dance; }
+.fx-hero.rock   { --move: rock; }
+.fx-hero.flip   { --move: flip; }
+.fx-hero.spin   { --move: spin; }
+.fx-hero.roll   { --move: roll; }
+.fx-hero.run    { --move: run; }
+.fx-hero.bounce { --move: bounce; }
+.fx-hero.shake  { --move: shake; }
+.fx-hero.glow   { --move: glow; }
+.fx-hero.pop    { --move: beat; }
+@keyframes dance { /* kołysanie biodrami w rytm */
+  0%, 100% { transform: rotate(0) translateY(0); }
+  12% { transform: rotate(-16deg) translateY(-14px); } 25% { transform: rotate(14deg) translateY(0); }
+  37% { transform: rotate(-16deg) translateY(-14px) scaleX(-1); } 50% { transform: rotate(14deg) translateY(0) scaleX(-1); }
+  62% { transform: rotate(-16deg) translateY(-14px); } 75% { transform: rotate(14deg) translateY(0); }
+  87% { transform: rotate(-8deg) translateY(-8px) scaleX(-1); }
+}
+@keyframes rock { /* gitara: szarpnięcia struny */
+  0%, 100% { transform: rotate(0); } 10% { transform: rotate(-22deg) scale(1.08); } 20% { transform: rotate(8deg); }
+  30% { transform: rotate(-22deg) scale(1.08); } 40% { transform: rotate(8deg); } 55% { transform: rotate(-26deg) scale(1.12); } 70% { transform: rotate(6deg); }
+}
+@keyframes flip { 0% { transform: rotateY(0); } 40% { transform: rotateY(360deg) scale(1.1); } 70% { transform: rotateY(360deg) rotate(-10deg); } 100% { transform: rotateY(360deg); } }
+@keyframes spin { 0% { transform: rotate(0); } 60% { transform: rotate(380deg) scale(1.15); } 100% { transform: rotate(360deg); } }
+@keyframes roll { 0% { transform: translateX(-120px) rotate(-360deg); } 55% { transform: translateX(10px) rotate(20deg); } 75% { transform: translateX(-4px) rotate(-6deg); } 100% { transform: none; } }
+@keyframes run { 0% { transform: translateX(-150px) scaleX(-1); } 50% { transform: translateX(20px) scaleX(-1) translateY(-6px); } 60% { transform: translateX(0) scaleX(-1); } 70%, 100% { transform: scaleX(-1); } }
+@keyframes bounce { 0%, 100% { transform: translateY(0) scale(1); } 20% { transform: translateY(-40px) scale(.95, 1.05); } 38% { transform: translateY(0) scale(1.15, .85); } 55% { transform: translateY(-20px); } 70% { transform: translateY(0) scale(1.08, .92); } }
+@keyframes shake { 0%, 100% { transform: rotate(0); } 15%, 45%, 75% { transform: rotate(-14deg) translateY(-6px); } 30%, 60%, 90% { transform: rotate(10deg) translateY(4px); } }
+@keyframes glow { 0%, 100% { filter: drop-shadow(0 0 0 rgba(255,214,90,0)); transform: scale(1); } 30% { filter: drop-shadow(0 0 28px rgba(255,214,90,1)); transform: scale(1.15); } 60% { filter: drop-shadow(0 0 12px rgba(255,214,90,.8)); transform: scale(1); } }
+@keyframes beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.25); } 30% { transform: scale(1); } 45% { transform: scale(1.2); } }
+
+/* „Nie”: krótkie machnięcie na pożegnanie, bez fajerwerków */
+.fx-no .fx-hero { font-size: 64px; left: -60px; animation: waveBye .75s ease-out both; transform-origin: 70% 80%; }
+@keyframes waveBye { 0% { opacity: 0; transform: rotate(0) scale(.5); } 20% { opacity: .9; transform: rotate(-20deg) scale(1); } 45% { transform: rotate(18deg); } 70% { transform: rotate(-12deg); opacity: .9; } 100% { opacity: 0; transform: translateX(-40px) rotate(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .card.out-yes, .card.out-no { animation-duration: .01s; }
+  .card.enter { animation: none; }
+  .fx-yes .fx-hero { animation: heroIn 1s both; }
+  .fx-no .fx-hero, .fx-label { animation-duration: .8s; }
+}

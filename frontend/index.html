@@ -102,7 +102,10 @@
     <!-- SWIPE -->
     <section id="view-swipe" class="view" hidden>
       <div class="context-line" id="context-line"></div>
-      <div id="deck" class="deck" aria-live="polite"></div>
+      <div class="deck-wrap">
+        <div id="deck" class="deck" aria-live="polite"></div>
+        <div id="fx" class="fx-layer" aria-hidden="true"></div>
+      </div>
       <div class="swipe-buttons">
         <button id="btn-no" type="button" class="btn big no"><span aria-hidden="true">✕</span> <span data-i18n="no">Nie</span></button>
         <button id="btn-yes" type="button" class="btn big yes"><span aria-hidden="true">♥</span> <span data-i18n="yes">Chcę</span></button>

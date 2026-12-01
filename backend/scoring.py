@@ -29,6 +29,16 @@ def interests_of(e: dict) -> list[str]:
     return [k for k, kws in INTERESTS.items() if any(kw in t for kw in kws)]
 
 
+def main_interest(e: dict) -> str | None:
+    """Główny rodzaj wydarzenia (do ikonki/animacji): najpierw tytuł, potem kategoria i tagi, na końcu opis."""
+    for text in (e.get("title") or "", " ".join(filter(None, [e.get("category"), " ".join(e.get("tags") or [])])), event_text(e)):
+        text = text.lower()
+        for k, kws in INTERESTS.items():
+            if any(kw in text for kw in kws):
+                return k
+    return None
+
+
 def _parse_dt(s: str | None) -> datetime | None:
     return datetime.fromisoformat(s) if s else None
 
@@ -68,6 +78,7 @@ def annotate(e: dict, profile: dict) -> dict:
     else:
         out["fits_budget"] = e["price_min"] <= budget
     out["interests"] = interests_of(e)
+    out["main_interest"] = main_interest(e)
     return out
 
 
