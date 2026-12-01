@@ -57,10 +57,10 @@ function resolveWhen(w) {
 }
 
 function dayLabel(offset) {
-  const d = new Date();
-  d.setDate(d.getDate() + offset);
+  const d = new Date(`${warsawDay(new Date())}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + offset);
   const loc = { pl: "pl-PL", uk: "uk-UA", en: "en-GB" }[getLang()];
-  return d.toLocaleDateString(loc, { weekday: "short", day: "numeric", month: "numeric" });
+  return d.toLocaleDateString(loc, { weekday: "short", day: "numeric", month: "numeric", timeZone: "UTC" });
 }
 
 const PRICE_PREFS = [["any", "ppAny"], ["free", "ppFree"], ["paid", "ppPaid"]];
@@ -284,7 +284,10 @@ async function saveSession() {
       state.sid = null;
     }
   }
-  if (!state.sid) state.sid = (await api("/api/session", { method: "POST", body })).session_id;
+  if (!state.sid) {
+    state.sid = (await api("/api/session", { method: "POST", body })).session_id;
+    setLikedCount(0);
+  }
   persist();
 }
 
@@ -362,12 +365,12 @@ function fmtAccess(e) {
   return `${pills}${unkLine}${notes}${src}`;
 }
 
-function facts(e) {
+function facts(e, { showVisit = false } = {}) {
   const where = [e.venue_name, e.address].filter(Boolean).map(esc).join("<br>") || `<span class="nodata">${t("noData")}</span>`;
   const district = e.district ? ` <span class="est">(${esc(e.district)})</span>` : "";
   const also = (e.other_sources || []).length ? ` · ${t("alsoAt")}: ${e.other_sources.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(new URL(u).hostname)}</a>`).join(", ")}` : "";
   return `<ul class="facts">
-    <li><span class="k" title="${t("when")}">🕒</span><span>${fmtWhen(e)}</span></li>
+    <li><span class="k" title="${t("when")}">🕒</span><span>${showVisit && flexibleVisit(e) ? esc(visitWhen(e)) : fmtWhen(e)}</span></li>
     <li><span class="k" title="${t("where")}">📍</span><span>${where}${district}</span></li>
     <li><span class="k" title="${t("price")}">🎟</span><span>${fmtPrice(e)}</span></li>
     <li><span class="k" title="${t("distance")}">🚋</span><span>${fmtTravel(e)}</span></li>
@@ -390,11 +393,8 @@ function shortWhen(e) {
     const d = new Date(e.start);
     return `${d.toLocaleDateString(loc, { weekday: "short", day: "numeric", month: "numeric" })} · ${d.toLocaleTimeString(loc, { hour: "2-digit", minute: "2-digit" })}`;
   }
-  if (e.date_from) {
-    const f = new Date(e.date_from).toLocaleDateString(loc, { day: "numeric", month: "short" });
-    const to = e.date_to && e.date_to !== e.date_from ? new Date(e.date_to).toLocaleDateString(loc, { day: "numeric", month: "short" }) : null;
-    return to ? `${f} – ${to}` : f;
-  }
+  if (flexibleVisit(e)) return visitWhen(e);
+  if (e.date_from) return shortVisitDay(e.date_from);
   return t("noData");
 }
 
@@ -422,7 +422,7 @@ function cardHtml(e) {
 }
 
 // ---------- panel ze szczegółami (wysuwa się z dołu, jak w Tinderze) ----------
-function openSheet(e) {
+function openSheet(e, { canSwipe = true } = {}) {
   const dlg = $("#sheet");
   dlg.innerHTML = `<div class="sheet-panel" role="document">
       <div class="sheet-grab" aria-hidden="true"><span></span></div>
@@ -433,22 +433,26 @@ function openSheet(e) {
           ${e.category ? `<span class="badge static">${esc(e.category)}</span>` : ""}
           <h2 id="sheet-title">${esc(e.title)}</h2>
           <div class="why">${whyChips(e)}</div>
+          ${flexibleVisit(e) ? `<p class="hint">${esc(visitWhen(e))}</p>` : ""}
           ${facts(e)}
           ${e.description ? `<p class="desc full">${esc(e.description)}</p>` : ""}
         </div>
       </div>
-      <div class="sheet-actions">
+      ${canSwipe ? `<div class="sheet-actions">
         <button type="button" class="btn big no" data-decide="0"><span aria-hidden="true">✕</span> ${t("no")}</button>
         <button type="button" class="btn big yes" data-decide="1"><span aria-hidden="true">♥</span> ${t("yes")}</button>
-      </div>
+      </div>` : canEditVisit(e) ? `<div class="sheet-actions">
+        <button type="button" class="btn primary" data-edit-saved-visit>${t("visitChange")}</button>
+      </div>` : ""}
     </div>`;
   const close = (after) => {
     dlg.classList.add("closing");
     setTimeout(() => { dlg.classList.remove("closing"); if (dlg.open) dlg.close(); if (after) after(); }, 230);
   };
   dlg.querySelector(".sheet-x").addEventListener("click", () => close());
+  dlg.querySelector("[data-edit-saved-visit]")?.addEventListener("click", () => close(() => openVisitDate(e)));
   dlg.querySelectorAll("[data-decide]").forEach((b) => b.addEventListener("click", () => close(() => decide(b.dataset.decide === "1"))));
-  dlg.addEventListener("click", (ev) => { if (ev.target === dlg) close(); }, { once: true }); // dotknięcie tła
+  dlg.onclick = (ev) => { if (ev.target === dlg) close(); }; // dotknięcie tła
   dlg.oncancel = (ev) => { ev.preventDefault(); close(); }; // Esc – z animacją
   // przeciągnij w dół, żeby zamknąć
   const grab = dlg.querySelector(".sheet-grab"), panel = dlg.querySelector(".sheet-panel");
@@ -515,6 +519,7 @@ function toast(html, kind = "info", ms = 5000, action = null, key = null) {
 }
 
 async function afterLike(e, r) {
+  announceVisit(e, r.visit_date);
   const p = r.price || {};
   let b = r.budget || {};
   const rest = () => (b.over_by ? `<b>${t("overBy")} ${zl(b.over_by)}</b>` : `${t("left")} <b>${zl(b.left)}</b> ${t("of")} ${zl(b.budget)}`);
@@ -598,7 +603,7 @@ function openConflict(e, r) {
       dlg.querySelectorAll("[data-drop]").forEach((x) => { x.disabled = true; });
       const res = await api(`/api/session/${state.sid}/unlike`, { method: "POST", body: { event_id: btn.dataset.drop } }).catch(onError);
       if (res) {
-        $("#liked-count").textContent = res.liked_count;
+        likedChanged(res.liked_count);
         changed = true;
         const dropped = btn.dataset.drop === e.id ? e.title : list.find((c) => c.id === btn.dataset.drop).title;
         toast(`✓ ${t("removedPick")}: „${esc(short(dropped))}”`, "ok", 3000, null, "conflict");
@@ -650,7 +655,7 @@ async function openBudget(given = null) {
     btn.disabled = true;
     let last;
     for (const id of btn.dataset.unlike.split(",")) last = await api(`/api/session/${state.sid}/unlike`, { method: "POST", body: { event_id: id } });
-    $("#liked-count").textContent = last.liked_count;
+    likedChanged(last.liked_count);
     state.wasOver = !!last.budget.over_by;
     openBudget(last.budget).catch(onError);
   }));
@@ -738,7 +743,15 @@ async function decide(liked) {
   }
   playSwipeFx(e, liked);
   state.pendingSwipe = api(`/api/session/${state.sid}/swipe`, { method: "POST", body: { event_id: e.id, liked } })
-    .then((r) => { $("#liked-count").textContent = r.liked_count; if (liked) afterLike(e, r); if (state.cards.length < 3) loadCards(); })
+    .then((r) => {
+      if (liked) {
+        likedChanged(r.liked_count);
+        afterLike(e, r);
+      } else {
+        setLikedCount(r.liked_count);
+      }
+      if (state.cards.length < 3) loadCards();
+    })
     .catch(onError);
   state.undoable += 1;
   $("#btn-undo").hidden = false;
@@ -752,7 +765,7 @@ async function undoSwipe() {
   try {
     const r = await api(`/api/session/${state.sid}/undo`, { method: "POST" });
     state.undoable -= 1;
-    $("#liked-count").textContent = r.liked_count;
+    likedChanged(r.liked_count);
     if (r.event) {
       state.cards = [r.event, ...state.cards.filter((c) => c.id !== r.event.id)];
       renderDeck();
@@ -779,9 +792,10 @@ async function restart() {
   await api(`/api/session/${state.sid}/reset_swipes`, { method: "POST" });
   state.undoable = 0;
   state.plan = null;
-  state.planKind = null;
   $("#btn-undo").hidden = true;
-  $("#liked-count").textContent = "0";
+  state.liked = [];
+  likedChanged(0);
+  renderSavedPreview();
   btn.textContent = t("restart");
   btn.classList.remove("danger");
   $("#restart-status").textContent = t("restartDone");
@@ -818,18 +832,237 @@ function enableDrag(card) {
 
 // ---------- polubione ----------
 let map = null, layer = null, mode = "list";
-async function renderLiked() {
-  const r = await api(`/api/session/${state.sid}/liked`);
-  state.liked = r.events;
-  $("#liked-count").textContent = r.events.length;
+
+let likedDay = null;
+let likedRequest = null;
+let loadedLikedSid = null;
+let failedLikedSid = null;
+
+function setLikedCount(count) {
+  $("#liked-count").textContent = count;
+  $("#sidebar-liked-count").textContent = count;
+}
+
+function likedChanged(count) {
+  setLikedCount(count);
+  refreshLiked(true).catch(onError);
+}
+
+function refreshLiked(fresh = false) {
+  const sid = state.sid;
+  if (!sid) return Promise.resolve([]);
+  if (!fresh && likedRequest?.sid === sid) return likedRequest.promise;
+  const request = { sid };
+  likedRequest = request;
+  failedLikedSid = null;
+  request.promise = api(`/api/session/${sid}/liked`)
+    .then(({ events }) => {
+      if (sid !== state.sid) return [];
+      if (likedRequest !== request) return likedRequest?.promise ?? state.liked;
+      loadedLikedSid = sid;
+      state.liked = events;
+      setLikedCount(events.length);
+      renderSavedPreview();
+      if (!$("#view-liked").hidden) renderLikedView();
+      return events;
+    })
+    .catch((error) => {
+      if (sid !== state.sid || likedRequest !== request) return state.liked;
+      failedLikedSid = sid;
+      renderSavedPreview();
+      if (!$("#view-liked").hidden) renderLikedView();
+      throw error;
+    })
+    .finally(() => { if (likedRequest === request) likedRequest = null; });
+  return request.promise;
+}
+
+const savedDateParts = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/Warsaw", year: "numeric", month: "2-digit", day: "2-digit",
+});
+
+function warsawDay(date) {
+  const parts = Object.fromEntries(savedDateParts.formatToParts(date).map(({ type, value }) => [type, value]));
+  return `${parts.year}-${parts.month}-${parts.day}`;
+}
+
+function flexibleVisit(e) {
+  return !e.start && e.date_from && e.date_to && e.date_from < e.date_to;
+}
+
+function shortVisitDay(day) {
+  const loc = { pl: "pl-PL", uk: "uk-UA", en: "en-GB" }[getLang()];
+  return new Date(`${day}T12:00:00Z`).toLocaleDateString(loc, { day: "numeric", month: "short", timeZone: "UTC" });
+}
+
+function visitWhen(e) {
+  return e.visit_date ? `${fill("visitSuggested", shortVisitDay(e.visit_date))} · ${t("visitCheck")}`
+    : `${t("visitUnscheduled")} · ${t("visitCheck")}`;
+}
+
+function canEditVisit(e) {
+  return flexibleVisit(e) && e.date_to >= warsawDay(new Date());
+}
+
+function announceVisit(event, day) {
+  if (!day) return;
+  toast(`${esc(fill("visitSaved", shortVisitDay(day)))} · ${esc(t("visitCheck"))}`, "info", 8000, {
+    label: t("visitChange"), run: () => openVisitDate({ ...event, visit_date: day }),
+  }, "visit");
+}
+
+function openVisitDate(e) {
+  if (!canEditVisit(e)) return;
+  const dlg = $("#visit-date-dlg");
+  if (dlg.open) return;
+  const today = warsawDay(new Date());
+  const min = e.date_from < today ? today : e.date_from;
+  const initial = e.visit_date >= min && e.visit_date <= e.date_to ? e.visit_date : min;
+  dlg.innerHTML = `<form class="dlg">
+    <h2 id="visit-date-title">${t("visitChange")}</h2>
+    <p>${esc(e.title)}</p>
+    <p class="est">${esc(t("visitCheck"))} · <a href="${esc(e.source_url)}" target="_blank" rel="noopener">${t("openSource")}</a></p>
+    <label class="field">${t("visitDay")}
+      <input type="date" name="visit_date" required min="${esc(min)}" max="${esc(e.date_to)}" value="${esc(initial)}">
+    </label>
+    <p class="status" role="status" hidden></p>
+    <div class="dlg-foot">
+      <button type="button" class="btn ghost" data-close-visit>${t("close")}</button>
+      <button type="submit" class="btn primary">${t("save")}</button>
+    </div>
+  </form>`;
+  const form = dlg.querySelector("form");
+  form.querySelector("[data-close-visit]").addEventListener("click", () => dlg.close());
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = form.querySelector("[type=submit]");
+    const status = form.querySelector("[role=status]");
+    button.disabled = true;
+    status.hidden = true;
+    try {
+      const result = await api(`/api/session/${state.sid}/liked/${encodeURIComponent(e.id)}/visit-date`, {
+        method: "PUT", body: { visit_date: form.elements.visit_date.value },
+      });
+      dlg.close();
+      announceVisit(e, result.visit_date);
+      if (!$("#view-liked").hidden && likedDay !== null && likedDay !== result.visit_date) {
+        likedDay = result.visit_date;
+        renderLikedFilter();
+      }
+      if (!$("#view-profile").hidden) renderProfile(true).catch(onError);
+      else refreshLiked(true).catch(onError);
+    } catch (error) {
+      console.error(error);
+      status.textContent = t("visitSaveError");
+      status.hidden = false;
+    } finally {
+      button.disabled = false;
+    }
+  });
+  dlg.showModal();
+}
+
+function savedEventDay(event) {
+  if (event.start && Number.isFinite(Date.parse(event.start))) {
+    return warsawDay(new Date(event.start));
+  }
+  if (flexibleVisit(event)) return event.visit_date || "";
+  return /^\d{4}-\d{2}-\d{2}$/.test(event.date_from || "") ? event.date_from : "";
+}
+
+function savedGroups(events) {
+  const groups = new Map();
+  for (const event of events) {
+    const day = savedEventDay(event);
+    if (!groups.has(day)) groups.set(day, []);
+    groups.get(day).push(event);
+  }
+  return [...groups].sort(([a], [b]) => (a || "9999").localeCompare(b || "9999"));
+}
+
+function savedDateLabel(day, monthOnly = false) {
+  if (!day) return t("savedNoDate");
+  const locale = { pl: "pl-PL", uk: "uk-UA", en: "en-GB" }[getLang()];
+  return new Date(`${day}T12:00:00Z`).toLocaleDateString(locale, {
+    month: "long", year: "numeric", ...(monthOnly ? {} : { day: "numeric" }), timeZone: "UTC",
+  });
+}
+
+function savedEmptyMessage(empty = "emptyLiked") {
+  if (state.sid && failedLikedSid === state.sid) return t("savedLoadError");
+  if (state.sid && loadedLikedSid !== state.sid) return t("savedLoading");
+  return t(empty);
+}
+
+function renderSavedPreview() {
+  const root = $("#saved-preview");
+  const groups = savedGroups(loadedLikedSid === state.sid ? state.liked : []);
+  if (!groups.length) {
+    root.innerHTML = `<p class="empty">${esc(savedEmptyMessage())}</p>`;
+    return;
+  }
+  let month = null;
+  root.innerHTML = groups.map(([day, events]) => {
+    const monthKey = day.slice(0, 7);
+    const heading = day && monthKey !== month ? `<h2 class="saved-month">${esc(savedDateLabel(day, true))}</h2>` : "";
+    month = monthKey;
+    const label = savedDateLabel(day);
+    const visible = events.length > 3 ? events.slice(0, 2) : events;
+    const hiddenCount = events.length - visible.length;
+    return `${heading}<div class="saved-day-row" role="group" aria-label="${esc(label)}">
+      <span class="saved-day-num" aria-hidden="true">${day ? Number(day.slice(-2)) : "—"}</span>
+      <div class="saved-thumbs">
+        ${visible.map((e) => `<button type="button" class="saved-thumb" data-saved-id="${esc(e.id)}" title="${esc(e.title)}">
+          <span class="saved-thumb-art" aria-hidden="true">
+            <span>${(FX[kindOf(e)] || FX_DEFAULT).hero}</span>
+            ${e.image_url ? `<img src="${esc(e.image_url)}" alt="" loading="lazy" decoding="async">` : ""}
+          </span>
+          <span class="saved-thumb-title">${esc(e.title)}</span>
+        </button>`).join("")}
+        ${hiddenCount ? `<button type="button" class="saved-more" data-saved-day="${esc(day)}"
+          aria-label="${esc(fill("savedMore", hiddenCount))} · ${esc(label)}">+${hiddenCount}</button>` : ""}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function likedViewEvents() {
+  if (loadedLikedSid !== state.sid) return [];
+  return likedDay === null ? state.liked : state.liked.filter((event) => savedEventDay(event) === likedDay);
+}
+
+function setLikedMode(next) {
+  mode = next;
+  document.querySelectorAll("#view-liked .seg-btn").forEach((button) => {
+    const active = button.dataset.mode === mode;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  $("#liked-list").hidden = mode !== "list";
+  $("#liked-map").hidden = mode !== "map";
+}
+
+function renderLikedFilter() {
+  const filter = $("#liked-filter");
+  filter.hidden = likedDay === null;
+  filter.innerHTML = likedDay === null ? "" : `<strong>${esc(savedDateLabel(likedDay))}</strong>
+    <button type="button" class="btn ghost small" id="liked-all-days">${t("savedAllDays")}</button>`;
+}
+
+function renderLikedView() {
   const list = $("#liked-list");
-  list.innerHTML = r.events.length
-    ? `<button type="button" class="btn primary wide" id="l-plan">🗓 ${t("makePlanLiked")} (${r.events.length})</button>`
-      + r.events.map((e) => `<article class="item"><h3>${esc(e.title)}</h3>${facts(e)}</article>`).join("")
-    : `<div class="empty">${t("emptyLiked")}</div>`;
-  const lp = $("#l-plan");
-  if (lp) lp.addEventListener("click", () => show("plan"));
+  const groups = savedGroups(likedViewEvents());
+  list.innerHTML = groups.length
+    ? groups.map(([day, events]) => `${likedDay === null ? `<h2 class="liked-day">${esc(savedDateLabel(day))}</h2>` : ""}
+      ${events.map((e) => `<article class="item"><h3>${esc(e.title)}</h3>${facts(e, { showVisit: true })}
+        ${canEditVisit(e) ? `<button type="button" class="btn ghost small" data-visit-id="${esc(e.id)}">${t("visitChange")}</button>` : ""}</article>`).join("")}`).join("")
+    : `<div class="empty">${esc(savedEmptyMessage(likedDay === null ? "emptyLiked" : "savedDayEmpty"))}</div>`;
   if (mode === "map") drawMap();
+}
+
+function renderLiked() {
+  renderLikedView();
+  return refreshLiked();
 }
 
 function drawMap() {
@@ -847,8 +1080,8 @@ function drawMap() {
     L.circleMarker([s.lat, s.lon], { radius: 9, color: "#1a5fd0", fillOpacity: 0.9 }).bindPopup(`${t("start")}: ${esc(s.name)}`).addTo(layer);
     pts.push([s.lat, s.lon]);
   }
-  state.liked.filter((e) => e.lat).forEach((e) => {
-    L.marker([e.lat, e.lon]).bindPopup(`<b>${esc(e.title)}</b><br>${fmtWhen(e)}<br>${fmtPrice(e)}<br>${fmtTravel(e)}<br><a href="${esc(e.source_url)}" target="_blank" rel="noopener">${t("openSource")}</a>`).addTo(layer);
+  likedViewEvents().filter((e) => e.lat).forEach((e) => {
+    L.marker([e.lat, e.lon]).bindPopup(`<b>${esc(e.title)}</b><br>${flexibleVisit(e) ? esc(visitWhen(e)) : fmtWhen(e)}<br>${fmtPrice(e)}<br>${fmtTravel(e)}<br><a href="${esc(e.source_url)}" target="_blank" rel="noopener">${t("openSource")}</a>`).addTo(layer);
     pts.push([e.lat, e.lon]);
   });
   setTimeout(() => { map.invalidateSize(); if (pts.length) map.fitBounds(pts, { padding: [30, 30], maxZoom: 15 }); }, 50);
@@ -856,7 +1089,6 @@ function drawMap() {
 
 // ---------- plan ----------
 const hm = (iso) => (iso ? iso.slice(11, 16) : "");
-state.planKind = null; // null = serwer pamięta ostatni wybór
 state.plan = null;
 
 const QUICK = [["near", "qNear"], ["set_to", "qNoEvening", { time: "18:00" }], ["cheaper", "qCheaper"], ["free", "qFree"], ["add", "qAdd"]];
@@ -864,11 +1096,9 @@ const QUICK = [["near", "qNear"], ["set_to", "qNoEvening", { time: "18:00" }], [
 async function renderPlan(given = null, feedback = "") {
   const body = $("#plan-body");
   if (!given) body.innerHTML = `<div class="empty">…</div>`;
-  const p = given || await api(`/api/session/${state.sid}/plan`, { method: "POST", body: { kind: state.planKind, date: state.planDate || null } });
+  const p = given || await api(`/api/session/${state.sid}/plan`, { method: "POST", body: { kind: "day", date: state.planDate || null } });
   state.planDate = p.state.date;
   state.plan = p;
-  state.planKind = p.state.kind;
-  document.querySelectorAll("#plan-kind .seg-btn").forEach((x) => x.classList.toggle("active", x.dataset.kind === state.planKind));
 
   const c = p.cost;
   const costLine = `${t("cost")}: <b>${c.total_known} zł</b> <span class="est">(${t("knownPrices")})</span>`
@@ -968,7 +1198,7 @@ async function renderPlan(given = null, feedback = "") {
   }));
   body.querySelectorAll("[data-add]").forEach((b) => b.addEventListener("click", async () => {
     const r = await api(`/api/session/${state.sid}/swipe`, { method: "POST", body: { event_id: b.dataset.add, liked: true } });
-    $("#liked-count").textContent = r.liked_count;
+    likedChanged(r.liked_count);
     renderPlan().catch(onError);
   }));
   const rs = $("#plan-restore");
@@ -1137,7 +1367,7 @@ async function renderWelcome() {
   planLink.hidden = true;
   if (state.sid) {
     api(`/api/session/${state.sid}`).then((r) => {
-      $("#liked-count").textContent = r.liked.length;
+      setLikedCount(r.liked.length);
       if (r.liked.length) { planLink.textContent = fill("yourPlan", r.liked.length); planLink.hidden = false; }
     }).catch(() => {});
   }
@@ -1150,7 +1380,14 @@ async function renderWelcome() {
 
 // ---------- mapa „Odkrywaj” (wszystkie wydarzenia z pinezkami) ----------
 const PIN = { muzyka: "🎵", teatr_film: "🎭", sztuka: "🎨", warsztaty: "🧶", ruch_sport: "🏃", dzieci_rodzina: "🧸", spotkania_ludzie: "☕", nauka_wyklady: "🎓", rozrywka: "🎉" };
-const explore = { map: null, layer: null, days: 1, offset: 0, events: [], liked: new Set(), markers: new Map(), sel: null };
+const explore = { map: null, layer: null, offset: 0, request: 0, events: [], liked: new Set(), markers: new Map(), sel: null };
+
+function renderExploreDays() {
+  $("#explore-days").innerHTML = Array.from({ length: 7 }, (_, offset) => {
+    const label = offset === 0 ? t("today") : offset === 1 ? t("tomorrow") : dayLabel(offset);
+    return chip(label, offset === explore.offset, `data-offset="${offset}"`);
+  }).join("");
+}
 
 const pinIcon = (e) => L.divIcon({
   className: "",
@@ -1165,14 +1402,25 @@ async function renderExplore() {
     explore.map = L.map(el).setView([54.372, 18.638], 12);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(explore.map);
   }
-  $("#explore-status").textContent = "…";
-  const q = `/api/events?days=${explore.days}&offset=${explore.offset}${state.sid ? `&sid=${state.sid}` : ""}`;
-  const [r, sess] = await Promise.all([api(q), state.sid ? api(`/api/session/${state.sid}`).catch(() => null) : null]);
+  const status = $("#explore-status");
+  status.textContent = "…";
+  const request = ++explore.request;
+  const isCurrent = () => request === explore.request && !$("#view-explore").hidden;
+  const q = `/api/events?days=1&offset=${explore.offset}${state.sid ? `&sid=${state.sid}` : ""}`;
+  const [r, sess] = await Promise.all([
+    api(q).catch((error) => {
+      if (isCurrent()) status.textContent = t("exploreLoadError");
+      console.error(error);
+      return null;
+    }),
+    state.sid ? api(`/api/session/${state.sid}`).catch(() => null) : null,
+  ]);
+  if (!r || !isCurrent()) return;
   explore.events = r.events;
   explore.liked = new Set(sess ? sess.liked : []);
   drawExplore();
   const missing = r.count - r.with_location;
-  $("#explore-status").textContent = [fill("exploreStatus", r.with_location), missing ? fill("exploreNoLoc", missing) : "", t("exploreHint")].filter(Boolean).join(" · ");
+  status.textContent = [fill("exploreStatus", r.with_location), missing ? fill("exploreNoLoc", missing) : "", t("exploreHint")].filter(Boolean).join(" · ");
 }
 
 function drawExplore() {
@@ -1211,7 +1459,7 @@ function openDetail(id) {
   box.innerHTML = `<article class="item">
       ${e.image_url ? `<div class="img" style="background-image:url('${esc(e.image_url)}')"></div>` : ""}
       <h3>${esc(e.title)}</h3>
-      ${facts(e)}
+      ${facts(e, { showVisit: true })}
       ${e.description ? `<p class="desc">${esc(e.description.slice(0, 260))}${e.description.length > 260 ? "…" : ""}</p>` : ""}
       <div class="detail-actions">
         <button type="button" class="btn big yes" id="d-like" ${liked ? "disabled" : ""}>${liked ? "✓ " + t("addedLiked") : "♥ " + t("addLiked")}</button>
@@ -1226,11 +1474,15 @@ function openDetail(id) {
     b.disabled = true;
     try {
       if (!state.sid) await saveSession();
-      const r = await api(`/api/session/${state.sid}/swipe`, { method: "POST", body: { event_id: id, liked: true } });
-      $("#liked-count").textContent = r.liked_count;
+      const r = await api(`/api/session/${state.sid}/swipe`, {
+        method: "POST", body: { event_id: id, liked: true, visit_date: e.visit_date || null },
+      });
+      likedChanged(r.liked_count);
+      announceVisit(e, r.visit_date);
       explore.liked.add(id);
       b.textContent = "✓ " + t("addedLiked");
       $("#tabbar").hidden = false;
+      syncLayout();
       refreshPin(id);
     } catch (error) { b.disabled = false; onError(error); }
   });
@@ -1257,7 +1509,7 @@ function profileRows() {
   ];
 }
 
-async function renderProfile() {
+async function renderProfile(fresh = false) {
   const body = $("#profile-body");
   if (!state.sid) {
     body.innerHTML = `<div class="empty"><div class="avatar" aria-hidden="true">🙂</div><p>${t("noProfile")}</p>
@@ -1265,8 +1517,8 @@ async function renderProfile() {
     $("#p-create").addEventListener("click", () => show("survey"));
     return;
   }
-  const r = await api(`/api/session/${state.sid}/liked`);
-  $("#liked-count").textContent = r.events.length;
+  const events = await refreshLiked(fresh);
+  if ($("#view-profile").hidden) return;
   body.innerHTML = `
     <div class="profile-card">
       <div class="avatar" aria-hidden="true">🙂</div>
@@ -1279,9 +1531,9 @@ async function renderProfile() {
         <button type="button" class="btn ghost small" data-step="${step}" aria-label="${t("edit")}: ${t(key)}">${t("edit")}</button>
       </li>`).join("")}
     </ul>
-    <h2 class="sec">♥ ${t("myPicks")} <span class="count">${r.events.length}</span></h2>
-    ${r.events.length ? `<ul class="picks">${r.events.map((e) => `<li>
-        <div><b>${esc(e.title)}</b><div class="est">${fmtWhen(e)}${e.venue_name ? " · " + esc(e.venue_name) : ""}</div>
+    <h2 class="sec">♥ ${t("myPicks")} <span class="count">${events.length}</span></h2>
+    ${events.length ? `<ul class="picks">${events.map((e) => `<li>
+        <div><b>${esc(e.title)}</b><div class="est">${flexibleVisit(e) ? esc(visitWhen(e)) : fmtWhen(e)}${e.venue_name ? " · " + esc(e.venue_name) : ""}</div>
           <a href="${esc(e.source_url)}" target="_blank" rel="noopener">${t("openSource")}</a></div>
         <button type="button" class="btn ghost small" data-unlike="${esc(e.id)}">${t("unpick")}</button>
       </li>`).join("")}</ul>
@@ -1290,7 +1542,8 @@ async function renderProfile() {
   body.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => editProfile(Number(b.dataset.step))));
   body.querySelectorAll("[data-unlike]").forEach((b) => b.addEventListener("click", async () => {
     b.disabled = true;
-    await api(`/api/session/${state.sid}/swipe`, { method: "POST", body: { event_id: b.dataset.unlike, liked: false } }).catch(onError);
+    const result = await api(`/api/session/${state.sid}/swipe`, { method: "POST", body: { event_id: b.dataset.unlike, liked: false } }).catch(onError);
+    if (result) likedChanged(result.liked_count);
     renderProfile().catch(onError);
   }));
   const plan = $("#p-plan");
@@ -1299,28 +1552,72 @@ async function renderProfile() {
 
 // ---------- nawigacja ----------
 const VIEWS = ["welcome", "survey", "swipe", "explore", "liked", "plan", "profile"];
-function show(view) {
+// Rzeczywista wysokość paska górnego i dolnego menu (zależy od szerokości ekranu i trybu „Duży tekst”),
+// żeby talia kart z przyciskami „Nie / Chcę” zawsze mieściła się na ekranie.
+function syncLayout() {
+  const root = document.documentElement.style;
+  const bar = $("#tabbar");
+  const side = !bar.hidden && matchMedia("(min-width: 900px)").matches;
+  document.body.classList.toggle("has-side", side);
+  root.setProperty("--top-h", `${$(".topbar").offsetHeight}px`);
+  root.setProperty("--tab-h", `${bar.hidden || side ? 0 : bar.offsetHeight}px`);
+}
+if ("ResizeObserver" in window) new ResizeObserver(syncLayout).observe(document.body);
+addEventListener("resize", syncLayout);
+
+function show(view, { day = null } = {}) {
+  if (view === "swipe") window.scrollTo(0, 0);
   VIEWS.forEach((v) => { $(`#view-${v}`).hidden = v !== view; });
   $("#tabbar").hidden = view === "welcome" || (!state.sid && (view === "survey" || view === "explore"));
   document.body.classList.toggle("on-welcome", view === "welcome");
-  document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
+  document.body.dataset.view = view;
+  syncLayout();
+  document.querySelectorAll(".tab").forEach((b) => {
+    const active = b.dataset.view === view;
+    b.classList.toggle("active", active);
+    if (active) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  });
+  renderSavedPreview();
   if (view === "welcome") renderWelcome();
-  if (view === "explore") renderExplore().catch(onError);
+  if (view === "explore") {
+    renderExploreDays();
+    renderExplore().catch(onError);
+  }
   if (view === "survey") { state.step = 0; state.editing = false; renderSurvey(); }
   if (view === "profile") {
     renderProfile().catch(onError);
     $("#restart-box").hidden = !state.sid;
     $("#restart-status").textContent = "";
   }
-  if (view === "swipe") loadCards().catch(onError);
-  if (view === "liked") renderLiked().catch(onError);
+  if (view === "swipe") {
+    loadCards().catch(onError);
+    refreshLiked().catch(onError);
+  }
+  if (view === "liked") {
+    likedDay = day;
+    if (day !== null) setLikedMode("list");
+    renderLikedFilter();
+    renderLiked().catch(onError);
+  }
   if (view === "plan") renderPlan().catch(onError);
   window.scrollTo(0, 0);
+  if (view === "welcome") syncWelcomeScroll();
+}
+
+function syncWelcomeScroll() {
+  document.body.classList.toggle("scrolled", window.scrollY > 40);
+  $("#scroll-cue").hidden = window.scrollY > 0;
 }
 
 function onError(err) {
   console.error(err);
-  if (String(err).startsWith("Error: 404")) { state.sid = null; persist(); show("survey"); }
+  if (String(err).startsWith("Error: 404")) {
+    state.sid = null;
+    setLikedCount(0);
+    persist();
+    show("survey");
+  }
 }
 
 function applyLang(l) {
@@ -1328,6 +1625,7 @@ function applyLang(l) {
   state.profile.lang = l;
   $("#lang").value = l;
   applyStatic();
+  renderSavedPreview();
   persist();
 }
 
@@ -1370,7 +1668,7 @@ async function init() {
   $("#btn-yes").addEventListener("click", () => decide(true));
   $("#btn-no").addEventListener("click", () => decide(false));
   document.addEventListener("keydown", (e) => {
-    if ($("#view-swipe").hidden || document.querySelector("dialog[open]")) return;
+    if ($("#view-swipe").hidden || e.target.closest?.("#tabbar") || document.querySelector("dialog[open]")) return;
     if ((e.key === "ArrowUp" || (e.key === "Enter" && e.target.classList?.contains("card"))) && state.cards[0]) { e.preventDefault(); openSheet(state.cards[0]); return; }
     if (e.key === "ArrowRight") decide(true);
     if (e.key === "ArrowLeft") decide(false);
@@ -1383,7 +1681,7 @@ async function init() {
   const toChoose = () => $("#welcome-choose").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   $("#hero-go").addEventListener("click", toChoose);
   $("#scroll-cue").addEventListener("click", toChoose);
-  addEventListener("scroll", () => document.body.classList.toggle("scrolled", scrollY > 40), { passive: true });
+  addEventListener("scroll", syncWelcomeScroll, { passive: true });
   // Opcje wjeżdżają, gdy użytkownik przewinie do nich.
   const choose = $("#welcome-choose");
   if ("IntersectionObserver" in window) {
@@ -1393,42 +1691,73 @@ async function init() {
   $("#w-map").addEventListener("click", () => show("explore"));
   $("#w-plan").addEventListener("click", () => show("liked"));
   $("#explore-days").addEventListener("click", (ev) => {
-    const b = ev.target.closest(".chip");
+    const b = ev.target.closest(".chip[data-offset]");
     if (!b) return;
-    explore.days = Number(b.dataset.days); explore.offset = Number(b.dataset.offset);
-    document.querySelectorAll("#explore-days .chip").forEach((c) => c.setAttribute("aria-pressed", String(c === b)));
-    $("#explore-detail").hidden = true; explore.sel = null;
+    const offset = Number(b.dataset.offset);
+    if (offset !== explore.offset) {
+      explore.offset = offset;
+      document.querySelectorAll("#explore-days .chip").forEach((c) => c.setAttribute("aria-pressed", String(c === b)));
+      $("#explore-detail").hidden = true;
+      explore.sel = null;
+      explore.layer?.clearLayers();
+    }
     renderExplore().catch(onError);
   });
-  document.querySelectorAll("#plan-kind .seg-btn").forEach((b) => b.addEventListener("click", () => {
-    state.planKind = b.dataset.kind;
-    renderPlan().catch(onError);
-  }));
   document.querySelectorAll("#view-liked .seg-btn").forEach((b) => b.addEventListener("click", () => {
-    mode = b.dataset.mode;
-    document.querySelectorAll("#view-liked .seg-btn").forEach((x) => x.classList.toggle("active", x === b));
-    $("#liked-list").hidden = mode !== "list";
-    $("#liked-map").hidden = mode !== "map";
+    setLikedMode(b.dataset.mode);
     if (mode === "map") drawMap();
   }));
+  $("#liked-filter").addEventListener("click", (event) => {
+    if (!event.target.closest("#liked-all-days")) return;
+    likedDay = null;
+    renderLikedFilter();
+    renderLikedView();
+    $(mode === "list" ? "#liked-list" : "#liked-map").focus({ preventScroll: true });
+  });
+  $("#liked-list").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-visit-id]");
+    const savedEvent = button && state.liked.find((e) => e.id === button.dataset.visitId);
+    if (savedEvent) openVisitDate(savedEvent);
+  });
+  $("#saved-preview").addEventListener("click", (event) => {
+    const more = event.target.closest("[data-saved-day]");
+    if (more) {
+      show("liked", { day: more.dataset.savedDay });
+      $("#liked-list").focus({ preventScroll: true });
+      return;
+    }
+    const thumbnail = event.target.closest("[data-saved-id]");
+    const savedEvent = thumbnail && state.liked.find((e) => e.id === thumbnail.dataset.savedId);
+    if (savedEvent) openSheet(savedEvent, { canSwipe: false });
+  });
+  $("#saved-preview").addEventListener("error", (event) => {
+    if (event.target.tagName === "IMG") event.target.hidden = true;
+  }, true);
   $("#lang").addEventListener("change", (e) => {
     applyLang(e.target.value);
     const visible = VIEWS.find((v) => !$(`#view-${v}`).hidden);
     if (visible === "welcome") renderWelcome();
-    else if (visible === "explore") { $("#explore-detail").hidden = true; renderExplore().catch(onError); }
+    else if (visible === "explore") {
+      $("#explore-detail").hidden = true;
+      renderExploreDays();
+      renderExplore().catch(onError);
+    }
     else if (visible === "profile") renderProfile().catch(onError);
     else if (visible === "survey") renderSurvey(); else if (visible === "swipe") renderDeck();
-    else if (visible === "plan") renderPlan().catch(onError); else renderLiked();
+    else if (visible === "plan") renderPlan().catch(onError);
+    else if (visible === "liked") { renderLikedFilter(); renderLikedView(); }
   });
   $("#toggle-big").addEventListener("click", () => {
     state.profile.simple_mode = !state.profile.simple_mode;
     document.body.classList.toggle("big", state.profile.simple_mode);
     $("#toggle-big").setAttribute("aria-pressed", String(state.profile.simple_mode));
+    syncLayout();
+    if (!$("#view-explore").hidden && explore.map) setTimeout(() => explore.map.invalidateSize(), 50);
     persist();
   });
 
   if (state.sid) {
-    api(`/api/session/${state.sid}`).then((r) => { $("#liked-count").textContent = r.liked.length; }).catch(onError);
+    refreshLiked().catch(onError);
   }
   show(location.hash === "#mapa" ? "explore" : "welcome");
 }

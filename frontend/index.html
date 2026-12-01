@@ -20,7 +20,7 @@
         <option value="uk">UA</option>
         <option value="en">EN</option>
       </select>
-      <button id="toggle-big" type="button" class="pill" aria-pressed="false" data-i18n="bigText">Duży tekst</button>
+      <button id="toggle-big" type="button" class="pill" aria-pressed="false" data-i18n-label="bigText" aria-label="Duży tekst"><span class="lbl-short" aria-hidden="true">A+</span><span class="lbl-long" data-i18n="bigText">Duży tekst</span></button>
     </div>
   </header>
 
@@ -67,11 +67,7 @@
     <!-- MAPA „ODKRYWAJ” -->
     <section id="view-explore" class="view" hidden>
       <div class="explore-bar">
-        <div class="chips" id="explore-days">
-          <button type="button" class="chip" aria-pressed="true" data-days="1" data-offset="0" data-i18n="today">Dziś</button>
-          <button type="button" class="chip" aria-pressed="false" data-days="1" data-offset="1" data-i18n="tomorrow">Jutro</button>
-          <button type="button" class="chip" aria-pressed="false" data-days="7" data-offset="0" data-i18n="next7">7 dni</button>
-        </div>
+        <div class="chips" id="explore-days" role="group" data-i18n-label="when" aria-label="Kiedy"></div>
         <p class="status" id="explore-status" aria-live="polite"></p>
       </div>
       <div id="explore-map"></div>
@@ -107,28 +103,27 @@
         <div id="deck" class="deck" aria-live="polite"></div>
         <div id="fx" class="fx-layer" aria-hidden="true"></div>
       </div>
-      <div class="swipe-buttons">
-        <button id="btn-no" type="button" class="btn big no"><span aria-hidden="true">✕</span> <span data-i18n="no">Nie</span></button>
-        <button id="btn-yes" type="button" class="btn big yes"><span aria-hidden="true">♥</span> <span data-i18n="yes">Chcę</span></button>
+      <div class="swipe-controls">
+        <div class="swipe-buttons">
+          <button id="btn-no" type="button" class="btn big no"><span aria-hidden="true">✕</span> <span data-i18n="no">Nie</span></button>
+          <button id="btn-yes" type="button" class="btn big yes"><span aria-hidden="true">♥</span> <span data-i18n="yes">Chcę</span></button>
+        </div>
+        <button id="btn-undo" type="button" class="btn ghost small undo" hidden><span aria-hidden="true">↶</span> <span data-i18n="undo">Cofnij</span></button>
       </div>
-      <button id="btn-undo" type="button" class="btn ghost small undo" hidden><span aria-hidden="true">↶</span> <span data-i18n="undo">Cofnij</span></button>
     </section>
 
     <!-- POLUBIONE -->
     <section id="view-liked" class="view" hidden>
       <div class="seg">
-        <button type="button" class="seg-btn active" data-mode="list" data-i18n="list">Lista</button>
-        <button type="button" class="seg-btn" data-mode="map" data-i18n="map">Mapa</button>
+        <button type="button" class="seg-btn active" data-mode="list" aria-pressed="true" data-i18n="list">Lista</button>
+        <button type="button" class="seg-btn" data-mode="map" aria-pressed="false" data-i18n="map">Mapa</button>
       </div>
-      <div id="liked-list"></div>
-      <div id="liked-map" hidden></div>
+      <div id="liked-filter" class="liked-filter" hidden></div>
+      <div id="liked-list" tabindex="-1" data-i18n-label="tabLiked" aria-label="Wybrane"></div>
+      <div id="liked-map" tabindex="-1" hidden></div>
     </section>
     <!-- PLAN -->
     <section id="view-plan" class="view" hidden>
-      <div class="seg" id="plan-kind">
-        <button type="button" class="seg-btn" data-kind="evening" data-i18n="planEvening">Wieczór</button>
-        <button type="button" class="seg-btn active" data-kind="day" data-i18n="planDay">Cały dzień</button>
-      </div>
       <div id="plan-body"></div>
     </section>
   </main>
@@ -136,14 +131,20 @@
   <nav class="tabbar" id="tabbar" hidden>
     <button type="button" data-view="swipe" class="tab active"><span aria-hidden="true">🃏</span><span data-i18n="tabCards">Propozycje</span></button>
     <button type="button" data-view="explore" class="tab"><span aria-hidden="true">🗺</span><span data-i18n="tabMap">Mapa</span></button>
-    <button type="button" data-view="liked" class="tab"><span aria-hidden="true">♥</span><span data-i18n="tabLiked">Wybrane</span> <b id="liked-count">0</b></button>
-    <button type="button" data-view="plan" class="tab"><span aria-hidden="true">🗓</span><span data-i18n="tabPlan">Plan</span></button>
+    <button type="button" data-view="liked" class="tab mobile-tab"><span aria-hidden="true">♥</span><span data-i18n="tabLiked">Wybrane</span> <b id="liked-count">0</b></button>
+    <button type="button" data-view="plan" class="tab mobile-tab"><span aria-hidden="true">🗓</span><span data-i18n="tabPlan">Plan</span></button>
     <button type="button" data-view="profile" class="tab"><span aria-hidden="true">👤</span><span data-i18n="tabProfile">Profil</span></button>
+    <div class="saved-nav">
+      <button type="button" data-view="liked" class="tab"><span aria-hidden="true">♥</span><span data-i18n="tabLiked">Wybrane</span><b id="sidebar-liked-count">0</b></button>
+      <button type="button" data-view="plan" class="tab"><span aria-hidden="true">🗓</span><span data-i18n="tabPlan">Plan</span></button>
+    </div>
+    <div id="saved-preview" class="saved-preview" role="region" data-i18n-label="tabLiked" aria-label="Wybrane"></div>
   </nav>
 
   <div id="toasts" class="toasts" aria-live="polite"></div>
   <dialog id="budget-dlg" class="budget-dlg" aria-labelledby="budget-dlg-title"></dialog>
   <dialog id="sheet" class="sheet" aria-labelledby="sheet-title"></dialog>
+  <dialog id="visit-date-dlg" class="budget-dlg" aria-labelledby="visit-date-title"></dialog>
   <dialog id="conflict-dlg" class="budget-dlg" aria-labelledby="conflict-dlg-title"></dialog>
 
   <footer class="foot" id="foot"></footer>
