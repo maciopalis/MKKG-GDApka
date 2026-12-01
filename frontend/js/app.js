@@ -97,7 +97,7 @@ const STEPS = [
     return `<div class="step"><h1>${t("q2")}</h1><p class="hint">${t("q2h")}</p>
       <button type="button" class="btn ghost" id="gps" style="width:100%">${t("useGps")}</button>
       <div class="row" style="margin-top:12px">
-        <label class="field" style="flex:1">${t("orType")}<input id="addr" placeholder="np. Brama Oliwska, Kartuska 100" value=""></label>
+        <label class="field" style="flex:1">${t("orType")}<input id="addr" placeholder="${esc(t("addrPh"))}" value=""></label>
         <button type="button" class="btn ghost" id="addr-go" style="align-self:flex-end">${t("find")}</button>
       </div>
       <div class="status" id="start-status">${s.name ? `${t("start")}: <b>${esc(s.name)}</b>` : ""}</div>
@@ -316,17 +316,18 @@ function fmtWhen(e) {
 function fmtPrice(e) {
   if (e.is_free) return `<b>${t("free")}</b>`;
   const parts = [];
-  if (e.price_normal != null && e.price_reduced != null) parts.push(`${e.price_normal} zł ${t("normal")}, ${e.price_reduced} zł ${t("reduced")}`);
-  else if (e.price_min != null && e.price_max != null && e.price_min !== e.price_max) parts.push(`${e.price_min}–${e.price_max} zł`);
-  else if (e.price_normal != null) parts.push(`${e.price_normal} zł`);
-  else if (e.price_min != null) parts.push(`${e.price_min} zł`);
-  if (!parts.length) return `<span class="nodata">${t("noData")}</span>`;
-  let s = `<b>${esc(parts.join(""))}</b>`;
+  if (e.price_normal != null) parts.push(`${e.price_normal} zł ${t("normal")}`);
+  else if (e.price_min != null) {
+    parts.push(e.price_max != null && e.price_max !== e.price_min
+      ? `${e.price_min}–${e.price_max} zł` : `${e.price_min} zł`);
+  }
+  if (e.price_reduced != null) parts.push(`${e.price_reduced} zł ${t("reduced")}`);
+  let s = parts.length ? `<b>${esc(parts.join(", "))}</b>` : `<span class="nodata">${t("noData")}</span>`;
   const mine = state.profile.discounts || [];
   if (mine.length) {
     const hit = (e.discounts || []).filter((d) => mine.includes(d.type));
     s += hit.length
-      ? `<br><span class="est">${hit.map((d) => esc(d.source_text)).join("; ")}</span>`
+      ? hit.map((d) => `<br><span class="est">${esc(t(d.type))}${d.price == null ? "" : ` · ${esc(d.price)} zł`} · „${esc(d.source_text)}”</span>`).join("")
       : `<br><span class="est">${t("discountNoData")}</span>`;
   }
   return s;
@@ -535,11 +536,9 @@ async function afterLike(e, r) {
   const over = b.budget != null && b.over_by > 0;
   toast(msg, over ? "bad" : "ok", over ? 8000 : p.basis === "free" ? 2500 : 4000, over ? { label: t("whatNow"), run: () => openBudget() } : null, "price");
 
-  // 2) kolizja z innymi wybranymi (z dojazdem) -> okno z wyborem, co zostawić
-  if ((r.conflicts || []).length) {
-    const changed = await openConflict(e, r);
-    if (changed) b = await api(`/api/session/${state.sid}/budget`);
-  }
+  // 2) Kolizji NIE pokazujemy w trakcie swipe'owania (#27): przy kilku wydarzeniach z jednego wieczoru
+  //    okno wyskakiwałoby prawie przy każdej karcie. Plan sam wybiera, co się mieści, a przy punkcie
+  //    pokazuje „Zamiast tego możesz…” z wyborem jednym kliknięciem.
   // 3) przekroczony budżet -> okno (samo tylko w chwili przekroczenia)
   const nowOver = b.budget != null && b.over_by > 0;
   if (nowOver && !state.wasOver) openBudget(b).catch(onError);
@@ -1068,7 +1067,7 @@ function renderLiked() {
 
 function drawMap() {
   const el = $("#liked-map");
-  if (!window.L) { el.textContent = "Mapa niedostępna (brak połączenia z CDN)."; return; }
+  if (!window.L) { el.textContent = t("mapUnavailable"); return; }
   if (!map) {
     map = L.map(el).setView([54.372, 18.638], 12);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map);
@@ -1107,6 +1106,19 @@ async function renderPlan(given = null, feedback = "") {
     + (c.budget != null ? ` · ${t("budget")} ${c.budget} zł: ${c.within_budget === true ? `<b class="ok">${t("inBudget")}</b>`
       : c.within_budget === false ? `<b class="bad">${t("overBudget")}</b>` : `<b>${t("budgetUnknown")}</b>`}` : "");
 
+  // „Zamiast tego możesz” (#27): wydarzenia, które przegrały z danym punktem planu.
+  const altsFor = {};
+  p.unscheduled.filter((u) => u.reason === "conflict" && u.conflict_with_id).forEach((u) => {
+    (altsFor[u.conflict_with_id] = altsFor[u.conflict_with_id] || []).push(u.event);
+  });
+  const altBlock = (e) => {
+    const alts = altsFor[e.id] || [];
+    if (!alts.length) return "";
+    return `<div class="alts"><p class="alts-h">${t("insteadYouCan")}</p><ul>${alts.map((a) => `<li>
+      <span><b>${a.start ? hm(a.start) : ""}</b> ${esc(a.title)}${a.venue_name ? ` <span class="est">· ${esc(a.venue_name)}</span>` : ""}</span>
+      <button type="button" class="btn ghost small" data-swap-keep="${esc(a.id)}" data-swap-drop="${esc(e.id)}">${t("pickInstead")}</button></li>`).join("")}</ul></div>`;
+  };
+
   let n = 0;
   const rows = p.items.map((it) => {
     if (it.type === "travel") {
@@ -1127,6 +1139,7 @@ async function renderPlan(given = null, feedback = "") {
     return `<li class="tl ev"><time class="ev-time">${hm(it.start)}<small>– ${it.end_estimated ? "ok. " : ""}${hm(it.end)}</small></time>
       <div class="item"><h3><span class="num">${n}</span> ${esc(e.title)}</h3>${facts(e)}
       ${it.end_estimated ? `<p class="est">~ ${t("endEst")}</p>` : ""}
+      ${altBlock(e)}
       <div class="row"><button type="button" class="btn ghost small" data-op="replace" data-target="${n}">⇄ ${t("replace")}</button>
       <button type="button" class="btn ghost small" data-op="remove" data-target="${n}">✕ ${t("remove")}</button></div></div></li>`;
   }).join("");
@@ -1135,7 +1148,7 @@ async function renderPlan(given = null, feedback = "") {
     <article class="item sugg"><p class="est">${hm(s.gap.from)}–${hm(s.gap.to)}</p><h3>${esc(s.event.title)}</h3>${facts(s.event)}
     <button type="button" class="btn primary small" data-add="${esc(s.event.id)}">＋ ${t("add")}</button></article>`).join("") : "";
 
-  const nf = p.unscheduled.filter((u) => u.reason !== "other_day");
+  const nf = p.unscheduled.filter((u) => u.reason !== "other_day" && !(u.reason === "conflict" && u.conflict_with_id));
   const notFit = nf.length ? `<details class="notfit"><summary>${t("notFit")} (${nf.length})</summary><ul>
     ${nf.map((u) => `<li><b>${esc(u.event.title)}</b> – ${t("r_" + u.reason)}${u.ends_at ? ` (~${hm(u.ends_at)})` : ""}${u.conflict_with ? ` „${esc(u.conflict_with)}”` : ""}${u.reason === "no_time" ? ` · <a href="${esc(u.event.source_url)}" target="_blank" rel="noopener">${t("openSource")}</a>` : ""}</li>`).join("")}
     </ul></details>` : "";
@@ -1153,7 +1166,8 @@ async function renderPlan(given = null, feedback = "") {
   const loc = { pl: "pl-PL", uk: "uk-UA", en: "en-GB" }[getLang()];
   const dayName = new Date(`${p.date}T12:00:00`).toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long" });
   body.innerHTML = `${p.horizon && p.horizon.length > 1 ? `<div class="week-strip" id="week-strip" role="tablist" aria-label="${t("wholeWeek")}"></div>` : ""}<header class="plan-head"><h2>${esc(dayName.charAt(0).toUpperCase() + dayName.slice(1))}</h2>
-    <p>${hm(p.window.from)}–${hm(p.window.to)} · ${t("start")}: ${esc(state.profile.start.name || "—")}</p></header>
+    <p>${hm(p.window.from)}–${hm(p.window.to)} · ${t("start")}: ${esc(state.profile.start.name || "—")}</p>
+    ${planSummary(p)}</header>
     <form id="cmd-form" class="cmd" autocomplete="off">
       <label for="cmd" class="cmd-label">${t("cmdLabel")}</label>
       <div class="row"><input id="cmd" placeholder="${esc(t("cmdPlaceholder"))}"><button class="btn primary small" type="submit">${t("cmdGo")}</button></div>
@@ -1163,7 +1177,7 @@ async function renderPlan(given = null, feedback = "") {
     ${active.length ? `<p class="est">${t("activeChanges")}: ${active.map(esc).join(" · ")} · <button type="button" class="linkish" id="plan-restore">${t("restore")}</button></p>` : ""}
     <p>${costLine}</p>
     ${budgetLine(p.budget_status)}
-    ${p.event_count ? `<ol class="timeline">${rows}</ol><div id="plan-map"></div>` : `<div class="empty">${p.unscheduled.length || p.suggestions.length ? t("planNone") : t("planEmpty")}</div>`}
+    ${p.event_count ? `<ol class="timeline">${rows}</ol><div id="plan-map"></div><p class="map-legend" id="plan-legend"></p>` : `<div class="empty">${p.unscheduled.length || p.suggestions.length ? t("planNone") : t("planEmpty")}</div>`}
     ${sugg}${notFit}
     <p class="est">${t("planNote")}</p>`;
 
@@ -1179,6 +1193,9 @@ async function renderPlan(given = null, feedback = "") {
   body.querySelectorAll("[data-op]").forEach((b) => b.addEventListener("click", () => {
     modify({ ops: [{ op: b.dataset.op, target: b.dataset.target }] }).catch(onError);
   }));
+  body.querySelectorAll("[data-swap-keep]").forEach((b) => b.addEventListener("click", () => {
+    modify({ ops: [{ op: "swap", keep: b.dataset.swapKeep, drop: b.dataset.swapDrop }] }).catch(onError);
+  }));
   body.querySelectorAll("[data-add]").forEach((b) => b.addEventListener("click", async () => {
     const r = await api(`/api/session/${state.sid}/swipe`, { method: "POST", body: { event_id: b.dataset.add, liked: true } });
     likedChanged(r.liked_count);
@@ -1190,6 +1207,19 @@ async function renderPlan(given = null, feedback = "") {
   if (fixBtn) fixBtn.addEventListener("click", () => openBudget().catch(onError));
   if (p.horizon && p.horizon.length > 1) renderWeekStrip(p).catch(onError);
   if (p.event_count) drawPlanMap(p);
+}
+
+// Jedno zdanie na górze planu (#27): ile punktów, kiedy wyjść, kiedy wrócisz, ile to kosztuje.
+function planSummary(p) {
+  if (!p.event_count) return "";
+  const travels = p.items.filter((it) => it.type === "travel");
+  const first = travels[0], back = travels.find((it) => it.home);
+  const c = p.cost;
+  const parts = [`<b>${p.event_count} ${plural(p.event_count, t("evForms"))}</b>`];
+  if (first) parts.push(`${t("leaveAt")} <b>${hm(first.depart)}</b>`);
+  if (back) parts.push(`${t("homeBy")} <b>${hm(back.arrive)}</b>`);
+  parts.push(`${t("cost")} <b>${zl(c.total_known)}</b>${c.unknown_count ? ` <span class="est">(+${c.unknown_count} ${t("unknownPrices")})</span>` : ""}`);
+  return `<p class="plan-sum">${parts.join(" · ")}</p>`;
 }
 
 function budgetLine(b) {
@@ -1254,6 +1284,7 @@ function appliedText(a) {
     kind: () => `${a.value === "evening" ? t("planEvening") : t("planDay")}.`,
     remove: () => `✕ ${a.title}.`,
     replace: () => `⇄ ${a.title} → ${a.new_title}.`,
+    swap: () => `⇄ ${a.title} → ${a.new_title}.`,
     replace_none: () => `✕ ${a.title} – ${t("noReplacement")}.`,
     add: () => `＋ ${a.title}.`,
     add_none: () => t("noReplacement") + ".",
@@ -1277,7 +1308,9 @@ function drawPlanMap(p) {
   const walk = (a, b) => { if (a && b) L.polyline([a, b], { color: "#5f5a54", weight: 3, dashArray: "4 7" }).addTo(planMap); };
   if (home) {
     bounds.push(home);
-    L.circleMarker(home, { radius: 9, color: "#1a5fd0", fillOpacity: 0.9 }).bindPopup(`${t("start")}: ${esc(s.name)}`).addTo(planMap);
+    L.marker(home, { icon: L.divIcon({ className: "home-pin", html: "🏠", iconSize: [34, 34] }), zIndexOffset: 1000 })
+      .bindTooltip(`${t("startBack")}: ${esc(s.name || "")}`, { permanent: true, direction: "right", offset: [14, 0], className: "home-tip" })
+      .addTo(planMap);
   }
   // kolejne miejsca docelowe dojazdów: wydarzenia, a na końcu dom
   const events = p.items.filter((it) => it.type === "event");
@@ -1300,7 +1333,10 @@ function drawPlanMap(p) {
       let cur = prev;
       it.transit.legs.filter((l) => l.type === "ride").forEach((l) => {
         walk(cur, l.path[0]);
-        L.polyline(l.path, { color: l.vehicle === "tramwaj" ? "#a3122a" : "#1a5fd0", weight: 5, opacity: 0.85 })
+        // powrót do domu: inny kolor i przerywana linia, żeby nie zlewał się z dojazdem (#28)
+        const style = it.home ? { color: "#7a4fd0", weight: 4, opacity: 0.9, dashArray: "10 6" }
+          : { color: l.vehicle === "tramwaj" ? "#a3122a" : "#1a5fd0", weight: 5, opacity: 0.85 };
+        L.polyline(l.path, style)
           .bindPopup(`${l.vehicle === "tramwaj" ? "🚋" : "🚌"} <b>${esc(l.line)}</b> ${esc(l.from_stop)} ${hm(l.depart)} → ${esc(l.to_stop)} ${hm(l.arrive)}`).addTo(planMap);
         L.circleMarker(l.path[0], { radius: 5, color: "#1d1b19", fillColor: "#ffd98a", fillOpacity: 1 }).bindPopup(`${esc(l.from_stop)} – ${t("depAt")} ${hm(l.depart)}`).addTo(planMap);
         bounds.push(...l.path);
@@ -1308,10 +1344,14 @@ function drawPlanMap(p) {
       });
       walk(cur, target);
     } else {
-      if (prev && target) L.polyline([prev, target], { color: "#12508a", weight: 3, dashArray: "6 8" }).addTo(planMap);
+      if (prev && target) L.polyline([prev, target], { color: it.home ? "#7a4fd0" : "#12508a", weight: 3, dashArray: "6 8" }).addTo(planMap);
     }
     prev = target || prev;
   });
+  const legend = $("#plan-legend");
+  if (legend) legend.innerHTML = home
+    ? `<span>🏠 ${t("startBack")}</span><span><i class="lg go"></i>${t("lgGo")}</span><span><i class="lg back"></i>${t("lgBack")}</span><span><i class="lg walk"></i>${t("lgWalk")}</span>`
+    : `<span class="est">${t("noStartOnMap")}</span>`;
   setTimeout(() => { planMap.invalidateSize(); if (bounds.length) planMap.fitBounds(bounds, { padding: [30, 30], maxZoom: 15 }); }, 50);
 }
 
@@ -1357,7 +1397,7 @@ const pinIcon = (e) => L.divIcon({
 
 async function renderExplore() {
   const el = $("#explore-map");
-  if (!window.L) { el.textContent = "Mapa niedostępna (brak połączenia z CDN)."; return; }
+  if (!window.L) { el.textContent = t("mapUnavailable"); return; }
   if (!explore.map) {
     explore.map = L.map(el).setView([54.372, 18.638], 12);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(explore.map);
@@ -1722,4 +1762,4 @@ async function init() {
   show(location.hash === "#mapa" ? "explore" : "welcome");
 }
 
-init().catch((e) => { console.error(e); $("#app").innerHTML = `<p class="empty">Błąd połączenia z serwerem: ${esc(e.message)}</p>`; });
+init().catch((e) => { console.error(e); $("#app").innerHTML = `<p class="empty">${t("serverError")}: ${esc(e.message)}</p>`; });

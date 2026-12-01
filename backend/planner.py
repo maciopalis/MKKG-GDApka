@@ -24,8 +24,8 @@ DURATIONS = [
     (("spektakl", "teatr", "kabaret", "stand-up"), 120),
     (("film", "kino", "seans"), 120),
     (("warsztat",), 120),
+    (("wystaw", "muzeum", "galeri"), 75),  # przed „spotkania”: kategoria „wystawy, spotkania” to wystawa
     (("wykład", "konferenc", "spotkan", "rozmow"), 90),
-    (("wystaw", "muzeum", "galeri"), 75),
     (("jarmark", "targi", "okolicznościowe"), 90),
 ]
 DEFAULT_DURATION = 90
@@ -35,10 +35,13 @@ MEALS = [(13, 0), (18, 30)]
 
 
 def estimate_duration(e: dict) -> int:
-    t = " ".join(filter(None, [(e.get("category") or ""), e.get("title") or ""])).lower()
-    for kws, minutes in DURATIONS:
-        if any(k in t for k in kws):
-            return minutes
+    """Najpierw kategoria ze źródła, dopiero potem tytuł – „Wystawa … Teatr …” to wystawa, nie spektakl (#27)."""
+    for text in ((e.get("category") or "").lower(), (e.get("title") or "").lower()):
+        if not text:
+            continue
+        for kws, minutes in DURATIONS:
+            if any(k in text for k in kws):
+                return minutes
     return DEFAULT_DURATION
 
 
@@ -74,9 +77,12 @@ def _travel_minutes(tr: dict | None) -> int:
 
 def build_plan(events: list[dict], profile: dict, prefs: dict, kind: str = "day",
                exclude_ids: set[str] | None = None, extra_pool: list[dict] | None = None,
-               fit_budget: bool = False, summary_only: bool = False) -> dict:
-    """events = polubione; extra_pool = nieoglądane wydarzenia, z których podpowiadamy wypełnienie luk."""
+               fit_budget: bool = False, summary_only: bool = False,
+               pinned_ids: set[str] | None = None) -> dict:
+    """events = polubione; extra_pool = nieoglądane wydarzenia, z których podpowiadamy wypełnienie luk.
+    pinned_ids = wydarzenia wybrane przez użytkownika „zamiast” innych – mają pierwszeństwo, jeśli się mieszczą."""
     exclude_ids = exclude_ids or set()
+    pinned_ids = pinned_ids or set()
     needs = profile.get("needs") or {}
     slow = needs.get("mobility") in ("cane", "wheelchair")
     buffer_min = 15 if slow else 10
@@ -122,6 +128,8 @@ def build_plan(events: list[dict], profile: dict, prefs: dict, kind: str = "day"
             continue
         sc = scoring.score(e, profile, prefs)
         value = 10.0 + (sc[0] if sc else 0.0)  # polubione = wysoka wartość bazowa
+        if e["id"] in pinned_ids:
+            value += 100.0  # wybór użytkownika z „Zamiast tego możesz” wygrywa z automatem
         cands.append({"e": e, "start": st, "end": en, "est": est,
                       "value": value, "price": scoring.price_for(e, profile)["amount"]})
 
@@ -166,13 +174,14 @@ def build_plan(events: list[dict], profile: dict, prefs: dict, kind: str = "day"
         if c["e"]["id"] in chosen_ids:
             continue
         reason = "over_budget" if c in dropped_budget else "conflict"
-        conflict_with = None
+        conflict_with = conflict_with_id = None
         if reason == "conflict":
             for ch in chosen:
                 if not (feasible(ch, c) or feasible(c, ch)):
-                    conflict_with = ch["e"]["title"]
+                    conflict_with, conflict_with_id = ch["e"]["title"], ch["e"]["id"]
                     break
-        unscheduled.append({"event": c["e"], "reason": reason, "conflict_with": conflict_with})
+        unscheduled.append({"event": c["e"], "reason": reason, "conflict_with": conflict_with,
+                            "conflict_with_id": conflict_with_id})
 
     if summary_only:  # przegląd tygodnia: bez rozkładów jazdy i podpowiedzi (szybko)
         known = [c["price"] for c in chosen if c["price"] is not None]
@@ -221,7 +230,8 @@ def build_plan(events: list[dict], profile: dict, prefs: dict, kind: str = "day"
         "items": items,
         "event_count": len(chosen),
         "unscheduled": [{"event": scoring.annotate(u["event"], profile), "reason": u["reason"],
-                         "conflict_with": u.get("conflict_with"), "ends_at": u.get("ends_at")}
+                         "conflict_with": u.get("conflict_with"), "conflict_with_id": u.get("conflict_with_id"),
+                         "ends_at": u.get("ends_at")}
                         for u in unscheduled],
         "suggestions": suggestions,
         "cost": {"total_known": total, "unknown_count": unknown_cost, "budget": budget,

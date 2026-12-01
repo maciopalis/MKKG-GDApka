@@ -91,13 +91,14 @@ def _load_static(z: zipfile.ZipFile) -> dict:
 
 
 class Day:
-    """Kursy jednego dnia: listy przystanków i czasów (sekundy od północy tego dnia)."""
+    """Kursy jednego dnia: listy przystanków i czasów (sekundy od północy tego dnia) + kształty tras."""
 
-    def __init__(self, day: str, trips: list[dict], stops: dict, routes: dict):
+    def __init__(self, day: str, trips: list[dict], stops: dict, routes: dict, shapes: dict | None = None):
         self.day = day
         self.trips = trips
         self.stops = stops
         self.routes = routes
+        self.shapes: dict[str, list[tuple[float, float]]] = shapes or {}
         self.deps: dict[str, list[tuple[int, int, int]]] = {}
         for ti, t in enumerate(trips):
             for pos, sid in enumerate(t["stops"]):
@@ -108,7 +109,7 @@ class Day:
 
 
 def _build_day(day: str) -> Day | None:
-    pkl = CACHE / f"gtfs_day_{day}.pkl"
+    pkl = CACHE / f"gtfs_day_v2_{day}.pkl"  # v2: z kształtami tras (shapes.txt)
     if pkl.exists() and GTFS_ZIP.exists() and pkl.stat().st_mtime >= GTFS_ZIP.stat().st_mtime:
         try:
             return pickle.loads(pkl.read_bytes())
@@ -131,6 +132,7 @@ def _build_day(day: str) -> Day | None:
             if r["service_id"] in active:
                 wc = r.get("wheelchair_accessible")
                 trips[r["trip_id"]] = {"route": r["route_id"], "headsign": r["trip_headsign"],
+                                       "shape": r.get("shape_id") or None,
                                        "wheelchair": True if wc == "1" else (False if wc == "2" else None),
                                        "shift": active[r["service_id"]], "rows": []}
         with z.open("stop_times.txt") as f:
@@ -144,6 +146,15 @@ def _build_day(day: str) -> Day | None:
                     continue
                 p = line.rstrip("\n").split(",")
                 t["rows"].append((int(p[i_seq]), p[i_stop], _sec(p[i_arr]), _sec(p[i_dep])))
+        # kształty tras (przebieg po ulicach i torach) – tylko te, których używają dzisiejsze kursy
+        needed = {t["shape"] for t in trips.values() if t["shape"]}
+        raw: dict[str, list[tuple[int, float, float]]] = {}
+        if "shapes.txt" in z.namelist():
+            for r in _rows(z, "shapes.txt"):
+                if r["shape_id"] in needed:
+                    raw.setdefault(r["shape_id"], []).append(
+                        (int(r["shape_pt_sequence"]), round(float(r["shape_pt_lat"]), 6), round(float(r["shape_pt_lon"]), 6)))
+        shapes = {sid: [(la, lo) for _, la, lo in sorted(pts)] for sid, pts in raw.items()}
     out = []
     for t in trips.values():
         rows = sorted(t["rows"])
@@ -154,9 +165,9 @@ def _build_day(day: str) -> Day | None:
         dep = [r[3] + shift for r in rows]
         if dep[-1] < 0:  # kurs z poprzedniej doby, który skończył się przed północą
             continue
-        out.append({"route": t["route"], "headsign": t["headsign"], "wheelchair": t["wheelchair"],
+        out.append({"route": t["route"], "headsign": t["headsign"], "wheelchair": t["wheelchair"], "shape": t["shape"],
                     "stops": [r[1] for r in rows], "arr": arr, "dep": dep})
-    result = Day(day, out, static["stops"], static["routes"])
+    result = Day(day, out, static["stops"], static["routes"], shapes)
     try:
         pkl.write_bytes(pickle.dumps(result))
     except Exception:
@@ -361,7 +372,7 @@ def _itinerary(day: Day, rides: list[tuple]) -> dict:
             "from_stop": day.stops[sb][0], "depart": _at(day.day, t["dep"][pb]).isoformat(timespec="minutes"),
             "to_stop": day.stops[sa][0], "arrive": _at(day.day, t["arr"][pa]).isoformat(timespec="minutes"),
             "stops": pa - pb, "wheelchair": t["wheelchair"],
-            "path": [[day.stops[s][1], day.stops[s][2]] for s in t["stops"][pb : pa + 1]],
+            **_path(day, t, pb, pa),
         })
     last = rides[-1]
     t_last = day.trips[last[1]]
@@ -373,3 +384,45 @@ def _itinerary(day: Day, rides: list[tuple]) -> dict:
         "arrive": _at(day.day, arrive).isoformat(timespec="minutes"),
         "minutes": round((arrive - leave) / 60), "transfers": len(rides) - 1, "legs": legs,
     }
+
+
+# ---------------------------------------------------------------- przebieg trasy (shapes.txt)
+
+MAX_PATH_POINTS = 400
+
+
+def _nearest(pts: list[tuple[float, float]], lat: float, lon: float, lo: int, hi: int) -> int:
+    best, best_d = lo, float("inf")
+    for i in range(max(0, lo), min(len(pts), hi)):
+        d = (pts[i][0] - lat) ** 2 + ((pts[i][1] - lon) * 0.58) ** 2  # cos(54,4°) ≈ 0,58
+        if d < best_d:
+            best, best_d = i, d
+    return best
+
+
+def _path(day: Day, t: dict, pb: int, pa: int) -> dict:
+    """Przebieg przejazdu od przystanku wsiadania do wysiadania.
+
+    Z kształtu trasy (po ulicach/torach), gdy jest; inaczej linia przez kolejne przystanki.
+    """
+    stop_path = [[day.stops[s][1], day.stops[s][2]] for s in t["stops"][pb : pa + 1]]
+    pts = getattr(day, "shapes", {}).get(t.get("shape") or "")
+    if not pts or len(pts) < 2:
+        return {"path": stop_path, "path_source": "stops"}
+    n_stops, n = len(t["stops"]), len(pts)
+    # szukamy w okolicy miejsca wynikającego z numeru przystanku – trasy pętlowe mijają te same punkty
+    def near_stop(pos: int, lo_bound: int) -> int:
+        _, lat, lon = day.stops[t["stops"][pos]]
+        guess = int(pos / max(1, n_stops - 1) * (n - 1))
+        span = max(30, n // 3)
+        return _nearest(pts, lat, lon, max(lo_bound, guess - span), guess + span + 1)
+    i0 = near_stop(pb, 0)
+    i1 = near_stop(pa, i0 + 1)
+    if i1 <= i0:
+        return {"path": stop_path, "path_source": "stops"}
+    seg = pts[i0 : i1 + 1]
+    if len(seg) > MAX_PATH_POINTS:  # mniej punktów = lżejsza odpowiedź; kształt zostaje czytelny
+        step = len(seg) / MAX_PATH_POINTS
+        seg = [seg[int(k * step)] for k in range(MAX_PATH_POINTS)] + [seg[-1]]
+    path = [stop_path[0]] + [[la, lo] for la, lo in seg] + [stop_path[-1]]
+    return {"path": path, "path_source": "shape"}
