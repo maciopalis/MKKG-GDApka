@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from datetime import date, datetime, timedelta
 
-from backend import scoring
+from backend import scoring, transit
 from backend.geo import travel_estimate
 from scrapers.base import TZ
 
@@ -174,25 +174,22 @@ def build_plan(events: list[dict], profile: dict, prefs: dict, kind: str = "day"
         unscheduled.append({"event": c["e"], "reason": reason, "conflict_with": conflict_with})
 
     # ----- harmonogram z dojazdami i przerwami -----
+    # Wybór punktów (DP wyżej) liczy na szacunkach – jest szybki i stabilny. Gotowy harmonogram
+    # dostaje prawdziwe odjazdy z rozkładu ZTM, gdy jest wczytany (#8, etap B).
     items: list[dict] = []
     pos = home_pt
     clock = None
     for c in chosen:
         e = c["e"]
-        tr = _travel(pos, e, slow)
-        tmin = _travel_minutes(tr)
-        depart = c["start"] - timedelta(minutes=buffer_min + tmin)
+        arrive_by = c["start"] - timedelta(minutes=buffer_min)
+        leg = _leg(pos, e, depart_after=clock or w_start, arrive_by=arrive_by, profile=profile, slow=slow)
+        depart = _dt(leg["depart"])
         if clock is not None:
             gap = int((depart - clock).total_seconds() // 60)
             if gap >= MIN_BREAK:
                 items.append(_break(clock, depart, gap))
-        items.append({
-            "type": "travel", "from": pos.get("name") or pos.get("venue_name") or pos.get("title"),
-            "to": e.get("venue_name") or e.get("title"),
-            "depart": _fmt(depart), "arrive": _fmt(depart + timedelta(minutes=tmin)),
-            "minutes": tmin, "mode": tr["mode"] if tr else None, "km": tr["km"] if tr else None,
-            "estimated": True, "unknown": tr is None,
-        })
+        items.append({"type": "travel", "from": pos.get("name") or pos.get("venue_name") or pos.get("title"),
+                      "to": e.get("venue_name") or e.get("title"), **leg})
         a = scoring.annotate(e, profile)
         items.append({"type": "event", "event": a, "start": _fmt(c["start"]), "end": _fmt(c["end"]),
                       "end_estimated": c["est"]})
@@ -200,12 +197,8 @@ def build_plan(events: list[dict], profile: dict, prefs: dict, kind: str = "day"
         clock = c["end"]
 
     if chosen and home_pt.get("lat") is not None:
-        tr = _travel(pos, home_pt, slow)
-        tmin = _travel_minutes(tr)
-        items.append({"type": "travel", "from": pos.get("name"), "to": home_pt.get("name"), "home": True,
-                      "depart": _fmt(clock), "arrive": _fmt(clock + timedelta(minutes=tmin)),
-                      "minutes": tmin, "mode": tr["mode"] if tr else None, "km": tr["km"] if tr else None,
-                      "estimated": True, "unknown": tr is None})
+        leg = _leg(pos, home_pt, depart_after=clock, arrive_by=None, profile=profile, slow=slow)
+        items.append({"type": "travel", "from": pos.get("name"), "to": home_pt.get("name"), "home": True, **leg})
 
     suggestions = _gap_suggestions(chosen, extra_pool or [], profile, prefs, home_pt, day, w_start, w_end,
                                    slow, buffer_min, exclude_ids)
@@ -229,6 +222,49 @@ def build_plan(events: list[dict], profile: dict, prefs: dict, kind: str = "day"
         "assumptions": {"buffer_min": buffer_min, "travel": "szacunek z odległości",
                         "duration": "z godziny końca w źródle lub szacunek wg kategorii"},
     }
+
+
+def _leg(a: dict, b: dict, *, depart_after: datetime, arrive_by: datetime | None, profile: dict, slow: bool) -> dict:
+    """Dojazd a -> b: rozkład ZTM, jeśli się opłaca i jest dostępny; inaczej szacunek z odległości.
+
+    arrive_by: trzeba być na miejscu o tej godzinie (dojazd na wydarzenie).
+    arrive_by=None: wychodzimy o depart_after (powrót do domu).
+    """
+    est = _travel(a, b, slow)
+    tmin = _travel_minutes(est)
+    if arrive_by is not None:
+        dep_est = arrive_by - timedelta(minutes=tmin)
+        arr_est = arrive_by
+    else:
+        dep_est, arr_est = depart_after, depart_after + timedelta(minutes=tmin)
+    leg = {"depart": _fmt(dep_est), "arrive": _fmt(arr_est), "minutes": tmin,
+           "mode": est["mode"] if est else None, "km": est["km"] if est else None,
+           "estimated": True, "unknown": est is None, "transit": None, "transit_status": None}
+    if est is None or est["mode"] == "pieszo":
+        return leg
+    needs = profile.get("needs") or {}
+    no_transfers = bool(needs.get("no_transfers"))
+    kw = dict(depart_after=depart_after, arrive_by=arrive_by, slow=slow)
+    it = transit.find(a["lat"], a["lon"], b["lat"], b["lon"], max_transfers=0 if no_transfers else 1, **kw)
+    needs_transfer = False
+    if it is None and no_transfers:
+        it = transit.find(a["lat"], a["lon"], b["lat"], b["lon"], max_transfers=1, **kw)
+        needs_transfer = it is not None
+    if it is None:
+        day = depart_after.astimezone(TZ).date().isoformat()
+        leg["transit_status"] = "loading" if day in transit.status()["loading"] else "no_connection"
+        return leg
+    walk_min = round(est["km"] / (3.0 if slow else 4.5) * 60)
+    if walk_min <= it["minutes"]:  # pieszo szybciej niż komunikacją
+        leg.update(mode="pieszo", minutes=walk_min)
+        if arrive_by is not None:
+            leg["depart"] = _fmt(arrive_by - timedelta(minutes=walk_min))
+        else:
+            leg["arrive"] = _fmt(depart_after + timedelta(minutes=walk_min))
+        return leg
+    leg.update(depart=it["depart"], arrive=it["arrive"], minutes=it["minutes"], mode="komunikacja",
+               estimated=False, transit=it, transit_status="ok", needs_transfer=needs_transfer)
+    return leg
 
 
 def _break(start: datetime, end: datetime, minutes: int) -> dict:

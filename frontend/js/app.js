@@ -501,13 +501,14 @@ async function renderPlan(given = null, feedback = "") {
   let n = 0;
   const rows = p.items.map((it) => {
     if (it.type === "travel") {
-      const icon = it.mode === "pieszo" ? "🚶" : "🚋";
+      const firstRide = it.transit && it.transit.legs.find((l) => l.type === "ride");
+      const icon = it.mode === "pieszo" ? "🚶" : (firstRide && firstRide.vehicle === "autobus" ? "🚌" : "🚋");
       const how = it.mode ? `${it.mode === "pieszo" ? t("walk") : t("transit")} ~${it.minutes} ${t("minutes")}${it.km != null ? ` · ${it.km} km` : ""}` : `~${it.minutes} ${t("minutes")}`;
       const leave = `<span class="leave">${t("leaveAt")} ${hm(it.depart)}</span>`;
       const home = it.home ? ` <span class="home-by">· ${t("homeBy")} ${hm(it.arrive)}</span>` : "";
       return `<li class="tl travel"><time>${hm(it.depart)}</time><div>${leave}${home}<br>
         <span aria-hidden="true">${icon}</span> ${it.home ? t("travelHome") : t("travelTo")} <b>${esc(it.to || "—")}</b><br>
-        <span class="est">${how} (${t("noTimetable")})${it.unknown ? " – " + t("unknownTravel") : ""}</span></div></li>`;
+        ${it.transit ? transitLegs(it) : `<span class="est">${how} (${estLabel(it)})${it.unknown ? " – " + t("unknownTravel") : ""}</span>`}</div></li>`;
     }
     if (it.type === "break") {
       return `<li class="tl brk"><time>${hm(it.start)}</time><div>${it.meal ? "🍽 " + t("meal") : "☕ " + t("breakT")} · ${it.minutes} ${t("minutes")}</div></li>`;
@@ -577,6 +578,32 @@ async function renderPlan(given = null, feedback = "") {
   if (p.event_count) drawPlanMap(p);
 }
 
+function estLabel(it) {
+  if (it.transit_status === "loading") return t("ttLoading");
+  if (it.transit_status === "no_connection") return t("ttNone");
+  return t("noTimetable");
+}
+
+// #8 etap B: dojazd z rozkładu ZTM – kolejne odcinki pieszo / tramwaj / autobus.
+function transitLegs(it) {
+  const tr = it.transit;
+  const rows = tr.legs.map((l, i) => {
+    if (l.type === "walk") {
+      if (l.transfer) return `<li>🚶 ${t("transferWalk")} ${l.minutes} ${t("minutes")} → <b>${esc(l.to)}</b></li>`;
+      if (!l.to) return `<li>🚶 ${l.minutes} ${t("minutes")} ${t("walkToDest")}</li>`;
+      return `<li>🚶 ${l.minutes} ${t("minutes")} ${t("walkToStop")} <b>${esc(l.to)}</b></li>`;
+    }
+    const icon = l.vehicle === "tramwaj" ? "🚋" : "🚌";
+    const veh = l.vehicle === "tramwaj" ? t("tram") : t("bus");
+    return `<li class="ride ${l.vehicle === "tramwaj" ? "tram" : "bus"}">${icon} ${veh} <b class="line">${esc(l.line)}</b> ${t("dir")} ${esc(l.headsign)}<br>
+      ${t("depAt")} <b>${hm(l.depart)}</b> ${t("fromStop")} ${esc(l.from_stop)} · ${l.stops} ${t("stopsN")} · ${t("getOff")} <b>${esc(l.to_stop)}</b> ${hm(l.arrive)}
+      ${l.wheelchair ? `<br><span class="est">♿ ${t("lowFloor")}</span>` : ""}</li>`;
+  }).join("");
+  const warn = it.needs_transfer ? `<p class="warn">⚠ ${t("needsTransfer")}</p>` : "";
+  return `${warn}<ol class="legs">${rows}</ol>
+    <span class="est">${it.minutes} ${t("minutes")} · ${tr.transfers ? `${tr.transfers} ${t("transfersN")} · ` : ""}<a href="${esc(tr.source_url)}" target="_blank" rel="noopener">${t("byTimetable")}</a></span>`;
+}
+
 function appliedText(a) {
   const map = {
     near: () => `${t("qNear")}: ≤ ${a.value} ${t("minutes")}.`,
@@ -604,23 +631,47 @@ function drawPlanMap(p) {
   planMap = L.map(el, { scrollWheelZoom: false }).setView([54.372, 18.638], 12);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(planMap);
   const s = state.profile.start;
-  const pts = [];
-  if (s.lat) {
-    pts.push([s.lat, s.lon]);
-    L.circleMarker([s.lat, s.lon], { radius: 9, color: "#1a5fd0", fillOpacity: 0.9 }).bindPopup(`${t("start")}: ${esc(s.name)}`).addTo(planMap);
+  const home = s.lat ? [s.lat, s.lon] : null;
+  const bounds = [];
+  const walk = (a, b) => { if (a && b) L.polyline([a, b], { color: "#5f5a54", weight: 3, dashArray: "4 7" }).addTo(planMap); };
+  if (home) {
+    bounds.push(home);
+    L.circleMarker(home, { radius: 9, color: "#1a5fd0", fillOpacity: 0.9 }).bindPopup(`${t("start")}: ${esc(s.name)}`).addTo(planMap);
   }
-  let n = 0;
-  p.items.filter((it) => it.type === "event").forEach((it) => {
-    n += 1;
-    const e = it.event;
-    if (e.lat == null) return;
-    pts.push([e.lat, e.lon]);
-    L.marker([e.lat, e.lon], { icon: L.divIcon({ className: "num-pin", html: String(n), iconSize: [30, 30] }) })
-      .bindPopup(`<b>${n}. ${esc(e.title)}</b><br>${hm(it.start)}–${hm(it.end)}`).addTo(planMap);
+  // kolejne miejsca docelowe dojazdów: wydarzenia, a na końcu dom
+  const events = p.items.filter((it) => it.type === "event");
+  let prev = home, n = 0, evIdx = 0;
+  p.items.forEach((it) => {
+    if (it.type === "event") {
+      n += 1;
+      const e = it.event;
+      if (e.lat != null) {
+        bounds.push([e.lat, e.lon]);
+        L.marker([e.lat, e.lon], { icon: L.divIcon({ className: "num-pin", html: String(n), iconSize: [30, 30] }) })
+          .bindPopup(`<b>${n}. ${esc(e.title)}</b><br>${hm(it.start)}–${hm(it.end)}`).addTo(planMap);
+      }
+      return;
+    }
+    if (it.type !== "travel") return;
+    const target = it.home ? home : (events[evIdx] && events[evIdx].event.lat != null ? [events[evIdx].event.lat, events[evIdx].event.lon] : null);
+    if (!it.home) evIdx += 1;
+    if (it.transit) {
+      let cur = prev;
+      it.transit.legs.filter((l) => l.type === "ride").forEach((l) => {
+        walk(cur, l.path[0]);
+        L.polyline(l.path, { color: l.vehicle === "tramwaj" ? "#a3122a" : "#1a5fd0", weight: 5, opacity: 0.85 })
+          .bindPopup(`${l.vehicle === "tramwaj" ? "🚋" : "🚌"} <b>${esc(l.line)}</b> ${esc(l.from_stop)} ${hm(l.depart)} → ${esc(l.to_stop)} ${hm(l.arrive)}`).addTo(planMap);
+        L.circleMarker(l.path[0], { radius: 5, color: "#1d1b19", fillColor: "#ffd98a", fillOpacity: 1 }).bindPopup(`${esc(l.from_stop)} – ${t("depAt")} ${hm(l.depart)}`).addTo(planMap);
+        bounds.push(...l.path);
+        cur = l.path[l.path.length - 1];
+      });
+      walk(cur, target);
+    } else {
+      if (prev && target) L.polyline([prev, target], { color: "#a3122a", weight: 3, dashArray: "6 8" }).addTo(planMap);
+    }
+    prev = target || prev;
   });
-  if (s.lat && pts.length > 1) pts.push([s.lat, s.lon]);
-  if (pts.length > 1) L.polyline(pts, { color: "#a3122a", weight: 4, dashArray: "6 8" }).addTo(planMap);
-  setTimeout(() => { planMap.invalidateSize(); if (pts.length) planMap.fitBounds(pts, { padding: [30, 30], maxZoom: 15 }); }, 50);
+  setTimeout(() => { planMap.invalidateSize(); if (bounds.length) planMap.fitBounds(bounds, { padding: [30, 30], maxZoom: 15 }); }, 50);
 }
 
 // ---------- nawigacja ----------

@@ -139,6 +139,12 @@ main { max-width: 640px; margin: 0 auto; padding: 16px; }
 .leave { display: inline-block; background: var(--gold); color: #1d1b19; font-weight: 800; border-radius: 999px; padding: 2px 12px; }
 .home-by { font-weight: 700; color: var(--ink); }
 .tl time.ev-time { font-size: 1.25em; }
+.legs { list-style: none; margin: 6px 0 4px; padding: 0; display: grid; gap: 4px; color: var(--ink); }
+.legs li { padding-left: 2px; }
+.legs li.ride { border-left: 4px solid #1a5fd0; padding: 4px 8px; background: var(--card); border-radius: 6px; }
+.legs li.ride.tram { border-left-color: #a3122a; }
+.legs .line { display: inline-block; min-width: 2em; text-align: center; background: var(--ink); color: var(--bg); border-radius: 6px; padding: 0 6px; }
+.warn { margin: 6px 0; padding: 6px 10px; border-radius: 8px; background: var(--chip); border-left: 4px solid var(--gold); color: var(--ink); }
 .timeline { list-style: none; padding: 0; margin: 12px 0; }
 .tl { display: grid; grid-template-columns: 84px 1fr; gap: 10px; position: relative; padding-bottom: 10px; }
 .tl time { font-weight: 800; font-variant-numeric: tabular-nums; padding-top: 2px; }
