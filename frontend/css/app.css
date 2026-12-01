@@ -72,6 +72,8 @@ main { max-width: 640px; margin: 0 auto; padding: 16px; }
 .field input, .field select {
   border: 2px solid var(--line); background: var(--card); border-radius: 12px; padding: 10px 12px; min-height: 48px;
 }
+.budget-custom { margin-top: 14px; }
+.budget-custom input { width: 140px; }
 .status { color: var(--muted); font-size: .9em; margin-top: 6px; min-height: 1.4em; }
 .survey-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 28px; }
 .btn {

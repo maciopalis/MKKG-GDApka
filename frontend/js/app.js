@@ -102,10 +102,16 @@ const STEPS = [
   () => {
     const b = state.profile.budget;
     const opts = [[0, "0 zł"], [20, `${t("upTo")} 20 zł`], [50, `${t("upTo")} 50 zł`], [100, `${t("upTo")} 100 zł`], [null, t("noLimit")]];
+    const custom = b != null && !opts.some(([v]) => v === b);
     return `<div class="step"><h1>${t("q4")}</h1><p class="hint">${t("q4h")}</p>
       <div class="chips" data-group="budget">
         ${opts.map(([v, l]) => chip(l, b === v, `data-val="${v}"`)).join("")}
       </div>
+      <label class="field budget-custom">${t("customAmount")}
+        <span class="row"><input id="budget-custom" type="number" min="0" max="10000" step="1" inputmode="numeric"
+          value="${custom ? esc(b) : ""}" placeholder="${t("customAmountPh")}" aria-describedby="budget-custom-hint"> zł</span>
+        <small id="budget-custom-hint" class="est">${t("customAmountHint")}</small>
+      </label>
       <h2>${t("discounts")}</h2>
       <div class="chips" data-group="discounts" data-multi="1">
         ${["student", "kmg", "senior"].map((k) => chip(t(k), state.profile.discounts.includes(k), `data-val="${k}"`)).join("")}
@@ -155,7 +161,11 @@ function bindStep() {
         $("#start-status").innerHTML = `${t("start")}: <b>${esc(d.name)}</b>`;
       }
       if (g === "interests") p.interests = toggle(p.interests, v);
-      if (g === "budget") p.budget = v === "null" ? null : Number(v);
+      if (g === "budget") {
+        p.budget = v === "null" ? null : Number(v);
+        const ci = $("#budget-custom");
+        if (ci) ci.value = "";
+      }
       if (g === "discounts") p.discounts = toggle(p.discounts, v);
       if (g === "needs") {
         if (v === "cane" || v === "wheelchair") p.needs.mobility = p.needs.mobility === v ? null : v;
@@ -173,6 +183,17 @@ function bindStep() {
       persist();
     });
   });
+  const bc = $("#budget-custom");
+  if (bc) bc.addEventListener("input", () => {
+    if (bc.value === "") return;
+    // Własna kwota (#6): liczba całkowita 0–10000 zł; zaznaczenie gotowych kwot znika.
+    const v = Math.min(10000, Math.max(0, Math.round(Number(bc.value))));
+    if (Number.isNaN(v)) return;
+    p.budget = v;
+    document.querySelectorAll('[data-group="budget"] .chip').forEach((c) => c.setAttribute("aria-pressed", "false"));
+    persist();
+  });
+  bc?.addEventListener("change", () => { if (bc.value !== "" && String(p.budget) !== bc.value) bc.value = p.budget; });
   const tf = $("#t-from"), tt = $("#t-to");
   [tf, tt].forEach((el) => el && el.addEventListener("change", () => {
     p.when.slot = "custom"; p.when.from = tf.value || "12:00"; p.when.to = tt.value || "20:00";
