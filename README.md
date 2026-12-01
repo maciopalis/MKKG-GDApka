@@ -36,6 +36,15 @@ Ręczne odświeżenie (kilka minut, bo pobieramy uprzejmie: 1 zapytanie/s i geok
 python -m scrapers.run_all --days 7     # Linux/macOS: python3 -m scrapers.run_all --days 7
 ```
 
+### Testy
+
+```powershell
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+Testy (`tests/`) sprawdzają: parser poleceń zmiany planu (PL/UA/EN), ceny ze źródeł (bez zgadywania), planer (brak nakładania, dojazd i przerwy, budżet, kolizje i „Zamiast tego możesz”), wyszukiwanie połączeń ZTM (pomijane, gdy rozkład nie jest pobrany) oraz cały przepływ przez API na prawdziwym snapshocie. Uruchom je przed scaleniem zmian do `main`.
+
 ## b) Co to jest i dla kogo
 
 Cyfrowy pomocnik mieszkańca Gdańska, który odpowiada na pytanie *„Mam trochę wolnego czasu. Co ciekawego mogę dziś zrobić?”*. Uwzględnia czas, punkt startu, budżet, zainteresowania i potrzeby (laska/wózek, bez przesiadek, dzieci, senior, język PL/UA/EN).
