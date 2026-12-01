@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 import re
 from datetime import date, timedelta
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 import httpx
 from bs4 import BeautifulSoup
@@ -174,6 +174,37 @@ def _date_range(text: str, year_hint: int) -> tuple[str | None, str | None]:
     return date(y1, m1, int(d1)).isoformat(), date(y2, m2, int(d2)).isoformat()
 
 
+def _listing_image(img, ld: dict | None, event_url: str) -> str | None:
+    """Wybierz największy wariant z listingu bez dodatkowych żądań."""
+    variants = []
+    if img:
+        for srcset in (img.get("srcset"), img.get("data-srcset")):
+            for entry in (srcset or "").split(","):
+                parts = entry.split()
+                if len(parts) != 2:
+                    continue
+                match = re.fullmatch(r"(\d+(?:\.\d+)?)([wx])", parts[1])
+                if match:
+                    variants.append((match[2] == "w", float(match[1]), parts[0]))
+
+    metadata = (ld or {}).get("image")
+    if not isinstance(metadata, list):
+        metadata = [metadata]
+    candidates = [url for _, _, url in sorted(variants, reverse=True)]
+    candidates.extend(
+        (image.get("contentUrl") or image.get("url")) if isinstance(image, dict) else image
+        for image in metadata
+    )
+    if img:
+        candidates.extend([img.get("data-src"), img.get("src")])
+    for candidate in candidates:
+        if isinstance(candidate, str) and candidate.strip():
+            url = urljoin(event_url, candidate.strip())
+            if urlsplit(url).scheme in {"http", "https"} and urlsplit(url).netloc:
+                return url
+    return None
+
+
 def parse_listing(html: str, day: str, fetched_at: str) -> list[Event]:
     soup = BeautifulSoup(html, "html.parser")
     lds = _ld_events(soup)
@@ -215,7 +246,7 @@ def parse_listing(html: str, day: str, fetched_at: str) -> list[Event]:
             address=_address(ld),
             category=clean(cat_el.get_text()) if cat_el else None,
             tags=[t for t in tags if t],
-            image_url=img.get("src") if img else None,
+            image_url=_listing_image(img, ld, url),
             source=SOURCE,
             source_url=url,
             fetched_at=fetched_at,

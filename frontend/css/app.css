@@ -489,11 +489,11 @@ body.on-welcome.scrolled .topbar { background: linear-gradient(90deg, var(--bran
 .tl-deadline { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1px; background: var(--no); border-radius: 2px; }
 .tl-deadline::after { content: "⏱"; position: absolute; top: -16px; left: -6px; font-size: 12px; }
 
-/* ---------- karta jak w Tinderze: zdjęcie + podstawy ---------- */
+/* ---------- karta wydarzenia: zdjęcie i podstawowe informacje ---------- */
 .card { background: #0a2f55; color: #fff; cursor: pointer; }
 .card .photo { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden;
   background: linear-gradient(150deg, #12508a, #0a2f55); }
-.card .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
+.card .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: scale-down; object-position: center; user-select: none; -webkit-user-drag: none; }
 .card .ph-emoji { font-size: 110px; opacity: .9; filter: drop-shadow(0 6px 18px rgba(0,0,0,.3)); }
 .photo.ph-muzyka { background: linear-gradient(150deg, #5b2a86, #1e1240); }
 .photo.ph-rozrywka { background: linear-gradient(150deg, #d9467a, #4a1238); }
@@ -712,9 +712,9 @@ body[data-view="swipe"] #app {
 }
 
 @media (min-width: 1440px) {
-  body.has-side[data-view="swipe"] { --swipe-right: calc(var(--side-w) - 104px); padding-right: var(--swipe-right); }
+  body.has-side[data-view="swipe"] { --swipe-right: var(--side-w); padding-right: var(--swipe-right); }
   body.has-side[data-view="swipe"] .topbar { margin-right: calc(-1 * var(--swipe-right)); }
-  body.has-side[data-view="swipe"] .toasts { left: calc(50% + 52px); }
+  body.has-side[data-view="swipe"] .toasts { left: 50%; }
 }
 
 /* ---------- pogoda i Plan B (feat/c4-weather-plan-b) ---------- */
