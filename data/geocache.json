@@ -6,6 +6,13 @@
 "lon": 18.6513834,
 "osm_url": "https://www.openstreetmap.org/node/6469784279"
 },
+"3 Maja 25A, Gdańsk": {
+"display_name": "Ateneum, 25A, 3 Maja, Grodzisko, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-802, Polska",
+"district": "Śródmieście",
+"lat": 54.3599031,
+"lon": 18.6432931,
+"osm_url": "https://www.openstreetmap.org/way/96137857"
+},
 "Absinthe, Gdańsk": {
 "display_name": "Café Absinthe, 2, Świętego Ducha, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-834, Polska",
 "district": "Śródmieście",
@@ -303,6 +310,13 @@
 "lat": 54.348534,
 "lon": 18.6543301,
 "osm_url": "https://www.openstreetmap.org/way/143317482"
+},
+"Długi Targ, Gdańsk": {
+"display_name": "Długi Targ, Główne Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-828, Polska",
+"district": "Śródmieście",
+"lat": 54.3483333,
+"lon": 18.6538414,
+"osm_url": "https://www.openstreetmap.org/relation/5537950"
 },
 "Długi Targ, przy Gdańskiej Choince, Gdańsk": null,
 "ECHO SFERA, Gdańsk": null,
@@ -1149,6 +1163,13 @@
 "lon": 18.6520817,
 "osm_url": "https://www.openstreetmap.org/way/96707777"
 },
+"Plac Dominikański 1, Gdańsk": {
+"display_name": "Piwnica Romańska, 1, Plac Dominikański, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-884, Polska",
+"district": "Śródmieście",
+"lat": 54.3524863,
+"lon": 18.6517587,
+"osm_url": "https://www.openstreetmap.org/node/5127090489"
+},
 "Plama, Gdańsk": null,
 "Podkramarska 5, Gdańsk": {
 "display_name": "Bazylika Mariacka, 5, Podkramarska, Zamczysko, Główne Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-834, Polska",
@@ -1897,6 +1918,7 @@
 "lon": 18.5732189,
 "osm_url": "https://www.openstreetmap.org/way/166052387"
 },
+"przy Gdańskiej Choince, Gdańsk": null,
 "Łostowice, Gdańsk": {
 "display_name": "Łostowice, Ujeścisko - Łostowice, Gdańsk, województwo pomorskie, 80-480, Polska",
 "district": "Ujeścisko - Łostowice",
@@ -1925,6 +1947,13 @@
 "lon": 18.6543087,
 "osm_url": "https://www.openstreetmap.org/relation/2642969"
 },
+"Św. Ducha 2, Gdańsk": {
+"display_name": "Teatr Wybrzeże, 2, Świętego Ducha, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-834, Polska",
+"district": "Śródmieście",
+"lat": 54.3512653,
+"lon": 18.6486946,
+"osm_url": "https://www.openstreetmap.org/way/60064088"
+},
 "Świętego Ducha 14B, Gdańsk": {
 "display_name": "Świętego Ducha, Zamczysko, Główne Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-825, Polska",
 "district": "Śródmieście",
@@ -1938,6 +1967,20 @@
 "lat": 54.3512653,
 "lon": 18.6486946,
 "osm_url": "https://www.openstreetmap.org/way/60064088"
+},
+"Świętojańska 50, Gdańsk": {
+"display_name": "50, Świętojańska, Zamczysko, Główne Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-840, Polska",
+"district": "Śródmieście",
+"lat": 54.3519516,
+"lon": 18.6570465,
+"osm_url": "https://www.openstreetmap.org/way/143108656"
+},
+"Świętojańska 72, Gdańsk": {
+"display_name": "Kościół pw. Świętego Mikołaja, 72, Świętojańska, Osiek, Stare Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-840, Polska",
+"district": "Śródmieście",
+"lat": 54.3522302,
+"lon": 18.6521218,
+"osm_url": "https://www.openstreetmap.org/way/240128505"
 },
 "Świętokrzyska 60, Gdańsk": {
 "display_name": "60, Świętokrzyska, Łostowice, Ujeścisko - Łostowice, Gdańsk, województwo pomorskie, 80-180, Polska",
