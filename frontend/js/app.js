@@ -70,7 +70,38 @@ const PRICE_PREFS = [["any", "ppAny"], ["free", "ppFree"], ["paid", "ppPaid"]];
 function chip(label, pressed, attrs = "") {
   return `<button type="button" class="chip" aria-pressed="${pressed ? "true" : "false"}" ${attrs}>${esc(label)}</button>`;
 }
-
+const MINUTE_STEP = 5; // zmień na 1, jeśli chcecie wybór co minutę (00–59)
+function timePicker(id, val, label) {
+  const [hh = "", mm = ""] = (val || "").split(":");
+  const hours = Array.from({ length: 24 }, (_, i) => pad(i));
+  const mins = Array.from({ length: Math.ceil(60 / MINUTE_STEP) }, (_, i) => pad(i * MINUTE_STEP));
+  if (mm && !mins.includes(mm)) { mins.push(mm); mins.sort(); }
+  const filled = Boolean(hh && mm);
+  const col = (part, head, list, cur) => {
+    const btns = [0, 1, 2].map((copy) =>
+      list.map((x) => `<button type="button" class="tp-opt" data-v="${x}" data-copy="${copy}" aria-selected="${cur === x ? "true" : "false"}"${copy !== 1 ? ' tabindex="-1" aria-hidden="true"' : ""}>${x}</button>`).join("")
+    ).join("");
+    return `<div class="tp-col" data-part="${part}">
+      <div class="tp-head">${head}</div>
+      <div class="tp-list" data-len="${list.length}">${btns}</div>
+    </div>`;
+  };
+  return `<div class="field"><span>${esc(label)}</span>
+    <div class="time-pick" id="${id}" data-h="${esc(hh)}" data-m="${esc(mm)}">
+      <button type="button" class="tp-btn" aria-expanded="false" data-filled="${filled ? "true" : "false"}">
+        <span class="tp-ico" aria-hidden="true">🕒</span>
+        <span class="tp-val">${filled ? `${hh}:${mm}` : "-- : --"}</span>
+        <span class="tp-caret" aria-hidden="true">▾</span>
+      </button>
+      <div class="tp-pop" hidden>
+        <div class="tp-cols">${col("h", "HH", hours, hh)}${col("m", "MM", mins, mm)}</div>
+        <div class="tp-foot">
+          <button type="button" class="tp-clear" aria-label="Wyczyść">✕</button>
+          <button type="button" class="tp-ok" aria-label="Zatwierdź">✓</button>
+        </div>
+      </div>
+    </div></div>`;
+}
 const STEPS = [
   // 1. Kiedy
   () => {
@@ -87,8 +118,8 @@ const STEPS = [
           .map(([v, k]) => chip(t(k), w.slot === v, `data-val="${v}"`)).join("")}
       </div>
       <div class="row" style="margin-top:14px">
-        <label class="field">${t("from")}<input type="time" id="t-from" value="${esc(w.slot === "custom" ? w.from : "")}"></label>
-        <label class="field">${t("to")}<input type="time" id="t-to" value="${esc(w.slot === "custom" ? w.to : "")}"></label>
+        ${timePicker("t-from", w.slot === "custom" ? w.from : "", t("from"))}
+        ${timePicker("t-to", w.slot === "custom" ? w.to : "", t("to"))}
       </div></div>`;
   },
   // 2. Skąd
@@ -188,7 +219,10 @@ function bindStep() {
       if (!b) return;
       const g = group.dataset.group, v = b.dataset.val;
       if (g === "day") p.when.day = v;
-      if (g === "slot") { p.when.slot = v; $("#t-from").value = ""; $("#t-to").value = ""; }
+      if (g === "slot") {
+        p.when.slot = v;
+        document.querySelectorAll("#t-from, #t-to").forEach((box) => box._reset?.());
+      }
       if (g === "district") {
         const d = state.meta.districts.find((x) => x.name === v);
         p.start = { name: d.name, lat: d.lat, lon: d.lon };
@@ -230,11 +264,85 @@ function bindStep() {
   });
   bc?.addEventListener("change", () => { if (bc.value !== "" && String(p.budget) !== bc.value) bc.value = p.budget; });
   const tf = $("#t-from"), tt = $("#t-to");
-  [tf, tt].forEach((el) => el && el.addEventListener("change", () => {
-    p.when.slot = "custom"; p.when.from = tf.value || "12:00"; p.when.to = tt.value || "20:00";
+  const closePickers = (except = null) => {
+    document.querySelectorAll(".time-pick.open").forEach((b) => {
+      if (b === except) return;
+      b.classList.remove("open");
+      b.querySelector(".tp-pop").hidden = true;
+      b.querySelector(".tp-btn").setAttribute("aria-expanded", "false");
+    });
+  };
+  if (!window._tpGlobalBound) {
+    window._tpGlobalBound = true;
+    document.addEventListener("click", (ev) => { if (!ev.target.closest(".time-pick")) closePickers(); });
+    document.addEventListener("keydown", (ev) => { if (ev.key === "Escape") closePickers(); });
+  }
+  const readTime = (box) => (box?.dataset.h && box?.dataset.m ? `${box.dataset.h}:${box.dataset.m}` : "");
+  const syncWhen = () => {
+    p.when.slot = "custom";
+    p.when.from = readTime(tf) || "12:00";
+    p.when.to = readTime(tt) || "20:00";
     document.querySelectorAll('[data-group="slot"] .chip').forEach((c) => c.setAttribute("aria-pressed", "false"));
     persist();
-  }));
+  };
+  [tf, tt].forEach((box) => {
+    if (!box) return;
+    const btn = box.querySelector(".tp-btn"), pop = box.querySelector(".tp-pop"), valEl = box.querySelector(".tp-val");
+    const wrapList = (list) => {
+      const step = list._step;
+      if (!step || list.scrollHeight - list.clientHeight <= step * 1.5) return;
+      if (list.scrollTop < step * 0.5) {
+        list.scrollTop += step * Math.ceil((step * 0.5 - list.scrollTop) / step);
+      } else if (list.scrollTop > step * 1.5) {
+        list.scrollTop -= step * Math.ceil((list.scrollTop - step * 1.5) / step);
+      }
+    };
+    box.querySelectorAll(".tp-list").forEach((list) => {
+      list.addEventListener("scroll", () => wrapList(list), { passive: true });
+    });
+    const paint = () => {
+      const h = box.dataset.h, m = box.dataset.m, ok = Boolean(h && m);
+      valEl.textContent = ok ? `${h}:${m}` : "-- : --";
+      btn.dataset.filled = String(ok);
+      box.querySelectorAll('.tp-col[data-part="h"] .tp-opt').forEach((o) => o.setAttribute("aria-selected", String(o.dataset.v === h)));
+      box.querySelectorAll('.tp-col[data-part="m"] .tp-opt').forEach((o) => o.setAttribute("aria-selected", String(o.dataset.v === m)));
+    };
+    box._reset = () => { box.dataset.h = ""; box.dataset.m = ""; paint(); closePickers(); };
+    btn.addEventListener("click", () => {
+      const opening = !box.classList.contains("open");
+      closePickers(opening ? box : null);
+      box.classList.toggle("open", opening);
+      pop.hidden = !opening;
+      btn.setAttribute("aria-expanded", String(opening));
+      if (opening) {
+        box.querySelectorAll(".tp-list").forEach((list) => {
+          const len = Number(list.dataset.len);
+          if (len && list.children[len]) {
+            list._step = list.children[len].offsetTop - list.children[0].offsetTop;
+          }
+          const sel = list.querySelector('[data-copy="1"][aria-selected="true"]') || list.children[len];
+          if (sel) {
+            list.scrollTop = sel.offsetTop - list.clientHeight / 2 + sel.clientHeight / 2;
+            wrapList(list);
+          }
+        });
+      }
+    });
+    pop.addEventListener("click", (ev) => {
+      const opt = ev.target.closest(".tp-opt");
+      if (opt) {
+        const part = opt.closest(".tp-col").dataset.part;
+        box.dataset[part] = opt.dataset.v;
+        if (part === "h" && !box.dataset.m) box.dataset.m = "00";
+        if (part === "m" && !box.dataset.h) box.dataset.h = box === tf ? "12" : "20";
+        paint();
+        syncWhen();
+        return;
+      }
+      if (ev.target.closest(".tp-clear")) { box._reset(); syncWhen(); }
+      if (ev.target.closest(".tp-ok")) closePickers();
+    });
+  });
   const gps = $("#gps");
   if (gps) gps.addEventListener("click", () => {
     if (!navigator.geolocation) return;
@@ -426,6 +534,21 @@ function shortPrice(e) {
   return p.basis === "from" ? `${t("fromPrice")} ${zl(p.amount)}` : zl(p.amount);
 }
 
+function cardImageUrl(url) {
+  // Podstrona Trójmiasto.pl linkuje w galerii do tego samego zdjęcia bez kadru miniatury.
+  const thumb = /^https:\/\/s-trojmiasto\.pl\/zdj\/c\/n\/(\d+\/\d+)\/185x185\/(\d+)(?:__c_\d+_\d+_\d+_\d+)?__kr\.webp(?:[?#].*)?$/.exec(url);
+  return thumb ? `https://s-trojmiasto.pl/zdj/c/n/${thumb[1]}/2000x0/${thumb[2]}.webp` : url;
+}
+
+function loadEventImage(img, url) {
+  if (!img) return;
+  img.addEventListener("error", () => {
+    if (img.getAttribute("src") === url) img.remove();
+    else img.src = url;
+  });
+  img.src = cardImageUrl(url);
+}
+
 function cardHtml(e) {
   const f = fxFor(e);
   const meta = [
@@ -436,7 +559,7 @@ function cardHtml(e) {
     e.indoor === true ? `🏠 ${esc(t("indoorYes"))}` : e.indoor === false ? `🌳 ${esc(t("indoorNo"))}` : null,
   ].filter(Boolean);
   return `<div class="photo ph-${kindOf(e) || "other"}"><span class="ph-emoji" aria-hidden="true">${f.hero}</span>
-      ${e.image_url ? `<img src="${esc(e.image_url)}" alt="" loading="eager" decoding="async" draggable="false">` : ""}</div>
+      ${e.image_url ? `<img alt="" loading="eager" decoding="async" draggable="false">` : ""}</div>
     <div class="shade" aria-hidden="true"></div>
     ${e.category ? `<span class="badge">${esc(e.category)}</span>` : ""}
     <div class="info">
@@ -455,7 +578,7 @@ function openSheet(e, { canSwipe = true } = {}) {
       <div class="sheet-grab" aria-hidden="true"><span></span></div>
       <button type="button" class="sheet-x" aria-label="${t("close")}">✕</button>
       <div class="sheet-scroll">
-        ${e.image_url ? `<div class="sheet-img" style="background-image:url('${esc(e.image_url)}')"></div>` : ""}
+        ${e.image_url ? `<img class="sheet-img" alt="" decoding="async">` : ""}
         <div class="sheet-body">
           ${e.category ? `<span class="badge static">${esc(e.category)}</span>` : ""}
           <h2 id="sheet-title">${esc(e.title)}</h2>
@@ -472,6 +595,7 @@ function openSheet(e, { canSwipe = true } = {}) {
         <button type="button" class="btn primary" data-edit-saved-visit>${t("visitChange")}</button>
       </div>` : ""}
     </div>`;
+  loadEventImage(dlg.querySelector(".sheet-img"), e.image_url);
   const close = (after) => {
     dlg.classList.add("closing");
     setTimeout(() => { dlg.classList.remove("closing"); if (dlg.open) dlg.close(); if (after) after(); }, 230);
@@ -519,8 +643,7 @@ function renderDeck(animate = false) {
   $("#btn-yes").disabled = $("#btn-no").disabled = false;
   const e = state.cards[0];
   deck.innerHTML = `<article class="card${animate ? " enter" : ""}" tabindex="0" aria-label="${esc(e.title)}">${cardHtml(e)}</article>`;
-  const img = deck.querySelector(".photo img");
-  if (img) img.addEventListener("error", () => img.remove(), { once: true });
+  loadEventImage(deck.querySelector(".photo img"), e.image_url);
   deck.querySelector(".more-btn").addEventListener("click", (ev) => { ev.stopPropagation(); openSheet(e); });
   enableDrag(deck.firstElementChild);
 }
@@ -690,7 +813,7 @@ async function openCalendar() {
       <ol class="cal-list">${[...days].map(([k, list]) => `<li>${dayHead(k)}<ul>${list.map((e) => `<li class="cal-ev">
         <span><b>${esc(e.title)}</b><small>🕒 ${esc(time(e))}${e.venue_name ? ` · 📍 ${esc(e.venue_name)}` : ""}</small></span>
         <a class="btn ghost small" href="${esc(gcalLink(e))}" target="_blank" rel="noopener" aria-label="${t("calGoogle")}: ${esc(e.title)}">＋ ${t("calGoogle")}</a></li>`).join("")}</ul></li>`).join("")}</ol>
-      <a class="btn primary cal-ics" href="/api/session/${esc(state.sid)}/calendar.ics" download="gdapka.ics">📥 ${t("calIcs")}</a>
+      <a class="btn primary cal-ics" href="/api/session/${esc(state.sid)}/calendar.ics" download="GDApka.ics">📥 ${t("calIcs")}</a>
       <p class="est cal-hint">${t("calIcsHint")}</p>`
     : `<p>${t("calEmpty")}</p>`}
     <div class="dlg-foot">${evs.length ? "" : `<button type="button" class="btn primary" id="cal-browse">${t("calBrowse")}</button>`}<button class="btn ghost" value="close">${t("calClose")}</button></div>
@@ -1207,7 +1330,7 @@ async function renderPlan(given = null, feedback = "") {
       const home = it.home ? ` <span class="home-by">· ${t("homeBy")} ${hm(it.arrive)}</span>` : "";
       return `<li class="tl travel"><time>${hm(it.depart)}</time><div>${leave}${home}<br>
         <span aria-hidden="true">${icon}</span> ${it.home ? t("travelHome") : t("travelTo")} <b>${esc(it.to || "—")}</b><br>
-        ${it.transit ? transitLegs(it) : `<span class="est">${how} (${estLabel(it)})${it.unknown ? " – " + t("unknownTravel") : ""}</span>`}</div></li>`;
+        ${it.transit ? transitLegs(it) : `<span class="est">${how} (${estLabel(it)})${it.unknown ? " – " + t("unknownTravel") : ""}</span>${mapLink(it)}`}</div></li>`;
     }
     if (it.type === "break") {
       return `<li class="tl brk"><time>${hm(it.start)}</time><div>${it.meal ? "🍽 " + t("meal") : "☕ " + t("breakT")} · ${it.minutes} ${t("minutes")}</div></li>`;
@@ -1368,6 +1491,11 @@ async function renderWeekStrip(p) {
   }));
 }
 
+// #41: gdy w rozkładzie nie ma połączenia – link do trasy w mapach (otwiera się w nowej karcie)
+function mapLink(it) {
+  return it.map_url ? ` <a class="map-route" href="${esc(it.map_url)}" target="_blank" rel="noopener">${t("mapRoute")} ↗</a>` : "";
+}
+
 function estLabel(it) {
   if (it.transit_status === "loading") return t("ttLoading");
   if (it.transit_status === "no_connection") return t("ttNone");
@@ -1410,6 +1538,7 @@ function appliedText(a) {
     add_none: () => t("noReplacement") + ".",
     not_found: () => `${t("notFoundItem")}: ${a.value ?? ""}.`,
     reset: () => `${t("restore")}.`,
+    kept: () => t("kept_" + a.reason).replace("{v}", a.value ?? ""),
     fit_budget: () => `🪄 ${t("autoFit")}.`,
     rain: () => (a.value ? `☔ ${t("rainModeOn")}.` : `${t("rainMode")}: off.`),
   };

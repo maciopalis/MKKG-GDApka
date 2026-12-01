@@ -637,14 +637,14 @@ export function initVoice(ctx) {
         if (!liked) await ctx.like(e.id, true);
         ids = [e.id]; title = e.title;
         const href = `/api/session/${sid}/calendar.ics?ids=${encodeURIComponent(e.id)}`;
-        download(href, "gdapka.ics");
+        download(href, "GDApka.ics");
         showInfo("📅", t("vcAdded"), `„${e.title}” · ${ctx.shortWhen(e)}`,
           [`<a class="btn ghost small" href="${ctx.esc(ctx.gcalLink(e))}" target="_blank" rel="noopener">＋ Google</a>`,
-           `<a class="btn ghost small" href="${ctx.esc(href)}" download="gdapka.ics">📥 .ics</a>`]);
+           `<a class="btn ghost small" href="${ctx.esc(href)}" download="GDApka.ics">📥 .ics</a>`]);
       } else {
         const evs = (await api(`/api/session/${sid}/liked`)).events.filter((x) => x.start || x.date_from);
         if (!evs.length) return JSON.stringify({ error: "Brak wybranych wydarzeń – najpierw like_event." });
-        download(`/api/session/${sid}/calendar.ics`, "gdapka.ics");
+        download(`/api/session/${sid}/calendar.ics`, "GDApka.ics");
         await ctx.openCalendar(); // okno „Twój kalendarz” z przyciskami Google przy każdym
         ids = evs.map((x) => x.id);
       }

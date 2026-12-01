@@ -1,4 +1,4 @@
-"""API „GDApka” (Gdańsk na dziś). Te same endpointy posłużą jako narzędzia agenta ElevenLabs.
+"""API „GDApka”. Te same endpointy posłużą jako narzędzia agenta ElevenLabs.
 
 Uruchom:  uvicorn backend.main:app --reload   ->  http://localhost:8000
 """
@@ -558,7 +558,7 @@ def calendar_ics(sid: str, ids: Optional[str] = None):
     lines.append("END:VCALENDAR")
     body = "\r\n".join(x for ln in lines for x in _ics_fold(ln)) + "\r\n"
     return Response(body, media_type="text/calendar; charset=utf-8",
-                    headers={"Content-Disposition": 'attachment; filename="gdapka.ics"'})
+                    headers={"Content-Disposition": 'attachment; filename="GDApka.ics"'})
 
 
 class VisitDateIn(BaseModel):
@@ -582,13 +582,29 @@ def set_visit_date(sid: str, eid: str, body: VisitDateIn):
 def _plan_state(s: dict) -> dict:
     st = s.get("plan") or {}
     st.setdefault("kind", "day")
-    st.setdefault("exclude_ids", [])
-    st.setdefault("overrides", {})
-    st.setdefault("pinned_ids", [])  # „Zamiast tego możesz” – wybór użytkownika ma pierwszeństwo (#27)
+    st.setdefault("overrides", {})  # godziny, budżet, „bliżej” – wspólne dla wszystkich dni
     st.setdefault("rain_mode", False)
     st.setdefault("date", None)  # dzień z horyzontu, dla którego układamy plan (None = pierwszy)
+    # #43: wykluczenia i wybory „Zamiast tego możesz” (#27) są osobne dla każdego dnia,
+    # żeby punkt usunięty z planu na środę nie znikał z propozycji na czwartek.
+    st.setdefault("exclude_by_day", {})
+    st.setdefault("pinned_by_day", {})
+    for old, new in (("exclude_ids", "exclude_by_day"), ("pinned_ids", "pinned_by_day")):
+        legacy = st.pop(old, None)  # sesje sprzed #43: przenosimy do dnia, który był wybrany
+        if legacy and st.get("date"):
+            st[new].setdefault(st["date"], legacy)
     s["plan"] = st
     return st
+
+
+def _excluded(s: dict, day: Optional[str] = None) -> list[str]:
+    """Wykluczenia z planu dla danego dnia (domyślnie: dnia, który jest teraz planowany)."""
+    return _plan_state(s)["exclude_by_day"].setdefault(day or _plan_day(s), [])
+
+
+def _pinned(s: dict, day: Optional[str] = None) -> list[str]:
+    """Wydarzenia wybrane przez „Zamiast tego możesz” dla danego dnia."""
+    return _plan_state(s)["pinned_by_day"].setdefault(day or _plan_day(s), [])
 
 
 def _plan_day(s: dict) -> str:
@@ -628,13 +644,13 @@ def _build(s: dict) -> dict:
     # Budżet z profilu: tylko informujemy (użytkownik decyduje). „Taniej”/„za darmo”/„dopasuj”: planer sam dopasowuje.
     fit = bool(o.get("fit_budget") or "budget" in o or o.get("free_only"))
     plan = planner.build_plan(liked_events, _effective_profile(s), s["prefs"], kind=st["kind"],
-                              exclude_ids=set(st["exclude_ids"]), extra_pool=unseen, fit_budget=fit,
-                              pinned_ids=set(st["pinned_ids"]), rain_mode=bool(st.get("rain_mode")))
+                              exclude_ids=set(_excluded(s)), extra_pool=unseen, fit_budget=fit,
+                              pinned_ids=set(_pinned(s)), rain_mode=bool(st.get("rain_mode")))
     plan["horizon"] = [d.isoformat() for d in scoring.horizon_days(s["profile"])]
     plan["budget_status"] = _budget_status(s)
     plan["state"] = {
         "kind": st["kind"], "overrides": st["overrides"], "date": _plan_day(s), "rain_mode": bool(st.get("rain_mode")),
-        "excluded": [{"id": i, "title": EVENTS[i]["title"]} for i in st["exclude_ids"] if i in EVENTS],
+        "excluded": [{"id": i, "title": EVENTS[i]["title"]} for i in _excluded(s) if i in EVENTS],
     }
     return plan
 
@@ -675,8 +691,8 @@ def plan_week(sid: str):
     for d in scoring.horizon_days(s["profile"]):
         st["date"] = d.isoformat()
         summary = planner.build_plan(liked_events, _effective_profile(s), s["prefs"], kind=st["kind"],
-                                     exclude_ids=set(st["exclude_ids"]), summary_only=True,
-                                     pinned_ids=set(st["pinned_ids"]))
+                                     exclude_ids=set(_excluded(s, d.isoformat())), summary_only=True,
+                                     pinned_ids=set(_pinned(s, d.isoformat())))
         days.append(summary)
     st["date"] = saved
     total = round(sum(d["cost"]["total_known"] for d in days), 2)
@@ -729,6 +745,13 @@ def _like(s: dict, eid: str) -> None:
     scoring.learn(s["prefs"], e, True)
 
 
+_KEPT_MSG = {
+    "near": "Nic nie pasuje z dojazdem do {v} min – zostawiam dotychczasowy plan.",
+    "cheaper": "Nie da się ułożyć planu za maks. {v} zł – zostawiam dotychczasowy plan.",
+    "free": "Żadne darmowe wydarzenie się nie mieści – zostawiam dotychczasowy plan.",
+}
+
+
 @app.post("/api/session/{sid}/plan/modify")
 def modify_plan(sid: str, body: ModifyIn):
     """modify_plan – zmiana planu prostym poleceniem albo listą operacji. Zwraca nowy plan i co zmieniono."""
@@ -743,17 +766,19 @@ def modify_plan(sid: str, body: ModifyIn):
             kind = op.get("op")
             plan = _build(s)
             o = st["overrides"]
+            ex, pins = _excluded(s), _pinned(s)  # listy dnia, który jest teraz planowany (#43)
+            before = copy.deepcopy(o)
             if kind == "reset":
-                st["exclude_ids"], st["overrides"], st["pinned_ids"], st["rain_mode"] = [], {}, [], False
+                st["exclude_by_day"], st["pinned_by_day"], st["overrides"], st["rain_mode"] = {}, {}, {}, False
                 applied.append({"op": "reset"})
             elif kind == "swap":
                 # „Zamiast tego możesz: X” (#27): X dostaje pierwszeństwo, a punkt, z którym koliduje, wypada
                 keep, drop = _event(op["keep"]), _event(op["drop"])
-                if keep["id"] in st["exclude_ids"]:
-                    st["exclude_ids"].remove(keep["id"])
-                if drop["id"] not in st["exclude_ids"]:
-                    st["exclude_ids"].append(drop["id"])
-                st["pinned_ids"] = [i for i in st["pinned_ids"] if i != drop["id"]] + [keep["id"]]
+                if keep["id"] in ex:
+                    ex.remove(keep["id"])
+                if drop["id"] not in ex:
+                    ex.append(drop["id"])
+                pins[:] = [i for i in pins if i not in (drop["id"], keep["id"])] + [keep["id"]]
                 applied.append({"op": "swap", "title": drop["title"], "new_title": keep["title"]})
             elif kind == "near":
                 travels = [e["travel"]["minutes"] for e in _planned_events(plan) if e.get("travel")]
@@ -789,8 +814,8 @@ def modify_plan(sid: str, body: ModifyIn):
                 if not e:
                     applied.append({"op": "not_found", "value": op.get("target")})
                     continue
-                if e["id"] not in st["exclude_ids"]:
-                    st["exclude_ids"].append(e["id"])
+                if e["id"] not in ex:
+                    ex.append(e["id"])
                 if kind == "remove":
                     applied.append({"op": "remove", "title": e["title"]})
                     continue
@@ -819,11 +844,11 @@ def modify_plan(sid: str, body: ModifyIn):
                 applied.append({"op": "rain", "value": st["rain_mode"]})
             elif kind == "swap_event":
                 rem_id, add_id = op.get("remove_id"), op.get("add_id")
-                if rem_id and rem_id in EVENTS and rem_id not in st["exclude_ids"]:
-                    st["exclude_ids"].append(rem_id)
+                if rem_id and rem_id in EVENTS and rem_id not in ex:
+                    ex.append(rem_id)
                 if add_id and add_id in EVENTS:
-                    if add_id in st["exclude_ids"]:
-                        st["exclude_ids"].remove(add_id)
+                    if add_id in ex:
+                        ex.remove(add_id)
                     _like(s, add_id)
                     applied.append({
                         "op": "replace",
@@ -832,6 +857,12 @@ def modify_plan(sid: str, body: ModifyIn):
                     })
                 else:
                     applied.append({"op": "not_found", "value": add_id})
+            if kind in ("near", "cheaper", "free") and plan["event_count"] and not _build(s)["event_count"]:
+                # #43: po zawężeniu nic by się nie zmieściło – cofamy ustawienia i mówimy dlaczego
+                st["overrides"] = before
+                tried = applied[-1]
+                applied[-1] = {"op": "kept", "reason": tried["op"], "value": tried.get("value"),
+                               "message": _KEPT_MSG[tried["op"]].format(v=tried.get("value"))}
         _persist()
     return {
         "understood": True,

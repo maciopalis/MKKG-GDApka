@@ -7,12 +7,12 @@ export const STR = {
     vTool_save_profile: "Zapisuję Twoje ustawienia…", vTool_search: "Szukam wydarzeń…", vTool_like_event: "Dodaję do wybranych…",
     vTool_plan_day: "Układam plan dnia…", vTool_plan_evening: "Układam plan wieczoru…", vTool_plan_week: "Sprawdzam cały tydzień…",
     vTool_modify_plan: "Zmieniam plan…", vTool_budget_status: "Liczę budżet…", vTool_travel_time: "Sprawdzam dojazd…", vTool_show_view: "Pokazuję…", vTool_show_event: "Pokazuję wydarzenie…", vNowTalking: "O tym mówię",
-    vMapTitle: "Trasa na żywo", vMapNoStart: "Powiedz, skąd ruszasz – pokażę trasę.", vEstimate: "szacunek", vLeave: "wyjdź", vNoRoute: "brak trasy", vStops: "Plan na mapie", vPaceOn: "Mówię wolniej (wł.)", vPaceOff: "Mów wolniej", vModeTransit: "🚋 Komunikacja", vModeCar: "🚗 Auto", vbTitle: "Przekraczasz budżet", vbSpent: "Wybrane:", vbBudget: "budżet:", vbOver: "Za dużo o", vbAsk: "Co robimy? Kliknij albo powiedz numer.", vbRemove: "Usuń", vbSaves: "oszczędzasz", vbUndo: "Nie dodawaj", vbRaise: "Zwiększ budżet do", vbFit: "Ułóż plan tak, żeby się zmieścić", vbOk: "Mieścisz się w budżecie.", vbSet: "Nowy budżet", vbNoLimit: "Bez limitu budżetu", vcAdded: "Dodano do kalendarza", vTool_set_budget: "Zmieniam budżet…", vTool_add_to_calendar: "Dodaję do kalendarza…", vTool_resolve_budget: "Zmieniam wybór…", vOpen: "Asystent głosowy", vTitle: "Asystent GDApki", vStart: "Zacznij rozmowę", vStop: "Zakończ", vEnded: "Rozmowa zakończona. Możesz zacząć nową.",
+    vMapTitle: "Trasa na żywo", vMapNoStart: "Powiedz, skąd ruszasz – pokażę trasę.", vEstimate: "szacunek", vLeave: "wyjdź", vNoRoute: "brak trasy", vStops: "Plan na mapie", vPaceOn: "Mówię wolniej (wł.)", vPaceOff: "Mów wolniej", vModeTransit: "🚋 Komunikacja", vModeCar: "🚗 Auto", vbTitle: "Przekraczasz budżet", vbSpent: "Wybrane:", vbBudget: "budżet:", vbOver: "Za dużo o", vbAsk: "Co robimy? Kliknij albo powiedz numer.", vbRemove: "Usuń", vbSaves: "oszczędzasz", vbUndo: "Nie dodawaj", vbRaise: "Zwiększ budżet do", vbFit: "Ułóż plan tak, żeby się zmieścić", vbOk: "Mieścisz się w budżecie.", vbSet: "Nowy budżet", vbNoLimit: "Bez limitu budżetu", vcAdded: "Dodano do kalendarza", vTool_set_budget: "Zmieniam budżet…", vTool_add_to_calendar: "Dodaję do kalendarza…", vTool_resolve_budget: "Zmieniam wybór…", vOpen: "Asystent głosowy", vTitle: "Asystent GDApka", vStart: "Zacznij rozmowę", vStop: "Zakończ", vEnded: "Rozmowa zakończona. Możesz zacząć nową.",
     v_idle: "Porozmawiaj ze mną – znajdę coś na dziś i ułożę plan.", v_connecting: "Łączę…", v_listening: "Słucham…", v_speaking: "Mówię…",
     v_error: "Coś poszło nie tak", v_unconfigured: "Asystent nie jest jeszcze skonfigurowany (brak klucza ElevenLabs w .env).",
     vInsecure: "Mikrofon działa tylko przez https albo na localhost.", vMicDenied: "Brak dostępu do mikrofonu – zezwól w ustawieniach przeglądarki.",
     vHint: "Powiedz np. „Mam wolny wieczór i 50 zł, co polecasz?”",
-    brandTag: "Apka", addrPh: "np. Brama Oliwska, Kartuska 100", mapUnavailable: "Mapa niedostępna (brak połączenia z serwerem map).", serverError: "Błąd połączenia z serwerem",
+    addrPh: "np. Brama Oliwska, Kartuska 100", mapUnavailable: "Mapa niedostępna (brak połączenia z serwerem map).", serverError: "Błąd połączenia z serwerem",
     details: "Szczegóły", priceNoData: "cena: brak danych", fromPrice: "od",
     pricePrefQ: "Jakie wydarzenia?", howMuch: "Ile możesz wydać?", ppAny: "Wszystkie", ppFree: "🎉 Za darmo", ppPaid: "🎟 Płatne",
     conflictTitle: "Nie zdążysz na wszystko", conflictLead: "Wybrane właśnie:", keepNew: "Zostaw nowe", keepOld: "Zostaw wcześniejsze",
@@ -26,7 +26,7 @@ export const STR = {
     saves: "oszczędzasz", fitsAfter: "zmieścisz się", allPaid: "Wszystkie płatne wybrane", fixBudget: "…albo zmień budżet", newBudget: "Nowy budżet (zł)",
     autoFit: "Dopasuj plan do budżetu", keepAsIs: "Zostaw tak", pickedWeek: "Wybrane na tydzień", pickedDay: "Wybrane na ten dzień", fixIt: "Napraw",
     weekTotal: "Plan tygodnia razem (znane ceny)",
-    heroTitle: "Masz wolną chwilę?", heroLead: "Dziś w Gdańsku: {n} z prawdziwych źródeł. Które wybierzesz?",
+    heroTitle: "Masz wolną chwilę?", heroLead: "Dziś w Gdańsku: {n}. Co wybierzesz?",
     heroLead0: "Koncerty, wystawy, spacery nad Motławą. Co wybierzesz dziś?", heroCta: "Sprawdź, co się dzieje",
     scrollDown: "Przewiń w dół", photos: "Zdjęcia", chooseTitle: "Jak chcesz szukać?", evForms: ["wydarzenie", "wydarzenia", "wydarzeń"],
     unpick: "Usuń", tabProfile: "Profil", profileTitle: "Twój profil", profileStep: "Twój profil · krok {n} z 5", profileEdit: "Edycja profilu",
@@ -85,7 +85,7 @@ export const STR = {
     customAmount: "Inna kwota", customAmountPh: "np. 35", customAmountHint: "Wpisz, ile możesz wydać na jedno wyjście.",
     undo: "Cofnij", restart: "Zacznij od nowa", restartConfirm: "Na pewno? Kliknij jeszcze raz – usunie wybrane karty i plan", restartDone: "Wyczyszczono wybrane karty i plan. Ankieta zostaje – możesz ją zmienić i pokazać propozycje.",
     leaveAt: "Wyjdź o", homeBy: "w domu ok.", noTimetable: "szacunkowo, bez rozkładu jazdy", r_ends_too_late: "kończy się po wybranych godzinach",
-    walkToStop: "pieszo do przystanku", walkToDest: "pieszo do celu", transferWalk: "przesiadka – pieszo", tram: "tramwaj", bus: "autobus", dir: "→ kier.", depAt: "odj.", fromStop: "z", stopsN: "przyst.", getOff: "wysiądź", lowFloor: "pojazd niskopodłogowy (wg ZTM)", byTimetable: "wg rozkładu ZTM Gdańsk", transfersN: "przesiadka", needsTransfer: "Brak połączenia bez przesiadki – to połączenie ma 1 przesiadkę.", ttLoading: "rozkład się wczytuje – szacunkowo", ttNone: "brak połączenia w rozkładzie – szacunkowo",
+    walkToStop: "pieszo do przystanku", walkToDest: "pieszo do celu", transferWalk: "przesiadka – pieszo", tram: "tramwaj", bus: "autobus", dir: "→ kier.", depAt: "odj.", fromStop: "z", stopsN: "przyst.", getOff: "wysiądź", lowFloor: "pojazd niskopodłogowy (wg ZTM)", byTimetable: "wg rozkładu ZTM Gdańsk", transfersN: "przesiadka", needsTransfer: "Brak połączenia bez przesiadki – to połączenie ma 1 przesiadkę.", ttLoading: "rozkład się wczytuje – szacunkowo", ttNone: "brak połączenia w rozkładzie – szacunkowo", mapRoute: "sprawdź trasę na mapie",
     tabPlan: "Plan", planEvening: "Wieczór", planDay: "Cały dzień", planEmpty: "Polub kilka propozycji, a ułożymy z nich plan.",
     planNone: "Żadne z wybranych nie mieści się w tym czasie.", travelTo: "Dojazd do", travelHome: "Powrót do", breakT: "Przerwa", meal: "Przerwa na posiłek",
     endEst: "koniec szacunkowo", cost: "Koszt", knownPrices: "znane ceny", unknownPrices: "bez ceny w źródle", budget: "budżet",
@@ -107,6 +107,7 @@ export const STR = {
     usePlanB: "Zamień na Plan B", planBNone: "Brak wolnych wydarzeń pod dachem w tej luce czasowej.",
     w_clear: "bezchmurnie", w_partly: "częściowe zachmurzenie", w_cloudy: "pochmurno",
     w_fog: "mgła", w_drizzle: "mżawka", w_rain: "deszcz", w_snow: "śnieg", w_storm: "burza", w_unknown: "brak danych",
+    kept_near: "Nic nie pasuje z dojazdem do {v} min – plan bez zmian.", kept_cheaper: "Nie da się ułożyć planu za maks. {v} zł – plan bez zmian.", kept_free: "Żadne darmowe wydarzenie się nie mieści – plan bez zmian.",
   },
   uk: {
     v_muted: "Мікрофон вимкнено – утримуйте, щоб говорити.", v_holding: "Говоріть… відпустіть – і я відповім.", v_thinking: "Думаю…",
@@ -120,7 +121,7 @@ export const STR = {
     v_error: "Щось пішло не так", v_unconfigured: "Асистент ще не налаштований (немає ключа ElevenLabs у .env).",
     vInsecure: "Мікрофон працює лише через https або на localhost.", vMicDenied: "Немає доступу до мікрофона – дозвольте в налаштуваннях браузера.",
     vHint: "Скажіть, напр.: «У мене вільний вечір і 50 злотих, що порадиш?»",
-    brandTag: "Apka", addrPh: "напр. Brama Oliwska, Kartuska 100", mapUnavailable: "Карта недоступна (немає з'єднання з сервером карт).", serverError: "Помилка з'єднання із сервером",
+    addrPh: "напр. Brama Oliwska, Kartuska 100", mapUnavailable: "Карта недоступна (немає з'єднання з сервером карт).", serverError: "Помилка з'єднання із сервером",
     details: "Деталі", priceNoData: "ціна: немає даних", fromPrice: "від",
     pricePrefQ: "Які події?", howMuch: "Скільки можете витратити?", ppAny: "Усі", ppFree: "🎉 Безкоштовні", ppPaid: "🎟 Платні",
     conflictTitle: "Не встигнете на все", conflictLead: "Щойно обрано:", keepNew: "Залишити нове", keepOld: "Залишити попереднє",
@@ -134,7 +135,7 @@ export const STR = {
     saves: "економія", fitsAfter: "вкладетеся", allPaid: "Усі платні обрані", fixBudget: "…або змініть бюджет", newBudget: "Новий бюджет (зл)",
     autoFit: "Підлаштувати план під бюджет", keepAsIs: "Залишити так", pickedWeek: "Обрано на тиждень", pickedDay: "Обрано на цей день", fixIt: "Виправити",
     weekTotal: "План тижня разом (відомі ціни)",
-    heroTitle: "Маєте вільну хвилинку?", heroLead: "Сьогодні в Гданську: {n} з реальних джерел. Що оберете?",
+    heroTitle: "Маєте вільну хвилинку?", heroLead: "Сьогодні в Гданську: {n}. Що оберете?",
     heroLead0: "Концерти, виставки, прогулянки над Мотлавою. Що оберете сьогодні?", heroCta: "Подивитися, що відбувається",
     scrollDown: "Прокрутити вниз", photos: "Фото", chooseTitle: "Як шукатимете?", evForms: ["подія", "події", "подій"],
     unpick: "Прибрати", tabProfile: "Профіль", profileTitle: "Ваш профіль", profileStep: "Ваш профіль · крок {n} з 5", profileEdit: "Редагування профілю",
@@ -193,7 +194,7 @@ export const STR = {
     customAmount: "Інша сума", customAmountPh: "напр. 35", customAmountHint: "Введіть, скільки можете витратити на один вихід.",
     undo: "Скасувати", restart: "Почати спочатку", restartConfirm: "Точно? Натисніть ще раз – обрані картки і план буде видалено", restartDone: "Обрані картки і план видалено. Анкета залишається.",
     leaveAt: "Вийдіть о", homeBy: "вдома близько", noTimetable: "орієнтовно, без розкладу", r_ends_too_late: "закінчується після обраного часу",
-    walkToStop: "пішки до зупинки", walkToDest: "пішки до місця", transferWalk: "пересадка – пішки", tram: "трамвай", bus: "автобус", dir: "→ напр.", depAt: "відпр.", fromStop: "з", stopsN: "зуп.", getOff: "вийдіть", lowFloor: "низькопідлоговий (за ZTM)", byTimetable: "за розкладом ZTM Гданськ", transfersN: "пересадка", needsTransfer: "Немає прямого сполучення – тут 1 пересадка.", ttLoading: "розклад завантажується – орієнтовно", ttNone: "немає сполучення в розкладі – орієнтовно",
+    walkToStop: "пішки до зупинки", walkToDest: "пішки до місця", transferWalk: "пересадка – пішки", tram: "трамвай", bus: "автобус", dir: "→ напр.", depAt: "відпр.", fromStop: "з", stopsN: "зуп.", getOff: "вийдіть", lowFloor: "низькопідлоговий (за ZTM)", byTimetable: "за розкладом ZTM Гданськ", transfersN: "пересадка", needsTransfer: "Немає прямого сполучення – тут 1 пересадка.", ttLoading: "розклад завантажується – орієнтовно", ttNone: "немає сполучення в розкладі – орієнтовно", mapRoute: "маршрут на карті",
     tabPlan: "План", planEvening: "Вечір", planDay: "Увесь день", planEmpty: "Вподобайте кілька пропозицій, і ми складемо план.",
     planNone: "Жодна з обраних подій не вміщується в цей час.", travelTo: "Дорога до", travelHome: "Повернення до", breakT: "Перерва", meal: "Перерва на їжу",
     endEst: "кінець орієнтовно", cost: "Вартість", knownPrices: "відомі ціни", unknownPrices: "без ціни в джерелі", budget: "бюджет",
@@ -215,6 +216,7 @@ export const STR = {
     usePlanB: "Замінити на План B", planBNone: "Немає вільних подій у приміщенні в цей час.",
     w_clear: "ясно", w_partly: "мінлива хмарність", w_cloudy: "хмарно",
     w_fog: "туман", w_drizzle: "мряка", w_rain: "дощ", w_snow: "сніг", w_storm: "гроза", w_unknown: "немає даних",
+    kept_near: "Нічого не підходить з дорогою до {v} хв – план без змін.", kept_cheaper: "Не вдається скласти план до {v} зл – план без змін.", kept_free: "Жодна безкоштовна подія не вміщується – план без змін.",
   },
   en: {
     v_muted: "Microphone off – hold to talk.", v_holding: "Talk… release and I'll answer.", v_thinking: "Thinking…",
@@ -228,7 +230,7 @@ export const STR = {
     v_error: "Something went wrong", v_unconfigured: "The assistant isn't configured yet (no ElevenLabs key in .env).",
     vInsecure: "The microphone only works over https or on localhost.", vMicDenied: "No microphone access – allow it in your browser settings.",
     vHint: "Say e.g. “I have a free evening and 50 zł, any ideas?”",
-    brandTag: "Apka", addrPh: "e.g. Brama Oliwska, Kartuska 100", mapUnavailable: "Map unavailable (no connection to the map server).", serverError: "Can't connect to the server",
+    addrPh: "e.g. Brama Oliwska, Kartuska 100", mapUnavailable: "Map unavailable (no connection to the map server).", serverError: "Can't connect to the server",
     details: "Details", priceNoData: "price: no data", fromPrice: "from",
     pricePrefQ: "Which events?", howMuch: "How much can you spend?", ppAny: "All", ppFree: "🎉 Free", ppPaid: "🎟 Paid",
     conflictTitle: "You can't make it to everything", conflictLead: "Just picked:", keepNew: "Keep the new one", keepOld: "Keep the earlier pick",
@@ -242,7 +244,7 @@ export const STR = {
     saves: "saves", fitsAfter: "you'll fit", allPaid: "All paid picks", fixBudget: "…or change your budget", newBudget: "New budget (zł)",
     autoFit: "Fit plan to budget", keepAsIs: "Keep as is", pickedWeek: "Picked for the week", pickedDay: "Picked for this day", fixIt: "Fix",
     weekTotal: "Week plan total (known prices)",
-    heroTitle: "Got a free moment?", heroLead: "Today in Gdańsk: {n} from real sources. Which one is yours?",
+    heroTitle: "Got a free moment?", heroLead: "Today in Gdańsk: {n}. What will you pick?",
     heroLead0: "Concerts, exhibitions, walks along the Motława. What will you pick today?", heroCta: "See what's on",
     scrollDown: "Scroll down", photos: "Photos", chooseTitle: "How do you want to look?", evForms: ["event", "events", "events"],
     unpick: "Remove", tabProfile: "Profile", profileTitle: "Your profile", profileStep: "Your profile · step {n} of 5", profileEdit: "Edit profile",
@@ -301,7 +303,7 @@ export const STR = {
     customAmount: "Other amount", customAmountPh: "e.g. 35", customAmountHint: "Type how much you can spend per outing.",
     undo: "Undo", restart: "Start over", restartConfirm: "Sure? Click again – this clears saved cards and the plan", restartDone: "Saved cards and plan cleared. Your answers stay.",
     leaveAt: "Leave at", homeBy: "home by about", noTimetable: "estimate, no timetable", r_ends_too_late: "ends after your hours",
-    walkToStop: "walk to stop", walkToDest: "walk to the venue", transferWalk: "transfer – walk", tram: "tram", bus: "bus", dir: "→ to", depAt: "dep.", fromStop: "from", stopsN: "stops", getOff: "get off at", lowFloor: "low-floor vehicle (per ZTM)", byTimetable: "per ZTM Gdańsk timetable", transfersN: "transfer", needsTransfer: "No direct connection – this one has 1 transfer.", ttLoading: "timetable loading – estimate", ttNone: "no connection in the timetable – estimate",
+    walkToStop: "walk to stop", walkToDest: "walk to the venue", transferWalk: "transfer – walk", tram: "tram", bus: "bus", dir: "→ to", depAt: "dep.", fromStop: "from", stopsN: "stops", getOff: "get off at", lowFloor: "low-floor vehicle (per ZTM)", byTimetable: "per ZTM Gdańsk timetable", transfersN: "transfer", needsTransfer: "No direct connection – this one has 1 transfer.", ttLoading: "timetable loading – estimate", ttNone: "no connection in the timetable – estimate", mapRoute: "check the route on a map",
     tabPlan: "Plan", planEvening: "Evening", planDay: "Whole day", planEmpty: "Like a few ideas and we'll build a plan from them.",
     planNone: "None of your picks fit this time slot.", travelTo: "Travel to", travelHome: "Back to", breakT: "Break", meal: "Meal break",
     endEst: "end is an estimate", cost: "Cost", knownPrices: "known prices", unknownPrices: "no price at source", budget: "budget",
@@ -323,6 +325,7 @@ export const STR = {
     usePlanB: "Switch to Plan B", planBNone: "No indoor events fit this time slot.",
     w_clear: "clear", w_partly: "partly cloudy", w_cloudy: "cloudy",
     w_fog: "fog", w_drizzle: "drizzle", w_rain: "rain", w_snow: "snow", w_storm: "storm", w_unknown: "no data",
+    kept_near: "Nothing fits within {v} min of travel – plan unchanged.", kept_cheaper: "No plan fits within {v} zł – plan unchanged.", kept_free: "No free event fits – plan unchanged.",
   },
 };
 
@@ -331,7 +334,6 @@ export function setLang(l) { lang = STR[l] ? l : "pl"; document.documentElement.
 export function getLang() { return lang; }
 export function t(key) { return (STR[lang] && STR[lang][key]) ?? STR.pl[key] ?? key; }
 export function applyStatic(root = document) {
-  if (root === document) document.title = "GDApka";
   root.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
   root.querySelectorAll("[data-i18n-label]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.i18nLabel)); });
 }

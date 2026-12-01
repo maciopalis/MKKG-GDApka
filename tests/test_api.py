@@ -95,3 +95,74 @@ def test_custom_budget_is_accepted(api, busy_day):
     client, m = api
     sid = make_session(client, m, busy_day, budget=35)
     assert m.SESSIONS[sid]["profile"]["budget"] == 35
+
+
+# ---------- #43: nieudana zmiana planu i wykluczenia per dzień ----------
+
+def _planned_ids(plan):
+    return [it["event"]["id"] for it in plan["items"] if it["type"] == "event"]
+
+
+def test_failed_near_keeps_plan(api, busy_day):
+    """„Coś bliżej” do skutku: gdy nic by się nie zmieściło, plan i ustawienia zostają, jest komunikat."""
+    client, m = api
+    d = next(x for x in m.DISTRICTS if x["name"] == "Wyspa Sobieszewska")  # daleko od większości wydarzeń
+    prof = {"interests": ["muzyka"], "when": {"date": busy_day, "from": "10:00", "to": "23:00"},
+            "start": {"name": d["name"], "lat": d["lat"], "lon": d["lon"]}, "budget": None, "needs": {}}
+    sid = client.post("/api/session", json=prof).json()["session_id"]
+    for c in client.get(f"/api/session/{sid}/cards?n=6").json()["cards"]:
+        client.post(f"/api/session/{sid}/swipe", json={"event_id": c["id"], "liked": True})
+    plan = client.post(f"/api/session/{sid}/plan", json={"kind": "day"}).json()
+    if not plan["event_count"]:
+        pytest.skip("brak planu do zawężania w tym dniu")
+    for _ in range(30):  # limit spada o 5 min, od ok. 110 min do min. 8
+        before_ids, before_limit = _planned_ids(plan), plan["state"]["overrides"].get("max_travel_min")
+        r = client.post(f"/api/session/{sid}/plan/modify", json={"command": "coś bliżej"}).json()
+        if r["applied"][0]["op"] == "kept":
+            assert r["applied"][0]["reason"] == "near" and "plan" in r["applied"][0]["message"]
+            assert _planned_ids(r["plan"]) == before_ids, "plan zostaje bez zmian"
+            assert r["plan"]["state"]["overrides"].get("max_travel_min") == before_limit
+            return
+        plan = r["plan"]
+        if r["plan"]["state"]["overrides"].get("max_travel_min") == 8:
+            pytest.skip("plan mieści się nawet przy 8 min – nie da się zawęzić do pustego")
+    pytest.fail("„coś bliżej” nigdy nie trafiło na pusty plan")
+
+
+def test_free_with_only_paid_events_keeps_plan(api, busy_day):
+    client, m = api
+    paid = [e for e in m.EVENTS.values() if e["date_from"] == busy_day == e.get("date_to") and e.get("start")
+            and (e.get("price_min") or 0) > 0 and e.get("lat")][:3]
+    if not paid:
+        pytest.skip("brak płatnych wydarzeń z godziną w tym dniu")
+    sid = make_session(client, m, busy_day)
+    for e in paid:
+        client.post(f"/api/session/{sid}/swipe", json={"event_id": e["id"], "liked": True})
+    plan = client.post(f"/api/session/{sid}/plan", json={"kind": "day"}).json()
+    if not plan["event_count"]:
+        pytest.skip("płatne wydarzenia nie mieszczą się w oknie")
+    r = client.post(f"/api/session/{sid}/plan/modify", json={"command": "za darmo"}).json()
+    assert r["applied"][0]["op"] == "kept" and r["applied"][0]["reason"] == "free"
+    assert _planned_ids(r["plan"]) == _planned_ids(plan)
+    assert not r["plan"]["state"]["overrides"].get("free_only")
+
+
+def test_exclusions_are_per_day_but_settings_are_shared(api, busy_day):
+    client, m = api
+    sid = make_session(client, m, busy_day, when={"date": busy_day, "from": "10:00", "to": "23:00", "days": 2})
+    for c in client.get(f"/api/session/{sid}/cards?n=6").json()["cards"]:
+        client.post(f"/api/session/{sid}/swipe", json={"event_id": c["id"], "liked": True})
+    plan = client.post(f"/api/session/{sid}/plan", json={"kind": "day", "date": busy_day}).json()
+    if not plan["event_count"]:
+        pytest.skip("brak planu w tym dniu")
+    removed = client.post(f"/api/session/{sid}/plan/modify", json={"command": "usuń pierwszy"}).json()
+    removed_id = removed["plan"]["state"]["excluded"][0]["id"]
+    client.post(f"/api/session/{sid}/plan/modify", json={"command": "do 21:00"})
+
+    day2 = plan["horizon"][1]
+    p2 = client.post(f"/api/session/{sid}/plan", json={"date": day2}).json()
+    assert p2["state"]["excluded"] == [], "wykluczenia z poprzedniego dnia nie przechodzą na nowy dzień"
+    assert p2["window"]["to"][11:16] == "21:00", "godziny ustawione poleceniem są wspólne dla dni"
+
+    p1 = client.post(f"/api/session/{sid}/plan", json={"date": busy_day}).json()
+    assert [x["id"] for x in p1["state"]["excluded"]] == [removed_id], "wykluczenie zostaje w swoim dniu"

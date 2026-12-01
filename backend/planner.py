@@ -260,6 +260,12 @@ def build_plan(events: list[dict], profile: dict, prefs: dict, kind: str = "day"
     }
 
 
+def map_url(a: dict, b: dict) -> str:
+    """Link do trasy komunikacją w Mapach Google (start i cel jako współrzędne, bez danych osobowych)."""
+    return ("https://www.google.com/maps/dir/?api=1"
+            f"&origin={a['lat']:.5f},{a['lon']:.5f}&destination={b['lat']:.5f},{b['lon']:.5f}&travelmode=transit")
+
+
 def _leg(a: dict, b: dict, *, depart_after: datetime, arrive_by: datetime | None, profile: dict, slow: bool) -> dict:
     """Dojazd a -> b: rozkład ZTM, jeśli się opłaca i jest dostępny; inaczej szacunek z odległości.
 
@@ -289,6 +295,7 @@ def _leg(a: dict, b: dict, *, depart_after: datetime, arrive_by: datetime | None
     if it is None:
         day = depart_after.astimezone(TZ).date().isoformat()
         leg["transit_status"] = "loading" if day in transit.status()["loading"] else "no_connection"
+        leg["map_url"] = map_url(a, b)  # #41: bez rozkładu – link do wyszukiwarki połączeń
         return leg
     walk_min = round(est["km"] / (3.0 if slow else 4.5) * 60)
     if walk_min <= it["minutes"]:  # pieszo szybciej niż komunikacją
