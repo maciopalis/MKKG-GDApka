@@ -338,3 +338,12 @@ body.on-welcome.scrolled .topbar { background: linear-gradient(90deg, var(--bran
 .sec .count { background: var(--brand); color: #fff; border-radius: 999px; padding: 0 9px; font-size: .8em; vertical-align: middle; }
 .btn.wide { width: 100%; }
 .linkish.danger { display: block; margin: 20px auto 0; color: var(--no); min-height: 44px; }
+
+.acc-list { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 2px; }
+.acc-pill {
+  display: inline-block; padding: 2px 8px; border-radius: 999px;
+  font-size: .84em; background: var(--chip);
+}
+.acc-pill.ok { color: var(--yes); font-weight: 700; }
+.acc-pill.bad { color: var(--no); font-weight: 700; }
+.acc-pill.unk { color: var(--muted); }

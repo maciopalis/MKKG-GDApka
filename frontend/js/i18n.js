@@ -58,6 +58,11 @@ export const STR = {
     r_conflict: "koliduje z", r_too_early: "nie zdążysz dojechać", r_outside_window: "poza wybranymi godzinami", r_other_day: "inny dzień",
     r_no_time: "brak godziny w źródle", r_over_budget: "przekracza budżet", remove: "Usuń z planu", restore: "Przywróć wszystkie",
     planNote: "Dojazd i czas trwania to szacunki – godziny wydarzeń pochodzą ze źródeł.", unknownTravel: "brak współrzędnych – przyjęto 30 min",
+    stepFree: "Bez schodów", why_step_free: "bez schodów", accSource: "Źródło dostępności",
+    acc_step_free_yes: "Bez schodów", acc_step_free_no: "Są schody", acc_step_free_name: "schody",
+    acc_elevator_yes: "Winda", acc_elevator_no: "Brak windy", acc_elevator_name: "winda",
+    acc_toilet_yes: "Toaleta (wózek)", acc_toilet_no: "Brak dostępnej toalety", acc_toilet_name: "toaleta",
+    acc_induction_loop_yes: "Pętla indukcyjna", acc_induction_loop_no: "Brak pętli", acc_induction_loop_name: "pętla indukcyjna",
   },
   uk: {
     heroTitle: "Маєте вільну хвилинку?", heroLead: "Сьогодні в Гданську: {n} з реальних джерел. Що оберете?",
@@ -117,6 +122,11 @@ export const STR = {
     r_conflict: "збігається з", r_too_early: "не встигнете доїхати", r_outside_window: "поза обраними годинами", r_other_day: "інший день",
     r_no_time: "немає години в джерелі", r_over_budget: "перевищує бюджет", remove: "Прибрати з плану", restore: "Повернути всі",
     planNote: "Дорога і тривалість – орієнтовні; години подій – з джерел.", unknownTravel: "немає координат – прийнято 30 хв",
+    stepFree: "Без сходів", why_step_free: "без сходів", accSource: "Джерело доступності",
+    acc_step_free_yes: "Без сходів", acc_step_free_no: "Є сходи", acc_step_free_name: "сходи",
+    acc_elevator_yes: "Ліфт", acc_elevator_no: "Немає ліфта", acc_elevator_name: "ліфт",
+    acc_toilet_yes: "Туалет (візок)", acc_toilet_no: "Немає доступного туалету", acc_toilet_name: "туалет",
+    acc_induction_loop_yes: "Індукційна петля", acc_induction_loop_no: "Немає петлі", acc_induction_loop_name: "індукційна петля",
   },
   en: {
     heroTitle: "Got a free moment?", heroLead: "Today in Gdańsk: {n} from real sources. Which one is yours?",
@@ -176,6 +186,11 @@ export const STR = {
     r_conflict: "clashes with", r_too_early: "can't get there in time", r_outside_window: "outside your hours", r_other_day: "another day",
     r_no_time: "no time at source", r_over_budget: "over budget", remove: "Remove from plan", restore: "Restore all",
     planNote: "Travel and durations are estimates – event times come from the sources.", unknownTravel: "no coordinates – assumed 30 min",
+    stepFree: "Step-free", why_step_free: "step-free", accSource: "Accessibility source",
+    acc_step_free_yes: "Step-free", acc_step_free_no: "Has stairs", acc_step_free_name: "stairs",
+    acc_elevator_yes: "Lift", acc_elevator_no: "No lift", acc_elevator_name: "lift",
+    acc_toilet_yes: "Accessible toilet", acc_toilet_no: "No accessible toilet", acc_toilet_name: "toilet",
+    acc_induction_loop_yes: "Hearing loop", acc_induction_loop_no: "No hearing loop", acc_induction_loop_name: "hearing loop",
   },
 };
 

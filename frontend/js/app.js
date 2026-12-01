@@ -16,7 +16,7 @@ const state = {
     start: { name: null, lat: null, lon: null },
     budget: null,
     discounts: [],
-    needs: { mobility: null, no_transfers: false, kids: false, senior: false },
+    needs: { mobility: null, no_transfers: false, step_free: false, kids: false, senior: false },
     lang: "pl",
     simple_mode: false,
     age: null,
@@ -124,6 +124,7 @@ const STEPS = [
       <div class="chips" data-group="needs" data-multi="1">
         ${chip(t("cane"), n.mobility === "cane", 'data-val="cane"')}
         ${chip(t("wheelchair"), n.mobility === "wheelchair", 'data-val="wheelchair"')}
+        ${chip(t("stepFree"), n.step_free, 'data-val="step_free"')}
         ${chip(t("noTransfers"), n.no_transfers, 'data-val="no_transfers"')}
         ${chip(t("kids"), n.kids, 'data-val="kids"')}
         ${chip(t("seniorNeed"), n.senior, 'data-val="senior"')}
@@ -313,9 +314,28 @@ function fmtTravel(e) {
 
 function fmtAccess(e) {
   const a = e.accessibility || {};
-  const known = ["step_free", "elevator", "toilet", "induction_loop"].filter((k) => a[k] != null);
-  if (!known.length) return `<span class="nodata">${t("accessNoData")}</span>`;
-  return known.map((k) => `${k}: ${a[k] ? "✓" : "✗"}`).join(", ");
+  const keys = ["step_free", "elevator", "toilet", "induction_loop"];
+  const known = [];
+  const unknown = [];
+  for (const k of keys) {
+    if (a[k] === true) known.push(`<span class="acc-pill ok">✓ ${esc(t(`acc_${k}_yes`))}</span>`);
+    else if (a[k] === false) known.push(`<span class="acc-pill bad">✗ ${esc(t(`acc_${k}_no`))}</span>`);
+    else unknown.push(t(`acc_${k}_name`));
+  }
+  const pills = known.length ? `<div class="acc-list">${known.join("")}</div>` : "";
+  const unkLine = unknown.length
+    ? `<div class="nodata">${esc(t("noData"))}: ${esc(unknown.join(", "))}</div>`
+    : "";
+  const notes = (a.notes || []).length
+    ? `<div class="est">${a.notes.map((n) => esc(n)).join(" · ")}</div>`
+    : "";
+  let src = "";
+  if (a.source_url) {
+    let host = "OpenStreetMap";
+    try { host = new URL(a.source_url).hostname.replace(/^www\./, ""); } catch {}
+    src = `<div class="est">${esc(t("accSource"))}: <a href="${esc(a.source_url)}" target="_blank" rel="noopener">${esc(host)}</a></div>`;
+  }
+  return `${pills}${unkLine}${notes}${src}`;
 }
 
 function facts(e) {

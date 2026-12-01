@@ -15,7 +15,7 @@ from pathlib import Path
 
 from backend import geo
 from backend.models import Event
-from scrapers import gak, gdansk_pl, trojmiasto
+from scrapers import gak, gdansk_pl, osm_access, trojmiasto
 from scrapers.base import DATA, now_iso
 
 SNAPSHOT = DATA / "snapshot.json"
@@ -64,6 +64,7 @@ def enrich_geo(events: list[Event]) -> None:
         res = geo.locate(e.address, e.venue_name)
         if res:
             e.lat, e.lon, e.district, e.geo_source = res["lat"], res["lon"], res["district"], "nominatim (OSM)"
+            e.osm_url = res.get("osm_url")
             ok += 1
         if i % 25 == 0:
             geo.save_cache()
@@ -112,6 +113,7 @@ def main(days: int) -> None:
     events = dedupe(all_events)
     print(f"[run_all] {len(all_events)} -> {len(events)} po deduplikacji")
     enrich_geo(events)
+    osm_access.enrich_accessibility(events)
     build_districts()
     # Zapis atomowy: serwer czytający snapshot nigdy nie zobaczy połowy pliku.
     tmp = SNAPSHOT.with_suffix(".tmp")
