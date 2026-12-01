@@ -666,6 +666,8 @@ async function openCalendar() {
     <div class="dlg-foot">${evs.length ? "" : `<button type="button" class="btn primary" id="cal-browse">${t("calBrowse")}</button>`}<button class="btn ghost" value="close">${t("calClose")}</button></div>
   </form>`;
   dlg.querySelector("#cal-browse")?.addEventListener("click", () => { dlg.close(); $("#w-swipe").click(); });
+  // klik obok okna (w przyciemnione tło) też zamyka – sam <dialog> nie ma paddingu, więc trafia tu tylko tło
+  dlg.onclick = (ev) => { if (ev.target === dlg) dlg.close(); };
   if (!dlg.open) dlg.showModal();
 }
 
