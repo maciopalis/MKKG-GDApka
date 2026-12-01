@@ -1,0 +1,264 @@
+"""Deterministyczny planer wieczoru / dnia z polubionych wydarzeń.
+
+- Punkty się nie nakładają: wybór to ważone planowanie przedziałów (DP) z uwzględnieniem dojazdu.
+- Dojazd między punktami: szacunek z odległości (backend.geo.travel_estimate), oznaczony jako szacunkowy.
+- Czas trwania: z pola `end` źródła, a jeśli go brak – szacunek wg kategorii (oznaczony `end_estimated`).
+- Przerwy: każda luka >= 20 min jest jawnym punktem planu; dłuższa luka w porze posiłku = „przerwa na posiłek”.
+- Budżet: suma najniższych znanych cen; nieznane ceny NIE są zgadywane, tylko liczone osobno.
+- Wydarzenia bez godziny w źródle nie trafiają do harmonogramu – lądują w „sprawdź godziny w źródle”.
+"""
+from __future__ import annotations
+
+from datetime import date, datetime, timedelta
+
+from backend import scoring
+from backend.geo import travel_estimate
+from scrapers.base import TZ
+
+# Szacowany czas trwania (min) wg słów kluczowych w kategorii/tytule. Kolejność ma znaczenie.
+DURATIONS = [
+    (("mecz", "sport"), 120),
+    (("koncert", "muzyk", "filharmon", "opera"), 120),
+    (("spektakl", "teatr", "kabaret", "stand-up"), 120),
+    (("film", "kino", "seans"), 120),
+    (("warsztat",), 120),
+    (("wykład", "konferenc", "spotkan", "rozmow"), 90),
+    (("wystaw", "muzeum", "galeri"), 75),
+    (("jarmark", "targi", "okolicznościowe"), 90),
+]
+DEFAULT_DURATION = 90
+MIN_BREAK = 20
+MEALS = [(13, 0), (18, 30)]
+
+
+def estimate_duration(e: dict) -> int:
+    t = " ".join(filter(None, [(e.get("category") or ""), e.get("title") or ""])).lower()
+    for kws, minutes in DURATIONS:
+        if any(k in t for k in kws):
+            return minutes
+    return DEFAULT_DURATION
+
+
+def _dt(s: str) -> datetime:
+    return datetime.fromisoformat(s).astimezone(TZ)
+
+
+def _fmt(d: datetime) -> str:
+    return d.isoformat(timespec="minutes")
+
+
+def window_for(profile: dict, kind: str) -> tuple[date, datetime, datetime]:
+    day, w_start, w_end = scoring._window(profile)
+    if kind == "evening":
+        evening = w_start.replace(hour=17, minute=0)
+        w_start = max(w_start, evening)
+        if w_end <= w_start:
+            w_end = w_start.replace(hour=23, minute=30)
+    now = datetime.now(TZ)
+    if day == now.date() and w_start < now:
+        w_start = now.replace(second=0, microsecond=0)
+    return day, w_start, w_end
+
+
+def _travel(a: dict | None, b: dict | None, slow: bool) -> dict | None:
+    if not a or not b or a.get("lat") is None or b.get("lat") is None:
+        return None
+    return travel_estimate(a["lat"], a["lon"], b["lat"], b["lon"], slow_walker=slow)
+
+
+def _travel_minutes(tr: dict | None) -> int:
+    # Brak współrzędnych -> zakładamy ostrożnie 30 min i oznaczamy w planie jako nieznane.
+    return tr["minutes"] if tr else 30
+
+
+def build_plan(events: list[dict], profile: dict, prefs: dict, kind: str = "day",
+               exclude_ids: set[str] | None = None, extra_pool: list[dict] | None = None) -> dict:
+    """events = polubione; extra_pool = nieoglądane wydarzenia, z których podpowiadamy wypełnienie luk."""
+    exclude_ids = exclude_ids or set()
+    needs = profile.get("needs") or {}
+    slow = needs.get("mobility") in ("cane", "wheelchair")
+    buffer_min = 15 if slow else 10
+    day, w_start, w_end = window_for(profile, kind)
+    home = profile.get("start") or {}
+    home_pt = {"lat": home.get("lat"), "lon": home.get("lon"), "name": home.get("name")}
+
+    unscheduled: list[dict] = []
+    cands: list[dict] = []
+    for e in events:
+        if e["id"] in exclude_ids:
+            continue
+        if not scoring.occurs_on(e, day):
+            unscheduled.append({"event": e, "reason": "other_day"})
+            continue
+        if not e.get("start"):
+            unscheduled.append({"event": e, "reason": "no_time"})
+            continue
+        st = _dt(e["start"])
+        if e.get("end"):
+            en, est = _dt(e["end"]), False
+        else:
+            en, est = st + timedelta(minutes=estimate_duration(e)), True
+        tr_home = _travel(home_pt, e, slow)
+        arrive_by = st - timedelta(minutes=buffer_min)
+        if st > w_end - timedelta(minutes=30) or st < w_start:
+            unscheduled.append({"event": e, "reason": "outside_window"})
+            continue
+        if arrive_by - timedelta(minutes=_travel_minutes(tr_home)) < w_start:
+            unscheduled.append({"event": e, "reason": "too_early"})
+            continue
+        sc = scoring.score(e, profile, prefs)
+        value = 10.0 + (sc[0] if sc else 0.0)  # polubione = wysoka wartość bazowa
+        cands.append({"e": e, "start": st, "end": min(en, w_end) if est else en, "est": est,
+                      "value": value, "price": e.get("price_min")})
+
+    cands.sort(key=lambda c: c["start"])
+
+    def feasible(prev: dict, nxt: dict) -> bool:
+        tr = _travel(prev["e"], nxt["e"], slow)
+        return prev["end"] + timedelta(minutes=_travel_minutes(tr) + buffer_min) <= nxt["start"]
+
+    def solve(items: list[dict]) -> list[dict]:
+        """Maksymalna wartość zbioru niekolidujących punktów (DP po czasie startu)."""
+        n = len(items)
+        best = [0.0] * n
+        prev_idx = [-1] * n
+        for i in range(n):
+            best[i] = items[i]["value"]
+            for j in range(i):
+                if feasible(items[j], items[i]) and best[j] + items[i]["value"] > best[i]:
+                    best[i], prev_idx[i] = best[j] + items[i]["value"], j
+        if not n:
+            return []
+        i = max(range(n), key=lambda k: best[k])
+        chain = []
+        while i != -1:
+            chain.append(items[i])
+            i = prev_idx[i]
+        return chain[::-1]
+
+    budget = profile.get("budget")
+    pool = list(cands)
+    chosen = solve(pool)
+    dropped_budget: list[dict] = []
+    while budget is not None and sum(c["price"] or 0 for c in chosen) > budget:
+        # Usuń najdroższy punkt (przy remisie: o najniższej wartości) i ułóż plan od nowa.
+        worst = max((c for c in chosen if c["price"]), key=lambda c: (c["price"], -c["value"]))
+        pool.remove(worst)
+        dropped_budget.append(worst)
+        chosen = solve(pool)
+
+    chosen_ids = {c["e"]["id"] for c in chosen}
+    for c in cands:
+        if c["e"]["id"] in chosen_ids:
+            continue
+        reason = "over_budget" if c in dropped_budget else "conflict"
+        conflict_with = None
+        if reason == "conflict":
+            for ch in chosen:
+                if not (feasible(ch, c) or feasible(c, ch)):
+                    conflict_with = ch["e"]["title"]
+                    break
+        unscheduled.append({"event": c["e"], "reason": reason, "conflict_with": conflict_with})
+
+    # ----- harmonogram z dojazdami i przerwami -----
+    items: list[dict] = []
+    pos = home_pt
+    clock = None
+    for c in chosen:
+        e = c["e"]
+        tr = _travel(pos, e, slow)
+        tmin = _travel_minutes(tr)
+        depart = c["start"] - timedelta(minutes=buffer_min + tmin)
+        if clock is not None:
+            gap = int((depart - clock).total_seconds() // 60)
+            if gap >= MIN_BREAK:
+                items.append(_break(clock, depart, gap))
+        items.append({
+            "type": "travel", "from": pos.get("name") or pos.get("venue_name") or pos.get("title"),
+            "to": e.get("venue_name") or e.get("title"),
+            "depart": _fmt(depart), "arrive": _fmt(depart + timedelta(minutes=tmin)),
+            "minutes": tmin, "mode": tr["mode"] if tr else None, "km": tr["km"] if tr else None,
+            "estimated": True, "unknown": tr is None,
+        })
+        a = scoring.annotate(e, profile)
+        items.append({"type": "event", "event": a, "start": _fmt(c["start"]), "end": _fmt(c["end"]),
+                      "end_estimated": c["est"]})
+        pos = {**e, "name": e.get("venue_name") or e.get("title")}
+        clock = c["end"]
+
+    if chosen and home_pt.get("lat") is not None:
+        tr = _travel(pos, home_pt, slow)
+        tmin = _travel_minutes(tr)
+        items.append({"type": "travel", "from": pos.get("name"), "to": home_pt.get("name"), "home": True,
+                      "depart": _fmt(clock), "arrive": _fmt(clock + timedelta(minutes=tmin)),
+                      "minutes": tmin, "mode": tr["mode"] if tr else None, "km": tr["km"] if tr else None,
+                      "estimated": True, "unknown": tr is None})
+
+    suggestions = _gap_suggestions(chosen, extra_pool or [], profile, prefs, home_pt, day, w_start, w_end,
+                                   slow, buffer_min, exclude_ids)
+
+    known = [c["price"] for c in chosen if c["price"] is not None]
+    unknown_cost = sum(1 for c in chosen if c["price"] is None)
+    total = sum(known)
+    return {
+        "kind": kind,
+        "date": day.isoformat(),
+        "window": {"from": _fmt(w_start), "to": _fmt(w_end)},
+        "items": items,
+        "event_count": len(chosen),
+        "unscheduled": [{"event": scoring.annotate(u["event"], profile), "reason": u["reason"],
+                         "conflict_with": u.get("conflict_with")} for u in unscheduled],
+        "suggestions": suggestions,
+        "cost": {"total_known": total, "unknown_count": unknown_cost, "budget": budget,
+                 # False = znane ceny już przekraczają budżet; None = nie wiadomo (brak budżetu albo brak cen w źródle)
+                 "within_budget": None if budget is None else (False if total > budget else (None if unknown_cost else True))},
+        "assumptions": {"buffer_min": buffer_min, "travel": "szacunek z odległości",
+                        "duration": "z godziny końca w źródle lub szacunek wg kategorii"},
+    }
+
+
+def _break(start: datetime, end: datetime, minutes: int) -> dict:
+    meal = False
+    for h, m in MEALS:
+        t = start.replace(hour=h, minute=m)
+        if start <= t <= end and minutes >= 45:
+            meal = True
+    return {"type": "break", "start": _fmt(start), "end": _fmt(end), "minutes": minutes, "meal": meal}
+
+
+def _gap_suggestions(chosen, pool, profile, prefs, home_pt, day, w_start, w_end, slow, buffer_min,
+                     exclude_ids, per_gap: int = 2, min_gap: int = 75) -> list[dict]:
+    """Dla każdej luki >= min_gap min: najlepiej ocenione nieoglądane wydarzenia, które się w niej zmieszczą."""
+    budget = profile.get("budget")
+    spent = sum(c["price"] or 0 for c in chosen)
+    # Luka = (punkt poprzedni, czas wolny od, punkt następny, czas, do którego trzeba wyjść)
+    bounds = [(home_pt, w_start)] + [(c["e"], c["end"]) for c in chosen]
+    nexts = [(c["e"], c["start"]) for c in chosen] + [(home_pt, w_end)]
+    out, used = [], set()
+    for (prev, free_from), (nxt, busy_from) in zip(bounds, nexts):
+        if (busy_from - free_from).total_seconds() / 60 < min_gap:
+            continue
+        found = []
+        for e in pool:
+            if e["id"] in exclude_ids or e["id"] in used or not e.get("start") or not scoring.occurs_on(e, day):
+                continue
+            sc = scoring.score(e, profile, prefs)
+            if sc is None:
+                continue
+            if budget is not None and (e.get("price_min") or 0) + spent > budget:
+                continue
+            st = _dt(e["start"])
+            en = _dt(e["end"]) if e.get("end") else st + timedelta(minutes=estimate_duration(e))
+            t_in = _travel_minutes(_travel(prev, e, slow))
+            t_out = _travel_minutes(_travel(e, nxt, slow)) if nxt is not home_pt else 0
+            if free_from + timedelta(minutes=t_in + buffer_min) > st:
+                continue
+            if en + timedelta(minutes=t_out + (buffer_min if nxt is not home_pt else 0)) > busy_from:
+                continue
+            found.append((sc[0], e))
+        found.sort(key=lambda x: -x[0])
+        for _, e in found[:per_gap]:
+            used.add(e["id"])
+            out.append({"gap": {"from": _fmt(free_from), "to": _fmt(busy_from)},
+                        "event": scoring.annotate(e, profile)})
+    return out

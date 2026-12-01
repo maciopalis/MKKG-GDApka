@@ -405,14 +405,111 @@ function drawMap() {
   setTimeout(() => { map.invalidateSize(); if (pts.length) map.fitBounds(pts, { padding: [30, 30], maxZoom: 15 }); }, 50);
 }
 
+// ---------- plan ----------
+const hm = (iso) => (iso ? iso.slice(11, 16) : "");
+state.planKind = "day";
+state.exclude = [];
+state.plan = null;
+
+async function renderPlan() {
+  const body = $("#plan-body");
+  body.innerHTML = `<div class="empty">…</div>`;
+  const p = await api(`/api/session/${state.sid}/plan`, { method: "POST", body: { kind: state.planKind, exclude_ids: state.exclude } });
+  state.plan = p;
+  if (!p.event_count && !p.unscheduled.length) {
+    body.innerHTML = `<div class="empty">${t("planEmpty")}</div>`;
+    return;
+  }
+  const c = p.cost;
+  const costLine = `${t("cost")}: <b>${c.total_known} zł</b> <span class="est">(${t("knownPrices")})</span>`
+    + (c.unknown_count ? ` · ${c.unknown_count} ${t("unknownPrices")}` : "")
+    + (c.budget != null ? ` · ${t("budget")} ${c.budget} zł: ${c.within_budget === true ? `<b class="ok">${t("inBudget")}</b>`
+      : c.within_budget === false ? `<b class="bad">${t("overBudget")}</b>` : `<b>${t("budgetUnknown")}</b>`}` : "");
+
+  let n = 0;
+  const rows = p.items.map((it) => {
+    if (it.type === "travel") {
+      const icon = it.mode === "pieszo" ? "🚶" : "🚋";
+      const how = it.mode ? `${it.mode === "pieszo" ? t("walk") : t("transit")} ~${it.minutes} ${t("minutes")}${it.km != null ? ` · ${it.km} km` : ""}` : `~${it.minutes} ${t("minutes")}`;
+      return `<li class="tl travel"><time>${hm(it.depart)}</time><div><span aria-hidden="true">${icon}</span> ${it.home ? t("travelHome") : t("travelTo")} <b>${esc(it.to || "—")}</b><br>
+        <span class="est">${how} (${t("estimated")})${it.unknown ? " – " + t("unknownTravel") : ""}</span></div></li>`;
+    }
+    if (it.type === "break") {
+      return `<li class="tl brk"><time>${hm(it.start)}</time><div>${it.meal ? "🍽 " + t("meal") : "☕ " + t("breakT")} · ${it.minutes} ${t("minutes")}</div></li>`;
+    }
+    n += 1;
+    const e = it.event;
+    return `<li class="tl ev"><time>${hm(it.start)}<small>–${hm(it.end)}${it.end_estimated ? "~" : ""}</small></time>
+      <div class="item"><h3><span class="num">${n}</span> ${esc(e.title)}</h3>${facts(e)}
+      ${it.end_estimated ? `<p class="est">~ ${t("endEst")}</p>` : ""}
+      <button type="button" class="btn ghost small" data-remove="${esc(e.id)}">✕ ${t("remove")}</button></div></li>`;
+  }).join("");
+
+  const sugg = p.suggestions.length ? `<h2 class="sec">${t("fitsGap")}</h2>` + p.suggestions.map((s) => `
+    <article class="item sugg"><p class="est">${hm(s.gap.from)}–${hm(s.gap.to)}</p><h3>${esc(s.event.title)}</h3>${facts(s.event)}
+    <button type="button" class="btn primary small" data-add="${esc(s.event.id)}">＋ ${t("add")}</button></article>`).join("") : "";
+
+  const nf = p.unscheduled.filter((u) => u.reason !== "other_day");
+  const notFit = nf.length ? `<details class="notfit"><summary>${t("notFit")} (${nf.length})</summary><ul>
+    ${nf.map((u) => `<li><b>${esc(u.event.title)}</b> – ${t("r_" + u.reason)}${u.conflict_with ? ` „${esc(u.conflict_with)}”` : ""}${u.reason === "no_time" ? ` · <a href="${esc(u.event.source_url)}" target="_blank" rel="noopener">${t("openSource")}</a>` : ""}</li>`).join("")}
+    </ul></details>` : "";
+
+  body.innerHTML = `<p class="context-line">${esc(p.date)} · ${hm(p.window.from)}–${hm(p.window.to)} · ${t("start")}: ${esc(state.profile.start.name || "—")}</p>
+    <p>${costLine}</p>
+    ${p.event_count ? `<ol class="timeline">${rows}</ol><div id="plan-map"></div>` : `<div class="empty">${t("planNone")}</div>`}
+    ${state.exclude.length ? `<button type="button" class="btn ghost small" id="plan-restore">${t("restore")}</button>` : ""}
+    ${sugg}${notFit}
+    <p class="est">${t("planNote")}</p>`;
+
+  body.querySelectorAll("[data-remove]").forEach((b) => b.addEventListener("click", () => {
+    state.exclude.push(b.dataset.remove); renderPlan().catch(onError);
+  }));
+  body.querySelectorAll("[data-add]").forEach((b) => b.addEventListener("click", async () => {
+    const r = await api(`/api/session/${state.sid}/swipe`, { method: "POST", body: { event_id: b.dataset.add, liked: true } });
+    $("#liked-count").textContent = r.liked_count;
+    renderPlan().catch(onError);
+  }));
+  const rs = $("#plan-restore");
+  if (rs) rs.addEventListener("click", () => { state.exclude = []; renderPlan().catch(onError); });
+  if (p.event_count) drawPlanMap(p);
+}
+
+let planMap = null;
+function drawPlanMap(p) {
+  const el = $("#plan-map");
+  if (!el || !window.L) return;
+  if (planMap) { planMap.remove(); planMap = null; }
+  planMap = L.map(el, { scrollWheelZoom: false }).setView([54.372, 18.638], 12);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(planMap);
+  const s = state.profile.start;
+  const pts = [];
+  if (s.lat) {
+    pts.push([s.lat, s.lon]);
+    L.circleMarker([s.lat, s.lon], { radius: 9, color: "#1a5fd0", fillOpacity: 0.9 }).bindPopup(`${t("start")}: ${esc(s.name)}`).addTo(planMap);
+  }
+  let n = 0;
+  p.items.filter((it) => it.type === "event").forEach((it) => {
+    n += 1;
+    const e = it.event;
+    if (e.lat == null) return;
+    pts.push([e.lat, e.lon]);
+    L.marker([e.lat, e.lon], { icon: L.divIcon({ className: "num-pin", html: String(n), iconSize: [30, 30] }) })
+      .bindPopup(`<b>${n}. ${esc(e.title)}</b><br>${hm(it.start)}–${hm(it.end)}`).addTo(planMap);
+  });
+  if (s.lat && pts.length > 1) pts.push([s.lat, s.lon]);
+  if (pts.length > 1) L.polyline(pts, { color: "#a3122a", weight: 4, dashArray: "6 8" }).addTo(planMap);
+  setTimeout(() => { planMap.invalidateSize(); if (pts.length) planMap.fitBounds(pts, { padding: [30, 30], maxZoom: 15 }); }, 50);
+}
+
 // ---------- nawigacja ----------
 function show(view) {
-  ["survey", "swipe", "liked"].forEach((v) => { $(`#view-${v}`).hidden = v !== view; });
+  ["survey", "swipe", "liked", "plan"].forEach((v) => { $(`#view-${v}`).hidden = v !== view; });
   $("#tabbar").hidden = view === "survey" && !state.sid;
   document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
   if (view === "survey") { state.step = 0; renderSurvey(); }
   if (view === "swipe") loadCards().catch(onError);
   if (view === "liked") renderLiked().catch(onError);
+  if (view === "plan") renderPlan().catch(onError);
   window.scrollTo(0, 0);
 }
 
@@ -452,17 +549,24 @@ async function init() {
   });
   document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => show(b.dataset.view)));
   $("#go-home").addEventListener("click", () => show(state.sid ? "swipe" : "survey"));
-  document.querySelectorAll(".seg-btn").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll("#plan-kind .seg-btn").forEach((b) => b.addEventListener("click", () => {
+    state.planKind = b.dataset.kind;
+    state.exclude = [];
+    document.querySelectorAll("#plan-kind .seg-btn").forEach((x) => x.classList.toggle("active", x === b));
+    renderPlan().catch(onError);
+  }));
+  document.querySelectorAll("#view-liked .seg-btn").forEach((b) => b.addEventListener("click", () => {
     mode = b.dataset.mode;
-    document.querySelectorAll(".seg-btn").forEach((x) => x.classList.toggle("active", x === b));
+    document.querySelectorAll("#view-liked .seg-btn").forEach((x) => x.classList.toggle("active", x === b));
     $("#liked-list").hidden = mode !== "list";
     $("#liked-map").hidden = mode !== "map";
     if (mode === "map") drawMap();
   }));
   $("#lang").addEventListener("change", (e) => {
     applyLang(e.target.value);
-    const visible = ["survey", "swipe", "liked"].find((v) => !$(`#view-${v}`).hidden);
-    if (visible === "survey") renderSurvey(); else if (visible === "swipe") renderDeck(); else renderLiked();
+    const visible = ["survey", "swipe", "liked", "plan"].find((v) => !$(`#view-${v}`).hidden);
+    if (visible === "survey") renderSurvey(); else if (visible === "swipe") renderDeck();
+    else if (visible === "plan") renderPlan().catch(onError); else renderLiked();
   });
   $("#toggle-big").addEventListener("click", () => {
     state.profile.simple_mode = !state.profile.simple_mode;

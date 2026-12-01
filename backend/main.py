@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from backend import geo, scoring
+from backend import geo, planner, scoring
 
 load_dotenv()
 ROOT = Path(__file__).resolve().parent.parent
@@ -190,6 +190,39 @@ def liked(sid: str):
     items = [scoring.annotate(EVENTS[eid], s["profile"]) for eid, v in s["swipes"].items() if v and eid in EVENTS]
     items.sort(key=lambda e: (e.get("start") or e.get("date_from") or "9999"))
     return {"events": items}
+
+
+class PlanIn(BaseModel):
+    kind: str = "day"  # day | evening
+    exclude_ids: list[str] = []
+
+
+@app.post("/api/session/{sid}/plan")
+def make_plan(sid: str, body: PlanIn):
+    """plan_day / plan_evening – harmonogram z polubionych: bez nakładania, z dojazdem i przerwami."""
+    if body.kind not in ("day", "evening"):
+        raise HTTPException(400, "kind musi być 'day' albo 'evening'")
+    s = _session(sid)
+    for eid in body.exclude_ids:
+        _event(eid)  # walidacja ID
+    liked_events = [EVENTS[eid] for eid, v in s["swipes"].items() if v and eid in EVENTS]
+    unseen = [e for eid, e in EVENTS.items() if eid not in s["swipes"]]
+    plan = planner.build_plan(liked_events, s["profile"], s["prefs"], kind=body.kind,
+                              exclude_ids=set(body.exclude_ids), extra_pool=unseen)
+    with _lock:
+        s["plan"] = {"kind": body.kind, "exclude_ids": body.exclude_ids}
+        _persist()
+    return plan
+
+
+@app.post("/api/plan_evening/{sid}")
+def plan_evening(sid: str):
+    return make_plan(sid, PlanIn(kind="evening"))
+
+
+@app.post("/api/plan_day/{sid}")
+def plan_day(sid: str):
+    return make_plan(sid, PlanIn(kind="day"))
 
 
 @app.get("/api/events/{eid}")
