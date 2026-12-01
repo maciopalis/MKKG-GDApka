@@ -72,6 +72,57 @@ main { max-width: 640px; margin: 0 auto; padding: 16px; }
 .field input, .field select {
   border: 2px solid var(--line); background: var(--card); border-radius: 12px; padding: 10px 12px; min-height: 48px;
 }
+
+.field select option { background: var(--card); color: var(--ink); }
+
+.time-pick { position: relative; }
+.tp-btn {
+  display: inline-flex; align-items: center; gap: 8px; min-width: 136px; min-height: 48px;
+  padding: 10px 14px; border: 2px solid var(--line); border-radius: 14px;
+  background: var(--card); color: var(--ink); cursor: pointer;
+  font-weight: 700; font-variant-numeric: tabular-nums; transition: border-color .15s, background .15s;
+}
+.tp-btn:hover { border-color: var(--brand); }
+.tp-btn[data-filled="false"] .tp-val { color: var(--muted); font-weight: 500; }
+.tp-btn[data-filled="true"], .time-pick.open .tp-btn { border-color: var(--brand); }
+.tp-caret { margin-left: auto; color: var(--muted); font-size: .85em; transition: transform .15s; }
+.time-pick.open .tp-caret { transform: rotate(180deg); color: var(--brand); }
+
+.tp-pop {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 500;
+  width: 196px; background: var(--card); color: var(--ink);
+  border: 2px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 12px 32px rgba(0,0,0,.22); overflow: hidden;
+}
+#t-to .tp-pop { right: 0; left: auto; }
+.tp-cols { display: grid; grid-template-columns: 1fr 1fr; }
+.tp-col + .tp-col { border-left: 1px solid var(--line); }
+.tp-head {
+  text-align: center; font-size: .75em; font-weight: 700; letter-spacing: .06em;
+  color: var(--muted); background: var(--chip); padding: 6px 0; border-bottom: 1px solid var(--line);
+}
+.tp-list {
+  position: relative; height: 220px; overflow-y: auto; overscroll-behavior: contain;
+  padding: 6px; display: flex; flex-direction: column; gap: 4px;
+  scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+}
+.tp-opt {
+  border: 0; border-radius: 10px; background: transparent; color: var(--ink);
+  padding: 8px 0; min-height: 38px; cursor: pointer;
+  font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.tp-opt:hover { background: var(--chip); }
+.tp-opt[aria-selected="true"] { background: var(--brand); color: #fff; font-weight: 800; }
+.tp-foot {
+  display: flex; border-top: 1px solid var(--line); background: var(--chip);
+}
+.tp-foot button {
+  flex: 1; border: 0; background: transparent; color: var(--ink);
+  min-height: 40px; cursor: pointer; font-weight: 800;
+}
+.tp-foot .tp-ok { color: var(--brand); border-left: 1px solid var(--line); }
+.tp-foot button:hover { background: var(--line); }
+
 .budget-custom { margin-top: 14px; }
 .budget-custom input { width: 140px; }
 .status { color: var(--muted); font-size: .9em; margin-top: 6px; min-height: 1.4em; }
