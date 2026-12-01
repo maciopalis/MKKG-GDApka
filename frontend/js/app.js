@@ -102,10 +102,16 @@ const STEPS = [
   () => {
     const b = state.profile.budget;
     const opts = [[0, "0 zł"], [20, `${t("upTo")} 20 zł`], [50, `${t("upTo")} 50 zł`], [100, `${t("upTo")} 100 zł`], [null, t("noLimit")]];
+    const custom = b != null && !opts.some(([v]) => v === b);
     return `<div class="step"><h1>${t("q4")}</h1><p class="hint">${t("q4h")}</p>
       <div class="chips" data-group="budget">
         ${opts.map(([v, l]) => chip(l, b === v, `data-val="${v}"`)).join("")}
       </div>
+      <label class="field budget-custom">${t("customAmount")}
+        <span class="row"><input id="budget-custom" type="number" min="0" max="10000" step="1" inputmode="numeric"
+          value="${custom ? esc(b) : ""}" placeholder="${t("customAmountPh")}" aria-describedby="budget-custom-hint"> zł</span>
+        <small id="budget-custom-hint" class="est">${t("customAmountHint")}</small>
+      </label>
       <h2>${t("discounts")}</h2>
       <div class="chips" data-group="discounts" data-multi="1">
         ${["student", "kmg", "senior"].map((k) => chip(t(k), state.profile.discounts.includes(k), `data-val="${k}"`)).join("")}
@@ -155,7 +161,11 @@ function bindStep() {
         $("#start-status").innerHTML = `${t("start")}: <b>${esc(d.name)}</b>`;
       }
       if (g === "interests") p.interests = toggle(p.interests, v);
-      if (g === "budget") p.budget = v === "null" ? null : Number(v);
+      if (g === "budget") {
+        p.budget = v === "null" ? null : Number(v);
+        const ci = $("#budget-custom");
+        if (ci) ci.value = "";
+      }
       if (g === "discounts") p.discounts = toggle(p.discounts, v);
       if (g === "needs") {
         if (v === "cane" || v === "wheelchair") p.needs.mobility = p.needs.mobility === v ? null : v;
@@ -173,6 +183,17 @@ function bindStep() {
       persist();
     });
   });
+  const bc = $("#budget-custom");
+  if (bc) bc.addEventListener("input", () => {
+    if (bc.value === "") return;
+    // Własna kwota (#6): liczba całkowita 0–10000 zł; zaznaczenie gotowych kwot znika.
+    const v = Math.min(10000, Math.max(0, Math.round(Number(bc.value))));
+    if (Number.isNaN(v)) return;
+    p.budget = v;
+    document.querySelectorAll('[data-group="budget"] .chip').forEach((c) => c.setAttribute("aria-pressed", "false"));
+    persist();
+  });
+  bc?.addEventListener("change", () => { if (bc.value !== "" && String(p.budget) !== bc.value) bc.value = p.budget; });
   const tf = $("#t-from"), tt = $("#t-to");
   [tf, tt].forEach((el) => el && el.addEventListener("change", () => {
     p.when.slot = "custom"; p.when.from = tf.value || "12:00"; p.when.to = tt.value || "20:00";
@@ -337,6 +358,9 @@ function renderDeck() {
   enableDrag(deck.firstElementChild);
 }
 
+state.pendingSwipe = Promise.resolve();
+state.undoable = 0; // ile swipe'ów z tej wizyty można cofnąć
+
 async function decide(liked) {
   const e = state.cards.shift();
   if (!e) return;
@@ -345,9 +369,54 @@ async function decide(liked) {
     el.style.transform = `translateX(${liked ? 120 : -120}%) rotate(${liked ? 12 : -12}deg)`;
     el.style.opacity = "0";
   }
-  api(`/api/session/${state.sid}/swipe`, { method: "POST", body: { event_id: e.id, liked } })
-    .then((r) => { $("#liked-count").textContent = r.liked_count; if (state.cards.length < 3) loadCards(); });
+  state.pendingSwipe = api(`/api/session/${state.sid}/swipe`, { method: "POST", body: { event_id: e.id, liked } })
+    .then((r) => { $("#liked-count").textContent = r.liked_count; if (state.cards.length < 3) loadCards(); })
+    .catch(onError);
+  state.undoable += 1;
+  $("#btn-undo").hidden = false;
   setTimeout(renderDeck, 220);
+}
+
+// #15: cofnij ostatni swipe – karta wraca na wierzch talii, ranking zapomina ten swipe.
+async function undoSwipe() {
+  if (!state.undoable) return;
+  await state.pendingSwipe; // najpierw musi dojść poprzedni swipe, inaczej cofnęlibyśmy wcześniejszy
+  try {
+    const r = await api(`/api/session/${state.sid}/undo`, { method: "POST" });
+    state.undoable -= 1;
+    $("#liked-count").textContent = r.liked_count;
+    if (r.event) {
+      state.cards = [r.event, ...state.cards.filter((c) => c.id !== r.event.id)];
+      renderDeck();
+    }
+  } catch (err) {
+    if (!String(err).startsWith("Error: 409")) throw err;
+    state.undoable = 0;
+  }
+  $("#btn-undo").hidden = !state.undoable;
+}
+
+// #15: „Zacznij od nowa” – dwa kliknięcia (bez okienka systemowego), profil zostaje.
+let restartArmed = false;
+async function restart() {
+  const btn = $("#btn-restart");
+  if (!restartArmed) {
+    restartArmed = true;
+    btn.textContent = t("restartConfirm");
+    btn.classList.add("danger");
+    setTimeout(() => { restartArmed = false; btn.textContent = t("restart"); btn.classList.remove("danger"); }, 5000);
+    return;
+  }
+  restartArmed = false;
+  await api(`/api/session/${state.sid}/reset_swipes`, { method: "POST" });
+  state.undoable = 0;
+  state.plan = null;
+  state.planKind = null;
+  $("#btn-undo").hidden = true;
+  $("#liked-count").textContent = "0";
+  btn.textContent = t("restart");
+  btn.classList.remove("danger");
+  $("#restart-status").textContent = t("restartDone");
 }
 
 function enableDrag(card) {
@@ -434,15 +503,18 @@ async function renderPlan(given = null, feedback = "") {
     if (it.type === "travel") {
       const icon = it.mode === "pieszo" ? "🚶" : "🚋";
       const how = it.mode ? `${it.mode === "pieszo" ? t("walk") : t("transit")} ~${it.minutes} ${t("minutes")}${it.km != null ? ` · ${it.km} km` : ""}` : `~${it.minutes} ${t("minutes")}`;
-      return `<li class="tl travel"><time>${hm(it.depart)}</time><div><span aria-hidden="true">${icon}</span> ${it.home ? t("travelHome") : t("travelTo")} <b>${esc(it.to || "—")}</b><br>
-        <span class="est">${how} (${t("estimated")})${it.unknown ? " – " + t("unknownTravel") : ""}</span></div></li>`;
+      const leave = `<span class="leave">${t("leaveAt")} ${hm(it.depart)}</span>`;
+      const home = it.home ? ` <span class="home-by">· ${t("homeBy")} ${hm(it.arrive)}</span>` : "";
+      return `<li class="tl travel"><time>${hm(it.depart)}</time><div>${leave}${home}<br>
+        <span aria-hidden="true">${icon}</span> ${it.home ? t("travelHome") : t("travelTo")} <b>${esc(it.to || "—")}</b><br>
+        <span class="est">${how} (${t("noTimetable")})${it.unknown ? " – " + t("unknownTravel") : ""}</span></div></li>`;
     }
     if (it.type === "break") {
       return `<li class="tl brk"><time>${hm(it.start)}</time><div>${it.meal ? "🍽 " + t("meal") : "☕ " + t("breakT")} · ${it.minutes} ${t("minutes")}</div></li>`;
     }
     n += 1;
     const e = it.event;
-    return `<li class="tl ev"><time>${hm(it.start)}<small>–${hm(it.end)}${it.end_estimated ? "~" : ""}</small></time>
+    return `<li class="tl ev"><time class="ev-time">${hm(it.start)}<small>– ${it.end_estimated ? "ok. " : ""}${hm(it.end)}</small></time>
       <div class="item"><h3><span class="num">${n}</span> ${esc(e.title)}</h3>${facts(e)}
       ${it.end_estimated ? `<p class="est">~ ${t("endEst")}</p>` : ""}
       <div class="row"><button type="button" class="btn ghost small" data-op="replace" data-target="${n}">⇄ ${t("replace")}</button>
@@ -455,7 +527,7 @@ async function renderPlan(given = null, feedback = "") {
 
   const nf = p.unscheduled.filter((u) => u.reason !== "other_day");
   const notFit = nf.length ? `<details class="notfit"><summary>${t("notFit")} (${nf.length})</summary><ul>
-    ${nf.map((u) => `<li><b>${esc(u.event.title)}</b> – ${t("r_" + u.reason)}${u.conflict_with ? ` „${esc(u.conflict_with)}”` : ""}${u.reason === "no_time" ? ` · <a href="${esc(u.event.source_url)}" target="_blank" rel="noopener">${t("openSource")}</a>` : ""}</li>`).join("")}
+    ${nf.map((u) => `<li><b>${esc(u.event.title)}</b> – ${t("r_" + u.reason)}${u.ends_at ? ` (~${hm(u.ends_at)})` : ""}${u.conflict_with ? ` „${esc(u.conflict_with)}”` : ""}${u.reason === "no_time" ? ` · <a href="${esc(u.event.source_url)}" target="_blank" rel="noopener">${t("openSource")}</a>` : ""}</li>`).join("")}
     </ul></details>` : "";
 
   const o = p.state.overrides || {};
@@ -467,7 +539,10 @@ async function renderPlan(given = null, feedback = "") {
     ...p.state.excluded.map((x) => `✕ ${x.title}`),
   ].filter(Boolean);
 
-  body.innerHTML = `<p class="context-line">${esc(p.date)} · ${hm(p.window.from)}–${hm(p.window.to)} · ${t("start")}: ${esc(state.profile.start.name || "—")}</p>
+  const loc = { pl: "pl-PL", uk: "uk-UA", en: "en-GB" }[getLang()];
+  const dayName = new Date(`${p.date}T12:00:00`).toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long" });
+  body.innerHTML = `<header class="plan-head"><h2>${esc(dayName.charAt(0).toUpperCase() + dayName.slice(1))}</h2>
+    <p>${hm(p.window.from)}–${hm(p.window.to)} · ${t("start")}: ${esc(state.profile.start.name || "—")}</p></header>
     <form id="cmd-form" class="cmd" autocomplete="off">
       <label for="cmd" class="cmd-label">${t("cmdLabel")}</label>
       <div class="row"><input id="cmd" placeholder="${esc(t("cmdPlaceholder"))}"><button class="btn primary small" type="submit">${t("cmdGo")}</button></div>
@@ -553,7 +628,12 @@ function show(view) {
   ["survey", "swipe", "liked", "plan"].forEach((v) => { $(`#view-${v}`).hidden = v !== view; });
   $("#tabbar").hidden = view === "survey" && !state.sid;
   document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
-  if (view === "survey") { state.step = 0; renderSurvey(); }
+  if (view === "survey") {
+    state.step = 0;
+    renderSurvey();
+    $("#restart-box").hidden = !state.sid;
+    $("#restart-status").textContent = "";
+  }
   if (view === "swipe") loadCards().catch(onError);
   if (view === "liked") renderLiked().catch(onError);
   if (view === "plan") renderPlan().catch(onError);
@@ -599,7 +679,10 @@ async function init() {
     if ($("#view-swipe").hidden) return;
     if (e.key === "ArrowRight") decide(true);
     if (e.key === "ArrowLeft") decide(false);
+    if (e.key === "Backspace" || (e.key.toLowerCase() === "z" && (e.ctrlKey || e.metaKey))) { e.preventDefault(); undoSwipe().catch(onError); }
   });
+  $("#btn-undo").addEventListener("click", () => undoSwipe().catch(onError));
+  $("#btn-restart").addEventListener("click", () => restart().catch(onError));
   document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => show(b.dataset.view)));
   $("#go-home").addEventListener("click", () => show(state.sid ? "swipe" : "survey"));
   document.querySelectorAll("#plan-kind .seg-btn").forEach((b) => b.addEventListener("click", () => {

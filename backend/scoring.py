@@ -139,11 +139,16 @@ def score(e: dict, profile: dict, prefs: dict) -> tuple[float, list[str]] | None
     return s, reasons
 
 
-def learn(prefs: dict, e: dict, liked: bool) -> None:
+def learn(prefs: dict, e: dict, liked: bool, delta: int = 1) -> None:
+    """Aktualizuje preferencje po swipe. delta=-1 cofa wcześniejszy swipe (#15)."""
     bucket = "like" if liked else "dislike"
-    for k in interests_of(e):
-        prefs.setdefault(bucket, {})[k] = prefs.get(bucket, {}).get(k, 0) + 1
+    keys = [(bucket, k) for k in interests_of(e)]
     cat = (e.get("category") or "").lower()
     if cat:
-        b2 = bucket + "_cat"
-        prefs.setdefault(b2, {})[cat] = prefs.get(b2, {}).get(cat, 0) + 1
+        keys.append((bucket + "_cat", cat))
+    for b, k in keys:
+        value = prefs.get(b, {}).get(k, 0) + delta
+        if value > 0:
+            prefs.setdefault(b, {})[k] = value
+        else:
+            prefs.get(b, {}).pop(k, None)
