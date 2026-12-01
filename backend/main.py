@@ -9,6 +9,7 @@ import itertools
 import json
 import os
 import re
+import secrets
 import threading
 import time
 import uuid
@@ -324,6 +325,7 @@ def swipe(sid: str, body: SwipeIn):
         out["price"] = scoring.price_for(e, s["profile"])
         out["budget"] = _budget_status(s)
         out["conflicts"] = _conflicts(s, e)
+        out["matches"] = [{"nickname": n} for n in _friends_liking(s, e["id"])]  # #9: znajomy też chce iść
         if e.get("start"):
             st = planner._dt(e["start"])
             en = planner._dt(e["end"]) if e.get("end") else st + timedelta(minutes=planner.estimate_duration(e))
@@ -489,10 +491,87 @@ def liked(sid: str):
             if selected and eid in EVENTS:
                 item = scoring.annotate(EVENTS[eid], s["profile"])
                 item["visit_date"] = _liked_visit_date(s, item)
+                item["friends_too"] = _friends_liking(s, eid)
                 items.append(item)
     items.sort(key=lambda e: e.get("start") or e.get("visit_date")
                or (e.get("date_from") if not scoring.flexible_visit(e) else None) or "9999")
     return {"events": items}
+
+
+# ---------- #9: znajomi – zaproszenie kodem i „match”, gdy obie osoby chcą iść na to samo ----------
+# Znajomy widzi tylko pseudonim i wspólne wybrane wydarzenia; ID sesji nigdy nie wychodzi poza właściciela
+# (działa jak hasło), dlatego zaproszenie ma osobny kod.
+
+_INVITE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # bez 0/O i 1/I – łatwiej przepisać
+
+
+def _friends_liking(s: dict, eid: str) -> list[Optional[str]]:
+    """Pseudonimy znajomych, którzy też wybrali to wydarzenie (None = bez pseudonimu)."""
+    return [SESSIONS[f].get("nickname") for f in s.get("friends", [])
+            if f in SESSIONS and SESSIONS[f]["swipes"].get(eid)]
+
+
+class NicknameIn(BaseModel):
+    nickname: Optional[str] = None
+
+
+class FriendIn(BaseModel):
+    code: str
+
+
+@app.put("/api/session/{sid}/nickname")
+def set_nickname(sid: str, body: NicknameIn):
+    s = _session(sid)
+    with _lock:
+        s["nickname"] = (body.nickname or "").strip()[:20] or None
+        _persist()
+    return {"nickname": s["nickname"]}
+
+
+@app.get("/api/session/{sid}/invite")
+def invite(sid: str):
+    s = _session(sid)
+    with _lock:
+        if not s.get("invite"):
+            used = {v.get("invite") for v in SESSIONS.values()}
+            code = None
+            while not code or code in used:
+                code = "".join(secrets.choice(_INVITE_ALPHABET) for _ in range(6))
+            s["invite"] = code
+            _persist()
+    return {"code": s["invite"]}
+
+
+@app.post("/api/session/{sid}/friends")
+def add_friend(sid: str, body: FriendIn):
+    s = _session(sid)
+    code = body.code.strip().upper()
+    other = next((k for k, v in SESSIONS.items() if code and v.get("invite") == code), None)
+    if not other:
+        raise HTTPException(404, "Nieznany kod zaproszenia")
+    if other == sid:
+        raise HTTPException(400, "To Twój własny kod zaproszenia")
+    with _lock:
+        for a, b in ((sid, other), (other, sid)):
+            fr = SESSIONS[a].setdefault("friends", [])
+            if b not in fr:
+                fr.append(b)
+        _persist()
+    return {"ok": True, "friend": SESSIONS[other].get("nickname")}
+
+
+@app.get("/api/session/{sid}/friends")
+def friends(sid: str):
+    s = _session(sid)
+    mine = {k for k, v in s["swipes"].items() if v}
+    out = []
+    for f in s.get("friends", []):
+        o = SESSIONS.get(f)
+        if o:
+            common = [eid for eid, v in o["swipes"].items() if v and eid in mine and eid in EVENTS]
+            out.append({"nickname": o.get("nickname"),
+                        "common": [{"id": eid, "title": EVENTS[eid]["title"]} for eid in common]})
+    return {"nickname": s.get("nickname"), "friends": out}
 
 
 # ---------- kalendarz: wybrane wydarzenia jako plik .ics (Google / Apple / Outlook) ----------

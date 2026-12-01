@@ -391,7 +391,7 @@ async function saveSession() {
   const p = state.profile;
   state.planDate = null; // horyzont mógł się zmienić
   p.lang = getLang();
-  const { age, gender, ...sessionProfile } = p;
+  const { age, gender, nickname, ...sessionProfile } = p;
   const body = { ...sessionProfile, when: resolveWhen(p.when) };
   if (!p.start.lat) {
     const c = state.meta.districts.find((d) => d.name === "Śródmieście") || state.meta.districts[0];
@@ -409,6 +409,82 @@ async function saveSession() {
     setLikedCount(0);
   }
   persist();
+  await joinPendingFriend();
+}
+
+// ---------- #9 znajomi: zaproszenie linkiem / kodem i „match”, gdy obie osoby chcą iść ----------
+const friendName = (n) => esc(n || t("friendAnon"));
+
+async function joinFriend(code) {
+  try {
+    const r = await api(`/api/session/${state.sid}/friends`, { method: "POST", body: { code } });
+    toast(`👥 ${t("joinedFriend")} <b>${friendName(r.friend)}</b>`, "ok", 5000, null, "friend");
+    return true;
+  } catch (error) {
+    toast(`⚠️ ${t("joinBad")}`, "bad", 5000, null, "friend");
+    return false;
+  }
+}
+
+async function joinPendingFriend() {
+  const code = new URLSearchParams(location.search).get("friend");
+  if (!code || !state.sid) return;
+  history.replaceState(null, "", location.pathname);  // kod tylko raz
+  await joinFriend(code);
+}
+
+function showMatch(e, matches) {
+  let dlg = $("#match-dlg");
+  if (!dlg) {
+    dlg = document.createElement("dialog");
+    dlg.id = "match-dlg";
+    dlg.className = "budget-dlg match-dlg";
+    dlg.setAttribute("aria-labelledby", "match-title");
+    document.body.append(dlg);
+  }
+  const who = matches.map((m) => friendName(m.nickname)).join(", ");
+  dlg.innerHTML = `<form method="dialog" class="dlg">
+    <div class="match-heart" aria-hidden="true">💘</div>
+    <h2 id="match-title">${t("matchTitle")}</h2>
+    <p>${t("matchText").replace("{who}", `<b>${who}</b>`)}</p>
+    <p class="match-event"><b>${esc(e.title)}</b></p>
+    <div class="row"><button class="btn primary" value="plan">${t("matchPlan")}</button>
+      <button class="btn ghost" value="ok">${t("matchOk")}</button></div></form>`;
+  dlg.onclose = () => { if (dlg.returnValue === "plan") show("plan"); };
+  dlg.showModal();
+}
+
+async function renderFriends(box) {
+  const r = await api(`/api/session/${state.sid}/friends`);
+  box.innerHTML = `
+    <label class="field">${t("nickLabel")}
+      <input id="f-nick" maxlength="20" value="${esc(r.nickname || "")}" placeholder="${t("nickPh")}"></label>
+    <div class="row"><button type="button" class="btn primary" id="f-invite">👥 ${t("inviteBtn")}</button></div>
+    <p class="est" id="f-link"></p>
+    <form class="row" id="f-join"><input id="f-code" maxlength="6" placeholder="${t("codePh")}" aria-label="${t("codePh")}" autocapitalize="characters">
+      <button class="btn ghost small">${t("joinBtn")}</button></form>
+    <ul class="friends-list">${r.friends.length ? r.friends.map((f) => `<li><b>${friendName(f.nickname)}</b>
+      <div class="est">${f.common.length ? `💘 ${t("commonLabel")}: ${f.common.map((c) => esc(c.title)).join(", ")}` : t("commonNone")}</div></li>`).join("")
+      : `<li class="est">${t("friendsNone")}</li>`}</ul>
+    <p class="est">🔒 ${t("friendsPrivacy")}</p>`;
+  $("#f-nick").addEventListener("change", async (ev) => {
+    const v = ev.target.value.trim();
+    state.profile.nickname = v;
+    persist();
+    await api(`/api/session/${state.sid}/nickname`, { method: "PUT", body: { nickname: v } }).catch(onError);
+  });
+  $("#f-invite").addEventListener("click", async () => {
+    const { code } = await api(`/api/session/${state.sid}/invite`);
+    const url = `${location.origin}${location.pathname}?friend=${code}`;
+    $("#f-link").innerHTML = `${t("yourCode")}: <b>${esc(code)}</b> · <a href="${esc(url)}">${esc(url)}</a>`;
+    if (navigator.share) navigator.share({ title: "GDApka", text: t("inviteText"), url }).catch(() => {});
+    else navigator.clipboard?.writeText(url).then(() => toast(`📋 ${t("inviteCopied")}`, "ok", 3000, null, "friend")).catch(() => {});
+  });
+  $("#f-join").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const code = $("#f-code").value.trim();
+    if (code && await joinFriend(code)) renderFriends(box).catch(onError);
+  });
 }
 
 async function finishSurvey() {
@@ -680,6 +756,7 @@ function toast(html, kind = "info", ms = 5000, action = null, key = null) {
 }
 
 async function afterLike(e, r) {
+  if (r.matches?.length) showMatch(e, r.matches);
   announceVisit(e, r.visit_date);
   const p = r.price || {};
   let b = r.budget || {};
@@ -1266,7 +1343,7 @@ function renderLikedView() {
   const groups = savedGroups(likedViewEvents());
   list.innerHTML = groups.length
     ? groups.map(([day, events]) => `${likedDay === null ? `<h2 class="liked-day">${esc(savedDateLabel(day))}</h2>` : ""}
-      ${events.map((e) => `<article class="item"><h3>${esc(e.title)}</h3>${facts(e, { showVisit: true })}
+      ${events.map((e) => `<article class="item"><h3>${esc(e.title)}</h3>${e.friends_too?.length ? `<p class="friends-too">👥 ${e.friends_too.map(friendName).join(", ")} ${t("tooGoing")}</p>` : ""}${facts(e, { showVisit: true })}
         ${canEditVisit(e) ? `<button type="button" class="btn ghost small" data-visit-id="${esc(e.id)}">${t("visitChange")}</button>` : ""}</article>`).join("")}`).join("")
     : `<div class="empty">${esc(savedEmptyMessage(likedDay === null ? "emptyLiked" : "savedDayEmpty"))}</div>`;
   if (mode === "map") drawMap();
@@ -1816,6 +1893,8 @@ async function renderProfile(fresh = false) {
         <button type="button" class="btn ghost small" data-step="${step}" aria-label="${t("edit")}: ${t(key)}">${t("edit")}</button>
       </li>`).join("")}
     </ul>
+    <h2 class="sec">👥 ${t("friendsTitle")}</h2>
+    <div class="friends-box" id="friends-box"></div>
     <h2 class="sec">♥ ${t("myPicks")} <span class="count">${events.length}</span></h2>
     ${events.length ? `<ul class="picks">${events.map((e) => `<li>
         <div><b>${esc(e.title)}</b><div class="est">${flexibleVisit(e) ? esc(visitWhen(e)) : fmtWhen(e)}${e.venue_name ? " · " + esc(e.venue_name) : ""}</div>
@@ -1833,6 +1912,7 @@ async function renderProfile(fresh = false) {
   }));
   const plan = $("#p-plan");
   if (plan) plan.addEventListener("click", () => show("plan"));
+  renderFriends($("#friends-box")).catch(onError);
 }
 
 // ---------- nawigacja ----------
@@ -1921,6 +2001,7 @@ async function init() {
   $("#toggle-big").setAttribute("aria-pressed", String(big));
 
   state.meta = await api("/api/meta");
+  joinPendingFriend().catch(onError);
   $("#foot").innerHTML = `${t("data")}: ${state.meta.sources.map(esc).join(", ")} · ${state.meta.events} · ${esc((state.meta.generated_at || "").slice(0, 16).replace("T", " "))}`;
 
   const next = $("#btn-next");

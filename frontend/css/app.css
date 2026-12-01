@@ -1159,3 +1159,17 @@ body[data-view="welcome"] .voice-fab { bottom: 44px; } /* nad podpisem zdjęć *
 .ev-pin.num span { color: #fff; font-weight: 800; font-size: 15px; }
 .leaflet-tooltip.home-tip { font-weight: 700; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ev-pin.home { background: #3a3220; } }
+
+/* #9 znajomi – podstawowy wygląd, do dopracowania przez zespół UI */
+.friends-box { display: grid; gap: 10px; margin-bottom: 18px; }
+.friends-box .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.friends-box #f-code { text-transform: uppercase; max-width: 12ch; }
+.friends-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.friends-too { margin: 2px 0 6px; font-weight: 600; }
+.match-dlg { text-align: center; }
+.match-dlg .dlg { padding: 24px; }
+.match-dlg .row { display: flex; gap: 8px; justify-content: center; }
+.match-heart { font-size: 4rem; line-height: 1; }
+.match-dlg[open] .match-heart { animation: matchPop .6s cubic-bezier(.2,.9,.3,1.4); }
+@keyframes matchPop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .match-dlg[open] .match-heart { animation: none; } }

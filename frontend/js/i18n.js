@@ -107,7 +107,7 @@ export const STR = {
     usePlanB: "Zamień na Plan B", planBNone: "Brak wolnych wydarzeń pod dachem w tej luce czasowej.",
     w_clear: "bezchmurnie", w_partly: "częściowe zachmurzenie", w_cloudy: "pochmurno",
     w_fog: "mgła", w_drizzle: "mżawka", w_rain: "deszcz", w_snow: "śnieg", w_storm: "burza", w_unknown: "brak danych",
-    kept_near: "Nic nie pasuje z dojazdem do {v} min – plan bez zmian.", kept_cheaper: "Nie da się ułożyć planu za maks. {v} zł – plan bez zmian.", kept_free: "Żadne darmowe wydarzenie się nie mieści – plan bez zmian.",
+    kept_near: "Nic nie pasuje z dojazdem do {v} min – plan bez zmian.", kept_cheaper: "Nie da się ułożyć planu za maks. {v} zł – plan bez zmian.", kept_free: "Żadne darmowe wydarzenie się nie mieści – plan bez zmian.", friendsTitle: "Znajomi", nickLabel: "Twoje imię lub pseudonim (zobaczy je tylko znajomy)", nickPh: "np. Kuba", inviteBtn: "Zaproś znajomego", inviteText: "Wybierz ze mną, gdzie wyjść w Gdańsku!", inviteCopied: "Link do zaproszenia skopiowany", yourCode: "Twój kod", codePh: "Kod od znajomego", joinBtn: "Dołącz", joinedFriend: "Połączono ze znajomym:", joinBad: "Nie znaleziono takiego kodu zaproszenia.", friendsNone: "Nikogo jeszcze nie zaprosiłeś.", commonLabel: "chcecie iść na", commonNone: "na razie bez wspólnych wydarzeń", friendsPrivacy: "Znajomy widzi tylko Twój pseudonim i wydarzenia, które wybraliście oboje.", friendAnon: "Znajomy", matchTitle: "Match!", matchText: "Ty i {who} chcecie tu iść:", matchPlan: "Pokaż plan", matchOk: "Super", tooGoing: "też chce iść",
   },
   uk: {
     v_muted: "Мікрофон вимкнено – утримуйте, щоб говорити.", v_holding: "Говоріть… відпустіть – і я відповім.", v_thinking: "Думаю…",
@@ -216,7 +216,7 @@ export const STR = {
     usePlanB: "Замінити на План B", planBNone: "Немає вільних подій у приміщенні в цей час.",
     w_clear: "ясно", w_partly: "мінлива хмарність", w_cloudy: "хмарно",
     w_fog: "туман", w_drizzle: "мряка", w_rain: "дощ", w_snow: "сніг", w_storm: "гроза", w_unknown: "немає даних",
-    kept_near: "Нічого не підходить з дорогою до {v} хв – план без змін.", kept_cheaper: "Не вдається скласти план до {v} зл – план без змін.", kept_free: "Жодна безкоштовна подія не вміщується – план без змін.",
+    kept_near: "Нічого не підходить з дорогою до {v} хв – план без змін.", kept_cheaper: "Не вдається скласти план до {v} зл – план без змін.", kept_free: "Жодна безкоштовна подія не вміщується – план без змін.", friendsTitle: "Друзі", nickLabel: "Ваше ім’я або псевдонім (побачить лише друг)", nickPh: "напр. Оля", inviteBtn: "Запросити друга", inviteText: "Оберімо разом, куди піти в Гданську!", inviteCopied: "Посилання-запрошення скопійовано", yourCode: "Ваш код", codePh: "Код від друга", joinBtn: "Приєднатися", joinedFriend: "З’єднано з другом:", joinBad: "Такого коду запрошення не знайдено.", friendsNone: "Ви ще нікого не запросили.", commonLabel: "хочете піти на", commonNone: "поки що без спільних подій", friendsPrivacy: "Друг бачить лише ваш псевдонім і події, які обрали ви обоє.", friendAnon: "Друг", matchTitle: "Збіг!", matchText: "Ви і {who} хочете сюди піти:", matchPlan: "Показати план", matchOk: "Чудово", tooGoing: "теж хоче піти",
   },
   en: {
     v_muted: "Microphone off – hold to talk.", v_holding: "Talk… release and I'll answer.", v_thinking: "Thinking…",
@@ -325,7 +325,7 @@ export const STR = {
     usePlanB: "Switch to Plan B", planBNone: "No indoor events fit this time slot.",
     w_clear: "clear", w_partly: "partly cloudy", w_cloudy: "cloudy",
     w_fog: "fog", w_drizzle: "drizzle", w_rain: "rain", w_snow: "snow", w_storm: "storm", w_unknown: "no data",
-    kept_near: "Nothing fits within {v} min of travel – plan unchanged.", kept_cheaper: "No plan fits within {v} zł – plan unchanged.", kept_free: "No free event fits – plan unchanged.",
+    kept_near: "Nothing fits within {v} min of travel – plan unchanged.", kept_cheaper: "No plan fits within {v} zł – plan unchanged.", kept_free: "No free event fits – plan unchanged.", friendsTitle: "Friends", nickLabel: "Your name or nickname (only your friend sees it)", nickPh: "e.g. Kuba", inviteBtn: "Invite a friend", inviteText: "Help me pick where to go in Gdańsk!", inviteCopied: "Invite link copied", yourCode: "Your code", codePh: "Code from a friend", joinBtn: "Join", joinedFriend: "Connected with friend:", joinBad: "No such invite code.", friendsNone: "You have not invited anyone yet.", commonLabel: "you both want to go to", commonNone: "no shared events yet", friendsPrivacy: "Your friend only sees your nickname and the events you both picked.", friendAnon: "Friend", matchTitle: "It's a match!", matchText: "You and {who} want to go here:", matchPlan: "Show plan", matchOk: "Great", tooGoing: "wants to go too",
   },
 };
 
