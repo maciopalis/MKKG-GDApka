@@ -1,7 +1,6 @@
 // Teksty interfejsu w PL / UA / EN. Treść wydarzeń pozostaje w języku źródła.
 export const STR = {
   pl: {
-    insteadYouCan: "Zamiast tego możesz:", pickInstead: "Wybierz to", makePlanLiked: "Ułóż plan z polubionych", startBack: "Start i powrót", lgGo: "przejazd", lgBack: "powrót", lgWalk: "dojście / szacunek", noStartOnMap: "Ustaw punkt startu w profilu, żeby zobaczyć dojazd i powrót na mapie.",
     details: "Szczegóły", priceNoData: "cena: brak danych", fromPrice: "od",
     pricePrefQ: "Jakie wydarzenia?", howMuch: "Ile możesz wydać?", ppAny: "Wszystkie", ppFree: "🎉 Za darmo", ppPaid: "🎟 Płatne",
     conflictTitle: "Nie zdążysz na wszystko", conflictLead: "Wybrane właśnie:", keepNew: "Zostaw nowe", keepOld: "Zostaw wcześniejsze",
@@ -77,9 +76,9 @@ export const STR = {
     acc_elevator_yes: "Winda", acc_elevator_no: "Brak windy", acc_elevator_name: "winda",
     acc_toilet_yes: "Toaleta (wózek)", acc_toilet_no: "Brak dostępnej toalety", acc_toilet_name: "toaleta",
     acc_induction_loop_yes: "Pętla indukcyjna", acc_induction_loop_no: "Brak pętli", acc_induction_loop_name: "pętla indukcyjna",
+    insteadYouCan: "Zamiast tego możesz:", pickInstead: "Wybierz to", makePlanLiked: "Ułóż plan z polubionych", startBack: "Start i powrót", lgGo: "przejazd", lgBack: "powrót", lgWalk: "dojście / szacunek", noStartOnMap: "Ustaw punkt startu w profilu, żeby zobaczyć dojazd i powrót na mapie.",
   },
   uk: {
-    insteadYouCan: "Замість цього можете:", pickInstead: "Обрати це", makePlanLiked: "Скласти план з обраного", startBack: "Старт і повернення", lgGo: "поїздка", lgBack: "повернення", lgWalk: "пішки / орієнтовно", noStartOnMap: "Вкажіть точку старту в профілі, щоб побачити дорогу на мапі.",
     details: "Деталі", priceNoData: "ціна: немає даних", fromPrice: "від",
     pricePrefQ: "Які події?", howMuch: "Скільки можете витратити?", ppAny: "Усі", ppFree: "🎉 Безкоштовні", ppPaid: "🎟 Платні",
     conflictTitle: "Не встигнете на все", conflictLead: "Щойно обрано:", keepNew: "Залишити нове", keepOld: "Залишити попереднє",
@@ -155,9 +154,9 @@ export const STR = {
     acc_elevator_yes: "Ліфт", acc_elevator_no: "Немає ліфта", acc_elevator_name: "ліфт",
     acc_toilet_yes: "Туалет (візок)", acc_toilet_no: "Немає доступного туалету", acc_toilet_name: "туалет",
     acc_induction_loop_yes: "Індукційна петля", acc_induction_loop_no: "Немає петлі", acc_induction_loop_name: "індукційна петля",
+    insteadYouCan: "Замість цього можете:", pickInstead: "Обрати це", makePlanLiked: "Скласти план з обраного", startBack: "Старт і повернення", lgGo: "поїздка", lgBack: "повернення", lgWalk: "пішки / орієнтовно", noStartOnMap: "Вкажіть точку старту в профілі, щоб побачити дорогу на мапі.",
   },
   en: {
-    insteadYouCan: "Instead you could:", pickInstead: "Pick this", makePlanLiked: "Make a plan from your picks", startBack: "Start & return", lgGo: "ride", lgBack: "way back", lgWalk: "walk / estimate", noStartOnMap: "Set a starting point in your profile to see the route on the map.",
     details: "Details", priceNoData: "price: no data", fromPrice: "from",
     pricePrefQ: "Which events?", howMuch: "How much can you spend?", ppAny: "All", ppFree: "🎉 Free", ppPaid: "🎟 Paid",
     conflictTitle: "You can't make it to everything", conflictLead: "Just picked:", keepNew: "Keep the new one", keepOld: "Keep the earlier pick",
@@ -233,6 +232,7 @@ export const STR = {
     acc_elevator_yes: "Lift", acc_elevator_no: "No lift", acc_elevator_name: "lift",
     acc_toilet_yes: "Accessible toilet", acc_toilet_no: "No accessible toilet", acc_toilet_name: "toilet",
     acc_induction_loop_yes: "Hearing loop", acc_induction_loop_no: "No hearing loop", acc_induction_loop_name: "hearing loop",
+    insteadYouCan: "Instead you could:", pickInstead: "Pick this", makePlanLiked: "Make a plan from your picks", startBack: "Start & return", lgGo: "ride", lgBack: "way back", lgWalk: "walk / estimate", noStartOnMap: "Set a starting point in your profile to see the route on the map.",
   },
 };
 
