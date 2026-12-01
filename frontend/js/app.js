@@ -1402,7 +1402,7 @@ async function renderPlan(given = null, feedback = "") {
     }
     return `<div class="weather-bar">
       <div class="weather-info">${info}</div>
-      <button type="button" id="toggle-rain" class="chip" aria-pressed="${rainOn ? "true" : "false"}">☔ ${esc(t(rainOn ? "rainModeOff" : "rainMode"))}</button>
+      <button type="button" id="toggle-rain" class="chip" aria-pressed="${rainOn ? "true" : "false"}">☔ ${esc(t("rainMode"))}</button>
     </div>`;
   })();
 
