@@ -394,7 +394,10 @@ def _budget_status(s: dict) -> dict:
         options.sort(key=lambda o: (o[0], o[1]))
         fixes = [{"ids": [i["id"] for i in c], "titles": [i["title"] for i in c], "saves": sv} for _, sv, c in options[:3]]
     days = scoring.horizon_days(prof)
+    monthly = prof.get("monthly_budget")
     return {"budget": budget, "spent": spent, "left": None if budget is None else round(budget - spent, 2),
+            # #13: bez historii poprzednich wyjść – „zostaje” = budżet miesięczny minus obecne wybory (znane ceny)
+            "monthly": None if monthly is None else {"budget": monthly, "left": round(monthly - spent, 2)},
             "over_by": over_by, "unknown_count": unknown, "currency": "PLN",
             "horizon": {"from": days[0].isoformat(), "to": days[-1].isoformat(), "days": len(days)},
             "items": sorted(items, key=lambda i: -(i["price"] or 0)), "fixes": fixes}
@@ -749,6 +752,7 @@ _KEPT_MSG = {
     "near": "Nic nie pasuje z dojazdem do {v} min – zostawiam dotychczasowy plan.",
     "cheaper": "Nie da się ułożyć planu za maks. {v} zł – zostawiam dotychczasowy plan.",
     "free": "Żadne darmowe wydarzenie się nie mieści – zostawiam dotychczasowy plan.",
+    "set_to": "Twój wolny czas nie zaczyna się przed {v} – zostawiam dotychczasowy plan.",
 }
 
 
@@ -786,8 +790,15 @@ def modify_plan(sid: str, body: ModifyIn):
                 o["max_travel_min"] = max(8, current - 5)
                 applied.append({"op": "near", "value": o["max_travel_min"]})
             elif kind == "set_to":
-                o["to"] = op["time"]
-                applied.append({"op": "set_to", "value": op["time"]})
+                t = op["time"]
+                if "06:00" <= t <= plan["window"]["from"][11:16]:
+                    # np. „bez wieczoru” przy wolnym od 18:00 – nie zamieniamy tego w okno przez północ;
+                    # nocne godziny („do 2:00”) dalej oznaczają koniec po północy
+                    applied.append({"op": "kept", "reason": "set_to", "value": t,
+                                    "message": _KEPT_MSG["set_to"].format(v=t)})
+                else:
+                    o["to"] = t
+                    applied.append({"op": "set_to", "value": t})
             elif kind == "set_from":
                 t = op["time"]
                 if t.startswith("+"):
@@ -870,6 +881,11 @@ def modify_plan(sid: str, body: ModifyIn):
         "plan": _build(s),
         "liked_count": sum(1 for v in s["swipes"].values() if v),
     }
+
+@app.get("/api/venues")
+def venue_catalog():
+    return {"venues": list(_snapshot.get("venues", {}).values())}
+
 
 @app.get("/api/events")
 def events_on_map(days: int = 1, offset: int = 0, sid: Optional[str] = None):

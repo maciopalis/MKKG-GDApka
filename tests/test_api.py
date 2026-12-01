@@ -166,3 +166,43 @@ def test_exclusions_are_per_day_but_settings_are_shared(api, busy_day):
 
     p1 = client.post(f"/api/session/{sid}/plan", json={"date": busy_day}).json()
     assert [x["id"] for x in p1["state"]["excluded"]] == [removed_id], "wykluczenie zostaje w swoim dniu"
+
+
+# ---------- #13: budżet miesięczny ----------
+
+def test_monthly_budget_left_after_picks(api, busy_day):
+    client, m = api
+    paid = [e for e in m.EVENTS.values() if e["date_from"] == busy_day and (e.get("price_min") or 0) > 0][:2]
+    if not paid:
+        pytest.skip("brak płatnych wydarzeń w tym dniu")
+    sid = make_session(client, m, busy_day, monthly_budget=300)
+    for e in paid:
+        client.post(f"/api/session/{sid}/swipe", json={"event_id": e["id"], "liked": True})
+    b = client.get(f"/api/session/{sid}/budget").json()
+    assert b["spent"] > 0
+    assert b["monthly"] == {"budget": 300, "left": round(300 - b["spent"], 2)}
+
+
+def test_no_monthly_budget_by_default(api, busy_day):
+    client, m = api
+    sid = make_session(client, m, busy_day)
+    assert client.get(f"/api/session/{sid}/budget").json()["monthly"] is None
+
+
+# ---------- „bez wieczoru”, gdy wolny czas zaczyna się wieczorem ----------
+
+def test_no_evening_when_free_only_in_evening_keeps_plan(api, busy_day):
+    client, m = api
+    sid = make_session(client, m, busy_day, when={"date": busy_day, "from": "18:00", "to": "23:30"})
+    before = client.post(f"/api/session/{sid}/plan", json={"kind": "day"}).json()
+    r = client.post(f"/api/session/{sid}/plan/modify", json={"command": "bez wieczoru"}).json()
+    assert r["applied"][0]["op"] == "kept" and r["applied"][0]["reason"] == "set_to"
+    assert r["plan"]["window"] == before["window"], "okno nie zamienia się w dobę 18:00 → 18:00"
+
+
+def test_until_after_midnight_still_extends_window(api, busy_day):
+    client, m = api
+    sid = make_session(client, m, busy_day, when={"date": busy_day, "from": "20:00", "to": "23:00"})
+    r = client.post(f"/api/session/{sid}/plan/modify", json={"command": "do 2:00"}).json()
+    assert r["applied"][0]["op"] == "set_to"
+    assert r["plan"]["window"]["to"][11:16] == "02:00" and r["plan"]["window"]["to"][:10] > busy_day

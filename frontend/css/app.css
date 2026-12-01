@@ -323,7 +323,8 @@ body.on-welcome.scrolled .topbar { background: linear-gradient(90deg, var(--bran
 .marker-cluster-small div, .marker-cluster-medium div, .marker-cluster-large div { background: var(--brand) !important; color: #fff; font-weight: 800; }
 #explore-detail { margin-top: 12px; scroll-margin-top: 70px; }
 #explore-detail .item { border-left: 4px solid var(--brand); }
-#explore-detail .item .img { height: 130px; margin: -14px -16px 12px; background: var(--chip) center/cover no-repeat; border-radius: var(--radius) var(--radius) 0 0; }
+#explore-detail .item .img { display: block; width: calc(100% + 32px); height: 130px; margin: -14px -16px 12px;
+  background: var(--chip); object-fit: cover; border-radius: var(--radius) var(--radius) 0 0; }
 .detail-actions { display: flex; gap: 10px; margin-top: 10px; }
 .detail-actions .btn { flex: 1; }
 .detail-actions .btn.yes { color: #fff; }
@@ -966,7 +967,8 @@ body[data-view="welcome"] .voice-fab { bottom: 44px; } /* nad podpisem zdjęć *
 .voice-focus.pop { animation: vfIn .55s cubic-bezier(.2,.9,.25,1.15); }
 @keyframes vfIn { from { opacity: 0; transform: translateX(60px) scale(.9) rotate(2deg); } }
 .vf-img { position: relative; height: 210px; margin: 10px 10px 0; border-radius: 24px; background: linear-gradient(135deg, #1f5f7a, #6bb3c9) center/cover; }
-.vf-img.none { height: 60px; }
+.vf-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.vf-img:not(:has(img)) { height: 60px; }
 .vf-tag { position: absolute; left: 10px; top: 10px; padding: 4px 12px; border-radius: 999px; font-size: .8em; font-weight: 800;
   color: #fff; background: rgba(18, 61, 82,.82); display: inline-flex; align-items: center; gap: 7px; }
 .vf-tag::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #f2c14e; animation: breathe 1s ease-in-out infinite; }
@@ -1082,7 +1084,7 @@ body[data-view="welcome"] .voice-fab { bottom: 44px; } /* nad podpisem zdjęć *
 .voice-stage > .voice-mapbox { grid-area: map; justify-self: start; width: 100%; max-width: 440px; min-width: 0; overflow: hidden; }
 .voice-stage > [hidden] { display: none; }
 @media (max-width: 1360px) {
-  .voice-overlay.has-focus .voice-focus .vf-img { height: 140px; }
+  .voice-overlay.has-focus .voice-focus .vf-img:has(img) { height: 140px; }
   .vm-canvas { height: clamp(200px, calc(100dvh - 340px), 340px); }
 }
 /* średni ekran: asystent na środku u góry, propozycja i mapa pod nim obok siebie */
@@ -1141,7 +1143,7 @@ body[data-view="welcome"] .voice-fab { bottom: 44px; } /* nad podpisem zdjęć *
   .voice-pace { min-height: 34px; }
   .voice-main.stop { min-height: 38px; }
   .voice-log { max-height: 96px; }
-  .vf-img { height: 130px; }
+  .vf-img:has(img) { height: 130px; }
   .vm-canvas { height: clamp(180px, calc(100dvh - 230px), 340px); }
 }
 @media (max-height: 640px) {

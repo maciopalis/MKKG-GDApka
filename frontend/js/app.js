@@ -165,6 +165,11 @@ const STEPS = [
           value="${custom ? esc(b) : ""}" placeholder="${t("customAmountPh")}" aria-describedby="budget-custom-hint"> zł</span>
         <small id="budget-custom-hint" class="est">${t("customAmountHint")}</small>
       </label>
+      <label class="field budget-monthly">${t("monthlyQ")}
+        <span class="row"><input id="budget-monthly" type="number" min="0" max="100000" step="1" inputmode="numeric"
+          value="${state.profile.monthly_budget ?? ""}" placeholder="${t("monthlyPh")}" aria-describedby="budget-monthly-hint"> zł</span>
+        <small id="budget-monthly-hint" class="est">${t("monthlyHint")}</small>
+      </label>
       <h2>${t("discounts")}</h2>
       <div class="chips" data-group="discounts" data-multi="1">
         ${["student", "kmg", "senior"].map((k) => chip(t(k), state.profile.discounts.includes(k), `data-val="${k}"`)).join("")}
@@ -263,6 +268,12 @@ function bindStep() {
     persist();
   });
   bc?.addEventListener("change", () => { if (bc.value !== "" && String(p.budget) !== bc.value) bc.value = p.budget; });
+  // #13: budżet miesięczny – opcjonalny; puste pole = brak
+  $("#budget-monthly")?.addEventListener("input", (ev) => {
+    const v = Math.round(Number(ev.target.value));
+    p.monthly_budget = ev.target.value === "" || Number.isNaN(v) ? null : Math.min(100000, Math.max(0, v));
+    persist();
+  });
   const tf = $("#t-from"), tt = $("#t-to");
   const closePickers = (except = null) => {
     document.querySelectorAll(".time-pick.open").forEach((b) => {
@@ -493,7 +504,7 @@ function fmtIndoorWeather(e) {
   return parts.join(" · ");
 }
 
-function facts(e, { showVisit = false } = {}) {
+function facts(e, { showVisit = false, inPlan = false } = {}) {
   const where = [e.venue_name, e.address].filter(Boolean).map(esc).join("<br>") || `<span class="nodata">${t("noData")}</span>`;
   const district = e.district ? ` <span class="est">(${esc(e.district)})</span>` : "";
   const also = (e.other_sources || []).length ? ` · ${t("alsoAt")}: ${e.other_sources.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(new URL(u).hostname)}</a>`).join(", ")}` : "";
@@ -501,7 +512,7 @@ function facts(e, { showVisit = false } = {}) {
     <li><span class="k" title="${t("when")}">🕒</span><span>${showVisit && flexibleVisit(e) ? esc(visitWhen(e)) : fmtWhen(e)}</span></li>
     <li><span class="k" title="${t("where")}">📍</span><span>${where}${district}</span></li>
     <li><span class="k" title="${t("price")}">🎟</span><span>${fmtPrice(e)}</span></li>
-    <li><span class="k" title="${t("distance")}">🚋</span><span>${fmtTravel(e)}</span></li>
+    ${inPlan ? "" : `<li><span class="k" title="${t("distance")}">🚋</span><span>${fmtTravel(e)}</span></li>`}
     <li><span class="k" title="${t("weather")}">🌦</span><span>${fmtIndoorWeather(e)}</span></li>
     <li><span class="k" title="${t("access")}">♿</span><span>${fmtAccess(e)}</span></li>
     <li><span class="k" title="${t("source")}">🔗</span><span class="src"><a href="${esc(e.source_url)}" target="_blank" rel="noopener">${t("openSource")}: ${esc(e.source)}</a>${also}</span></li>
@@ -534,7 +545,7 @@ function shortPrice(e) {
   return p.basis === "from" ? `${t("fromPrice")} ${zl(p.amount)}` : zl(p.amount);
 }
 
-function cardImageUrl(url) {
+function eventImageUrl(url) {
   // Podstrona Trójmiasto.pl linkuje w galerii do tego samego zdjęcia bez kadru miniatury.
   const thumb = /^https:\/\/s-trojmiasto\.pl\/zdj\/c\/n\/(\d+\/\d+)\/185x185\/(\d+)(?:__c_\d+_\d+_\d+_\d+)?__kr\.webp(?:[?#].*)?$/.exec(url);
   return thumb ? `https://s-trojmiasto.pl/zdj/c/n/${thumb[1]}/2000x0/${thumb[2]}.webp` : url;
@@ -546,7 +557,7 @@ function loadEventImage(img, url) {
     if (img.getAttribute("src") === url) img.remove();
     else img.src = url;
   });
-  img.src = cardImageUrl(url);
+  img.src = eventImageUrl(url);
 }
 
 function cardHtml(e) {
@@ -554,7 +565,7 @@ function cardHtml(e) {
   const meta = [
     `🕒 ${esc(shortWhen(e))}`,
     `🎟 ${esc(shortPrice(e))}`,
-    e.travel ? `🚋 ${e.travel.minutes} ${t("minutes")}` : null,
+    e.travel ? `🚋 ~${e.travel.minutes} ${t("minutes")}` : null,
     e.weather ? `${e.weather.icon}${e.weather.temp_c != null ? ` ${Math.round(e.weather.temp_c)}°C` : ""}` : null,
     e.indoor === true ? `🏠 ${esc(t("indoorYes"))}` : e.indoor === false ? `🌳 ${esc(t("indoorNo"))}` : null,
   ].filter(Boolean);
@@ -1350,7 +1361,7 @@ async function renderPlan(given = null, feedback = "") {
       </div>`).join("") : `<p class="nodata">${esc(t("planBNone"))}</p>`}
     </div>` : "";
     return `<li class="tl ev"><time class="ev-time">${hm(it.start)}<small>– ${it.end_estimated ? "ok. " : ""}${hm(it.end)}</small></time>
-      <div class="item"><h3><span class="num">${n}</span> ${esc(e.title)}</h3>${facts(e)}
+      <div class="item"><h3><span class="num">${n}</span> ${esc(e.title)}</h3>${facts(e, { inPlan: true })}
       ${it.end_estimated ? `<p class="est">~ ${t("endEst")}</p>` : ""}
       ${altBlock(e)}
       ${planBHtml}
@@ -1467,12 +1478,20 @@ function planSummary(p) {
   return `<p class="plan-sum">${parts.join(" · ")}</p>`;
 }
 
+function monthlyLine(b) {
+  if (!b || !b.monthly) return "";
+  const m = b.monthly;
+  return `<p class="budget-line ${m.left < 0 ? "over" : ""}">📅 ${t("monthlyBudget")}: ${zl(m.budget)} · `
+    + (m.left < 0 ? `<b class="bad">${t("overBy")} ${zl(-m.left)}</b>` : `${t("monthlyLeft")} <b class="ok">${zl(m.left)}</b>`)
+    + (b.unknown_count ? ` <span class="est">(+${b.unknown_count} ${t("unknownPrices")})</span>` : "") + `</p>`;
+}
+
 function budgetLine(b) {
-  if (!b || b.budget == null) return "";
+  if (!b || b.budget == null) return monthlyLine(b);
   const scope = b.horizon.days > 1 ? t("pickedWeek") : t("pickedDay");
   return `<p class="budget-line ${b.over_by ? "over" : ""}">💰 ${scope}: <b>${zl(b.spent)}</b> / ${zl(b.budget)} · `
     + (b.over_by ? `<b class="bad">${t("overBy")} ${zl(b.over_by)}</b> <button type="button" class="btn small primary" id="fix-budget">${t("fixIt")}</button>`
-      : `${t("left")} <b class="ok">${zl(b.left)}</b>`) + `</p>`;
+      : `${t("left")} <b class="ok">${zl(b.left)}</b>`) + `</p>` + monthlyLine(b);
 }
 
 async function renderWeekStrip(p) {
@@ -1722,7 +1741,7 @@ function openDetail(id) {
   const liked = explore.liked.has(id);
   const box = $("#explore-detail");
   box.innerHTML = `<article class="item">
-      ${e.image_url ? `<div class="img" style="background-image:url('${esc(e.image_url)}')"></div>` : ""}
+      ${e.image_url ? `<img class="img" alt="" decoding="async">` : ""}
       <h3>${esc(e.title)}</h3>
       ${facts(e, { showVisit: true })}
       ${e.description ? `<p class="desc">${esc(e.description.slice(0, 260))}${e.description.length > 260 ? "…" : ""}</p>` : ""}
@@ -1731,6 +1750,7 @@ function openDetail(id) {
         <button type="button" class="btn ghost" id="d-close">${t("close")}</button>
       </div>
     </article>`;
+  loadEventImage(box.querySelector("img.img"), e.image_url);
   box.hidden = false;
   box.scrollIntoView({ behavior: "smooth", block: "start" });
   $("#d-close").addEventListener("click", () => { box.hidden = true; explore.sel = null; refreshPin(id); });
@@ -2041,7 +2061,7 @@ function voiceCtx() {
     getSid: () => state.sid,
     getProfile: () => state.profile,
     async ensureSession() { if (!state.sid) { await saveSession(); $("#tabbar").hidden = false; } },
-    show, esc, shortWhen, shortPrice, openSheet, openCalendar, gcalLink, homeIcon, eventIcon, numIcon,
+    show, esc, shortWhen, shortPrice, openSheet, openCalendar, gcalLink, loadEventImage, homeIcon, eventIcon, numIcon,
     cardFor: (id) => state.cards.find((c) => c.id === id) || null,
     // wydarzenie, o którym mówi agent, wskakuje na wierzch talii (jeśli jest w kartach)
     focusCard(id) {

@@ -85,18 +85,35 @@ def geocode(query: str, *, user_agent: str | None = None) -> dict | None:
     return res
 
 
+def _place_parts(text: str) -> list[str]:
+    """„Fundacja X, ul. Wita Stwosza 23 (III p.), Gdańsk” -> ["Fundacja X", "Wita Stwosza 23", "Gdańsk"]."""
+    a = re.sub(r"\(.*?\)|\[.*?\]", "", text)
+    a = re.sub(r"\bul\.\s*", "", a, flags=re.I)
+    return [p.strip() for p in a.split(",") if p.strip()]
+
+
+def _is_street(part: str) -> bool:
+    return bool(re.search(r"\d", part)) and not re.fullmatch(r"\d{2}-\d{3}.*", part)
+
+
 def address_candidates(address: str | None, venue: str | None) -> list[str]:
     """Kolejne zapytania do geokodera: od najdokładniejszego do najogólniejszego."""
     out: list[str] = []
     if address:
-        a = re.sub(r"\(.*?\)|\[.*?\]", "", address)
-        a = re.sub(r"\bul\.\s*", "", a)
-        parts = [p.strip() for p in a.split(",") if p.strip()]
-        street = [p for p in parts if re.search(r"\d", p) and not re.fullmatch(r"\d{2}-\d{3}.*", p)]
+        parts = _place_parts(address)
+        street = [p for p in parts if _is_street(p)]
         if street:
             out.append(f"{street[0]}, Gdańsk")
         out.append(", ".join(parts))
-    if venue:
+    if venue and not address and "," in venue:
+        # #17: gdansk.pl podaje adres w nazwie miejsca, np. „NOMUS, ul. Stefana Jaracza 14, Gdańsk”.
+        # Ulica z numerem; bez niej pozostałe człony (np. „Targ Węglowy”); na końcu sama nazwa miejsca.
+        name, *rest = _place_parts(venue)
+        rest = [p for p in rest if not p.lower().startswith("gdańsk")]
+        streets = [p for p in rest if _is_street(p)]
+        out += [f"{p}, Gdańsk" for p in (streets or rest)]
+        out.append(f"{name}, Gdańsk")
+    elif venue:
         out.append(f"{venue}, Gdańsk")
     return list(dict.fromkeys(out))
 
