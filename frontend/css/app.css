@@ -556,3 +556,18 @@ body.big .card .info h3 { font-size: 1.3em; }
 .acc-pill.ok { color: var(--yes); font-weight: 700; }
 .acc-pill.bad { color: var(--no); font-weight: 700; }
 .acc-pill.unk { color: var(--muted); }
+
+/* ---------- #27 / #28: podsumowanie planu, alternatywy, mapa ---------- */
+.plan-sum { margin: 8px 0 0; padding-top: 8px; border-top: 1px dashed var(--line); color: var(--ink); font-weight: 400; }
+.alts { margin: 10px 0 6px; padding: 8px 10px; border-radius: 10px; background: var(--chip); }
+.alts-h { margin: 0 0 6px; font-weight: 700; }
+.alts ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.alts li { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.home-pin { font-size: 22px; line-height: 34px; text-align: center; background: #fff; border: 3px solid #1a5fd0; border-radius: 50%; box-shadow: 0 1px 6px rgba(0,0,0,.35); }
+.home-tip { font-weight: 700; }
+.map-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: .85em; color: var(--muted); margin: 0 0 12px; }
+.map-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.map-legend .lg { display: inline-block; width: 26px; height: 0; border-top: 4px solid #1a5fd0; }
+.map-legend .lg.back { border-top: 4px dashed #7a4fd0; }
+.map-legend .lg.walk { border-top: 3px dashed #5f5a54; }
+#l-plan { margin-bottom: 14px; }

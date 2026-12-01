@@ -441,6 +441,7 @@ def _plan_state(s: dict) -> dict:
     st.setdefault("kind", "day")
     st.setdefault("exclude_ids", [])
     st.setdefault("overrides", {})
+    st.setdefault("pinned_ids", [])  # „Zamiast tego możesz” – wybór użytkownika ma pierwszeństwo (#27)
     st.setdefault("date", None)  # dzień z horyzontu, dla którego układamy plan (None = pierwszy)
     s["plan"] = st
     return st
@@ -483,7 +484,8 @@ def _build(s: dict) -> dict:
     # Budżet z profilu: tylko informujemy (użytkownik decyduje). „Taniej”/„za darmo”/„dopasuj”: planer sam dopasowuje.
     fit = bool(o.get("fit_budget") or "budget" in o or o.get("free_only"))
     plan = planner.build_plan(liked_events, _effective_profile(s), s["prefs"], kind=st["kind"],
-                              exclude_ids=set(st["exclude_ids"]), extra_pool=unseen, fit_budget=fit)
+                              exclude_ids=set(st["exclude_ids"]), extra_pool=unseen, fit_budget=fit,
+                              pinned_ids=set(st["pinned_ids"]))
     plan["horizon"] = [d.isoformat() for d in scoring.horizon_days(s["profile"])]
     plan["budget_status"] = _budget_status(s)
     plan["state"] = {
@@ -527,7 +529,8 @@ def plan_week(sid: str):
     for d in scoring.horizon_days(s["profile"]):
         st["date"] = d.isoformat()
         summary = planner.build_plan(liked_events, _effective_profile(s), s["prefs"], kind=st["kind"],
-                                     exclude_ids=set(st["exclude_ids"]), summary_only=True)
+                                     exclude_ids=set(st["exclude_ids"]), summary_only=True,
+                                     pinned_ids=set(st["pinned_ids"]))
         days.append(summary)
     st["date"] = saved
     total = round(sum(d["cost"]["total_known"] for d in days), 2)
@@ -595,8 +598,17 @@ def modify_plan(sid: str, body: ModifyIn):
             plan = _build(s)
             o = st["overrides"]
             if kind == "reset":
-                st["exclude_ids"], st["overrides"] = [], {}
+                st["exclude_ids"], st["overrides"], st["pinned_ids"] = [], {}, []
                 applied.append({"op": "reset"})
+            elif kind == "swap":
+                # „Zamiast tego możesz: X” (#27): X dostaje pierwszeństwo, a punkt, z którym koliduje, wypada
+                keep, drop = _event(op["keep"]), _event(op["drop"])
+                if keep["id"] in st["exclude_ids"]:
+                    st["exclude_ids"].remove(keep["id"])
+                if drop["id"] not in st["exclude_ids"]:
+                    st["exclude_ids"].append(drop["id"])
+                st["pinned_ids"] = [i for i in st["pinned_ids"] if i != drop["id"]] + [keep["id"]]
+                applied.append({"op": "swap", "title": drop["title"], "new_title": keep["title"]})
             elif kind == "near":
                 travels = [e["travel"]["minutes"] for e in _planned_events(plan) if e.get("travel")]
                 current = o.get("max_travel_min") or (max(travels) if travels else 25)
