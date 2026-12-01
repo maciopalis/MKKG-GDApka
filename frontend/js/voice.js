@@ -9,6 +9,7 @@ export function initVoice(ctx) {
   const fab = $("#voice-fab"), overlay = $("#voice-overlay"), glass = $("#voice-glass");
   const statusEl = $("#voice-status"), logEl = $("#voice-log"), mainBtn = $("#voice-main"), orb = $("#voice-orb");
   const micBtn = $("#voice-mic"), micHint = $("#voice-mic-hint"), focusEl = $("#voice-focus");
+  const mapBox = $("#voice-map"), mapSum = $("#voice-map-sum"), paceBox = $("#voice-pace");
   let conv = null, raf = 0, mode = "listening", config = null;
   let starting = false; // trwa łączenie – drugi start (klik, auto-start) jest ignorowany, inaczej agent wita się 2×
   let shown = false; // panel otwarty? (ustawiane od razu, nie po animacji)
@@ -34,7 +35,14 @@ export function initVoice(ctx) {
     micBtn.innerHTML = `<span class="mic-ico" aria-hidden="true">${st === "muted" ? "🔇" : "🎙"}</span><span>${t("vMic_" + st)}</span>`;
   }
   const idleStatus = () => (muted ? t("v_muted") : t("v_listening"));
+  // tagi audio ElevenLabs v3 ([happy], [slow], [whispers]…) sterują głosem, ale w czacie ich nie pokazujemy
+  const stripAudioTags = (text) => String(text)
+    .replace(/\[[^\]]{1,30}\]/g, "")
+    .replace(/\s{2,}/g, " ")
+    .replace(/\s+([,.!?…])/g, "$1") // „pokazuję, [happy] oto” -> bez spacji przed przecinkiem
+    .trim();
   const log = (who, text) => {
+    if (who === "ai") text = stripAudioTags(text || "");
     if (!text) return;
     const p = document.createElement("p");
     p.className = `vl ${who}`;
@@ -67,6 +75,8 @@ export function initVoice(ctx) {
     fab.classList.add("away");
     overlay.classList.add("in");
     await flip(false);
+    drawStart();
+    renderPace();
     if (!config) config = await api("/api/voice/config").catch(() => ({ configured: false }));
     if (!config.configured) setState("unconfigured");
     else if (!window.isSecureContext) setState("error", t("vInsecure"));
@@ -110,17 +120,23 @@ export function initVoice(ctx) {
     try {
       const [{ Conversation }, sess] = await Promise.all([import(SDK_URL), api("/api/voice/session")]);
       const p = ctx.getProfile();
-      const c = await Conversation.startSession({
+      const slow = slowPace();
+      const opts = {
         ...(sess.signed_url ? { signedUrl: sess.signed_url } : { agentId: sess.agent_id }),
-        // kontekst dla agenta (bez danych osobowych: wieku i płci nie wysyłamy)
+        // kontekst dla agenta (bez danych osobowych: wieku i płci nie wysyłamy – tylko „mów wolniej”)
         dynamicVariables: {
           today: new Date().toISOString().slice(0, 10),
           ui_language: ctx.lang(),
           start_place: p.start?.name || "",
           budget_pln: p.budget ?? "brak limitu",
           interests: (p.interests || []).join(", "),
+          missing_info: missingInfo(p),
+          speech_pace: slow ? "wolno: krótkie, proste zdania, jedna informacja naraz, potwierdzaj, co zrozumiałeś" : "normalnie",
         },
+        // tempo głosu (ElevenLabs TTS speed): wolniej dla seniorów / po zaznaczeniu „Mów wolniej”
+        overrides: { tts: { speed: slow ? 0.85 : 1.0 } },
         clientTools: tools,
+        onInterruption: () => { mode = "listening"; setState("listening", holding ? t("v_holding") : idleStatus()); },
         onConnect: () => { setMuted(!shown); fab.classList.toggle("live", !shown); setState("listening", shown ? undefined : t("v_muted")); },
         onDisconnect: () => { conv = null; holding = false; stopMeter(); fab.classList.remove("live"); setState("idle", t("vEnded")); },
         onError: (msg) => { log("sys", `⚠ ${msg}`); },
@@ -134,6 +150,12 @@ export function initVoice(ctx) {
           // użytkownik skończył mówić, agent jeszcze nie mówi -> pokaż, że myśli (zamiast ciszy)
           if (source === "user" && mode !== "speaking" && !holding) setState("thinking");
         },
+      };
+      // gdy agent nie pozwala na zmianę tempa – połącz bez niej (tempo zostaje z promptu)
+      const c = await Conversation.startSession(opts).catch((err) => {
+        if (!/override/i.test(String(err?.message || err))) throw err;
+        delete opts.overrides;
+        return Conversation.startSession(opts);
       });
       // „Zakończ” kliknięte w trakcie łączenia -> od razu zamknij tę sesję
       if (!starting) { await c.endSession().catch(() => {}); return; }
@@ -198,13 +220,17 @@ export function initVoice(ctx) {
   const need = () => ctx.ensureSession();
   const clip = (txt, n) => (txt && txt.length > n ? `${txt.slice(0, n).replace(/\s+\S*$/, "")}…` : txt || null);
   let lastFound = new Map(); // ID -> karta z ostatniego search (ma cenę „dla mnie” i dojazd)
-  let current = null;         // ID wydarzenia, które teraz jest na ekranie obok asystenta
+  let current = null;
+  let pendingRoute = Promise.resolve(null);
+  // trasa dla agenta: czekamy najwyżej chwilę, żeby nie robić długich pauz w rozmowie
+  const routeSoon = () => Promise.race([pendingRoute, new Promise((r) => setTimeout(() => r(null), 2500))]).then(routeForAgent).catch(() => null); // (current = ID wydarzenia na ekranie obok asystenta)
   const decided = new Set();  // już ocenione (chcę / nie) – nie wracają jako „następna”
 
   // karta „O tym mówię” w panelu: zdjęcie + kiedy / gdzie / ile; „Szczegóły” otwiera pełny panel z dołu
   function spotlight(e, i, n) {
     overlay.classList.toggle("has-focus", !!e);
     current = e?.id ?? null;
+    pendingRoute = e ? routeTo(e) : Promise.resolve(null); // trasa na mapie obok – liczy się w tle
     focusEl.classList.remove("out-left", "out-right");
     if (!e) { focusEl.hidden = true; focusEl.innerHTML = ""; return; }
     const { esc } = ctx;
@@ -281,7 +307,87 @@ export function initVoice(ctx) {
       if (liked) spotlight(null);              // po „chcę” agent sam wybiera, co dalej (plan albo następne)
       else next = await nextProposal();        // po „nie” od razu wskakuje następna propozycja
     }
-    return { r, next_event: next ? details(next) : null, removed: !liked && id === current };
+    // przekroczony budżet -> opcje na ekranie obok asystenta (można kliknąć albo powiedzieć agentowi)
+    const options = liked && r.budget?.over_by ? showBudgetChoice(r.budget, id) : null;
+    return { r, options, next_event: next ? { ...details(next), route: await routeSoon() } : null, removed: !liked && id === current };
+  }
+
+  // plik do pobrania bez klikania (np. .ics z kalendarza)
+  function download(href, name) {
+    const a = document.createElement("a");
+    a.href = href; a.download = name; a.hidden = true;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  // krótka karta informacyjna w miejscu propozycji (np. „Dodano do kalendarza”, „Nowy budżet”)
+  function showInfo(icon, title, text, actions = []) {
+    current = null;
+    overlay.classList.add("has-focus");
+    focusEl.classList.remove("out-left", "out-right");
+    focusEl.innerHTML = `<div class="vb"><span class="vf-tag vb-tag info">${icon} ${ctx.esc(title)}</span>
+      <p class="vb-sum">${ctx.esc(text)}</p>${actions.length ? `<div class="vb-acts">${actions.join("")}</div>` : ""}</div>`;
+    focusEl.hidden = false;
+    focusEl.classList.remove("pop"); void focusEl.offsetWidth; focusEl.classList.add("pop");
+  }
+
+  // ---------- budżet przekroczony: karta z opcjami (1, 2, 3…) – klik albo głos (resolve_budget) ----------
+  let budgetOpts = null; // [{option:"1", kind, ids?, amount?, label}]
+  const zl = (v) => `${Math.round(v * 100) / 100} zł`;
+  const q = (x) => `„${String(x).replace(/^["„”'\s]+|["„”'\s]+$/g, "")}”`; // tytuł w cudzysłowie, bez podwójnych
+  function budgetOptions(b, addedId) {
+    const opts = [];
+    (b.fixes || []).forEach((f) => {
+      if (f.ids.length === 1 && f.ids[0] === addedId) return; // „usuń dodane” jest osobną opcją niżej
+      opts.push({ kind: "remove", ids: f.ids, label: `${t("vbRemove")} ${f.titles.map(q).join(" + ")} – ${t("vbSaves")} ${zl(f.saves)}` });
+    });
+    if (addedId) {
+      const it = (b.items || []).find((i) => i.id === addedId);
+      opts.push({ kind: "undo", ids: [addedId], label: `${t("vbUndo")}${it ? ` ${q(it.title)}` : ""}` });
+    }
+    opts.push({ kind: "raise", amount: Math.ceil(b.spent), label: `${t("vbRaise")} ${zl(Math.ceil(b.spent))}` });
+    opts.push({ kind: "fit", label: t("vbFit") });
+    return opts.slice(0, 5).map((o, i) => ({ option: String(i + 1), ...o }));
+  }
+  function showBudgetChoice(b, addedId) {
+    budgetOpts = budgetOptions(b, addedId);
+    const { esc } = ctx;
+    current = null;
+    overlay.classList.add("has-focus");
+    focusEl.classList.remove("out-left", "out-right");
+    focusEl.innerHTML = `<div class="vb">
+        <span class="vf-tag vb-tag">💸 ${esc(t("vbTitle"))}</span>
+        <p class="vb-sum">${esc(t("vbSpent"))} <b>${zl(b.spent)}</b> · ${esc(t("vbBudget"))} <b>${zl(b.budget)}</b><br>
+          <b class="vb-over">${esc(t("vbOver"))} ${zl(b.over_by)}</b></p>
+        <p class="vb-ask">${esc(t("vbAsk"))}</p>
+        <ol class="vb-list">${budgetOpts.map((o) => `<li><button type="button" data-opt="${o.option}"><span class="vb-n">${o.option}</span><span>${esc(o.label)}</span></button></li>`).join("")}</ol>
+      </div>`;
+    focusEl.hidden = false;
+    focusEl.classList.remove("pop"); void focusEl.offsetWidth; focusEl.classList.add("pop");
+    focusEl.querySelectorAll("[data-opt]").forEach((btn) => btn.addEventListener("click", async () => {
+      const res = await applyBudget(btn.dataset.opt);
+      try { conv?.sendContextualUpdate(`Użytkownik wybrał na ekranie opcję budżetu ${btn.dataset.opt}: ${res.chosen}. Wynik: ${JSON.stringify(res.budget)}. Nie wołaj resolve_budget drugi raz.`); } catch {}
+    }));
+    return budgetOpts.map((o) => ({ option: o.option, label: o.label }));
+  }
+  async function applyBudget(option) {
+    const o = (budgetOpts || []).find((x) => x.option === String(option).replace(/\D/g, "") || x.kind === option);
+    if (!o) return { error: "nie ma takiej opcji", options: (budgetOpts || []).map((x) => ({ option: x.option, label: x.label })) };
+    const sid = ctx.getSid();
+    if (o.kind === "remove" || o.kind === "undo") {
+      let last;
+      for (const id of o.ids) last = await api(`/api/session/${sid}/unlike`, { method: "POST", body: { event_id: id } });
+      if (last) ctx.$("#liked-count").textContent = last.liked_count;
+    } else if (o.kind === "raise") {
+      await ctx.updateProfile({ budget: o.amount });
+    } else if (o.kind === "fit") {
+      const r = await api(`/api/session/${sid}/plan/modify`, { method: "POST", body: { ops: [{ op: "fit_budget" }] } });
+      ctx.show("plan");
+      if (r.plan) drawPlanRoute(r.plan);
+    }
+    const b = await api(`/api/session/${sid}/budget`);
+    if (b.over_by && o.kind !== "fit") showBudgetChoice(b, null); // nadal za dużo -> nowe opcje
+    else { budgetOpts = null; await flyOut(1); spotlight(null); log("sys", `✅ ${t("vbOk")}`); }
+    return { chosen: o.label, budget: { budget: b.budget, spent: b.spent, left: b.left, over_by: b.over_by },
+      ...(b.over_by && o.kind !== "fit" ? { still_over: true, options: budgetOpts.map((x) => ({ option: x.option, label: x.label })) } : {}) };
   }
   const details = (e) => ({
     id: e.id, title: e.title, start: e.start || e.date_from || null, end: e.end || e.date_to || null,
@@ -294,6 +400,170 @@ export function initVoice(ctx) {
     description: clip(e.description, 700) || "źródło nie podaje opisu", source: e.source || null,
   });
 
+  // ---------- tempo i braki w profilu ----------
+  const PACE_KEY = "gnd_voice_slow";
+  function slowPace() {
+    const p = ctx.getProfile();
+    let manual = null;
+    try { manual = localStorage.getItem(PACE_KEY); } catch {}
+    if (manual != null) return manual === "1";
+    return !!(p.needs?.senior || (p.age && Number(p.age) > 60) || document.body.classList.contains("big"));
+  }
+  function renderPace() {
+    if (!paceBox) return;
+    const on = slowPace();
+    paceBox.setAttribute("aria-pressed", String(on));
+    paceBox.textContent = `🐢 ${t(on ? "vPaceOn" : "vPaceOff")}`;
+  }
+  paceBox?.addEventListener("click", () => {
+    const on = !slowPace();
+    try { localStorage.setItem(PACE_KEY, on ? "1" : "0"); } catch {}
+    renderPace();
+    // w trakcie rozmowy: tempo głosu zmieni się od następnej rozmowy, ale styl mówienia od razu
+    try { conv?.sendContextualUpdate(on ? "Użytkownik prosi: mów wolniej, krótkimi i prostymi zdaniami, jedna informacja naraz." : "Użytkownik prosi: możesz mówić normalnym tempem."); } catch {}
+  });
+  function missingInfo(p) {
+    const miss = [];
+    if (!p.start?.lat) miss.push("skąd rusza (dzielnica albo adres)");
+    if (!p.when?.day || p.when.day === "today" && p.when.slot === "now" && !p.interests?.length) miss.push("kiedy ma czas (dzień, pora)");
+    if (p.budget == null) miss.push("ile chce wydać");
+    if (!p.interests?.length) miss.push("co lubi");
+    return miss.length ? miss.join("; ") : "nic – profil jest kompletny";
+  }
+
+  // ---------- mapa na żywo obok asystenta: start + trasa po ulicach (komunikacja / pieszo / auto) ----------
+  let vmap = null, routeLayer = null, startLayer = null, routeMode = "transit", lastRoute = null, lastTarget = null;
+  const COL = { tram: "#c0283d", bus: "#1a5fd0", walk: "#6b4f3a", car: "#7a4fd0" };
+  function ensureMap() {
+    if (!mapBox || !window.L) return null;
+    mapBox.hidden = false;
+    overlay.classList.add("has-map");
+    if (!vmap) {
+      vmap = L.map($("#voice-map-canvas"), { zoomControl: false, attributionControl: true }).setView([54.372, 18.638], 12);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(vmap);
+      routeLayer = L.layerGroup().addTo(vmap);
+      startLayer = L.layerGroup().addTo(vmap);
+    }
+    setTimeout(() => vmap.invalidateSize(), 60);
+    return vmap;
+  }
+  // dopasuj widok po przeliczeniu rozmiaru panelu (układ zmienia się, gdy pojawia się/znika propozycja)
+  function fit(pts, maxZoom) {
+    setTimeout(() => { vmap.invalidateSize(); vmap.fitBounds(L.latLngBounds(pts), { padding: [28, 28], maxZoom, animate: false }); }, 150);
+  }
+  function drawStart(keepView = false) {
+    const s = ctx.getProfile().start;
+    if (!ensureMap()) return;
+    startLayer.clearLayers();
+    if (s?.lat == null) { mapSum.textContent = t("vMapNoStart"); return; }
+    L.marker([s.lat, s.lon], { icon: L.divIcon({ className: "home-pin", html: "🏠", iconSize: [34, 34] }), zIndexOffset: 1000 })
+      .bindTooltip(ctx.esc(s.name || t("start")), { permanent: true, direction: "right", offset: [14, 0], className: "home-tip" }).addTo(startLayer);
+    if (!lastRoute && !keepView) { vmap.setView([s.lat, s.lon], 13); mapSum.textContent = `🏠 ${s.name || ""}`; }
+  }
+  const hhmm = (iso) => (iso ? new Date(iso).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" }) : "");
+  function line(path, color, dashed, weight = 5) {
+    return L.polyline(path, { color, weight, opacity: .9, ...(dashed ? { dashArray: "2 9", lineCap: "round" } : {}) }).addTo(routeLayer);
+  }
+  function drawRoute(r, target) {
+    if (!ensureMap()) return;
+    routeLayer.clearLayers();
+    const pts = [];
+    if (routeMode === "car" && r.car?.path) {
+      line(r.car.path, COL.car, !r.car.street, 6); pts.push(...r.car.path);
+    } else if (r.transit) {
+      r.transit.legs.forEach((l) => {
+        if (!l.path) return;
+        if (l.type === "ride") {
+          line(l.path, l.vehicle === "tramwaj" ? COL.tram : COL.bus, false, 6)
+            .bindPopup(`${l.vehicle === "tramwaj" ? "🚋" : "🚌"} <b>${ctx.esc(l.line)}</b> ${ctx.esc(l.from_stop)} ${hhmm(l.depart)} → ${ctx.esc(l.to_stop)} ${hhmm(l.arrive)}`);
+          L.circleMarker(l.path[0], { radius: 6, color: "#1d1b19", fillColor: "#ffd98a", fillOpacity: 1, weight: 2 })
+            .bindTooltip(`${ctx.esc(l.from_stop)} · ${hhmm(l.depart)}`).addTo(routeLayer);
+        } else line(l.path, COL.walk, true, 5);
+        pts.push(...l.path);
+      });
+    } else if (r.path) { line(r.path, COL.walk, true, 5); pts.push(...r.path); }
+    if (target) L.marker(target, { icon: L.divIcon({ className: "num-pin", html: "★", iconSize: [30, 30] }) }).addTo(routeLayer);
+    if (pts.length) fit(pts, 16);
+    mapSum.innerHTML = routeText(r);
+    mapBox.querySelectorAll("[data-rmode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.rmode === routeMode)));
+  }
+  function routeText(r) {
+    if (routeMode === "car") return r.car?.minutes ? `🚗 ${r.car.minutes} ${t("minutes")} · ${r.car.km} km <span class="est">(${t("vEstimate")})</span>` : t("vNoRoute");
+    if (r.transit) {
+      const rides = r.transit.legs.filter((l) => l.type === "ride").map((l) => `${l.vehicle === "tramwaj" ? "🚋" : "🚌"} ${ctx.esc(l.line)}`).join(" → ");
+      return `${rides} · ${r.minutes} ${t("minutes")} · ${t("vLeave")} ${hhmm(r.depart)}`;
+    }
+    if (r.mode === "pieszo") return `🚶 ${r.minutes} ${t("minutes")}`;
+    return r.minutes ? `≈ ${r.minutes} ${t("minutes")} <span class="est">(${t("vEstimate")})</span>` : t("vNoRoute");
+  }
+  mapBox?.querySelectorAll("[data-rmode]").forEach((b) => b.addEventListener("click", () => {
+    routeMode = b.dataset.rmode;
+    if (lastRoute) drawRoute(lastRoute, lastTarget);
+  }));
+  // trasa do wydarzenia: z rozkładu (na godzinę startu) + dojścia i auto po ulicach
+  async function routeTo(e) {
+    const s = ctx.getProfile().start || {};
+    if (s.lat == null || e.lat == null) { drawStart(); return null; }
+    const n = ctx.getProfile().needs || {};
+    const q = new URLSearchParams({ from_lat: s.lat, from_lon: s.lon, to_lat: e.lat, to_lon: e.lon,
+      no_transfers: !!n.no_transfers, slow: !!(n.mobility || n.senior) });
+    if (e.start && new Date(e.start) > new Date()) q.set("arrive_by", e.start);
+    const r = await api(`/api/live_route?${q}`).catch(() => null);
+    if (!r || current !== e.id) return r;
+    lastRoute = r; lastTarget = [e.lat, e.lon];
+    drawStart(true); drawRoute(r, lastTarget);
+    return r;
+  }
+  const routeForAgent = (r) => r && ({
+    mode: r.transit ? "komunikacja ZTM" : r.mode, minutes: r.minutes, leave_at: r.depart, arrive: r.arrive, estimated: r.estimated,
+    lines: r.transit ? r.transit.legs.filter((l) => l.type === "ride").map((l) => `${l.vehicle} ${l.line} z ${l.from_stop} o ${hhmm(l.depart)} do ${l.to_stop}`) : [],
+    car_minutes: r.car?.minutes ?? null,
+  });
+  // cały plan na mapie (zmienia się na żywo po plan_* / modify_plan)
+  function drawPlanRoute(p) {
+    if (!ensureMap()) return;
+    lastRoute = null; routeLayer.clearLayers(); drawStart(true);
+    const s = ctx.getProfile().start || {};
+    const home = s.lat != null ? [s.lat, s.lon] : null;
+    const evs = p.items.filter((i) => i.type === "event");
+    const pts = home ? [home] : [];
+    let prev = home, ei = 0, n = 0;
+    p.items.forEach((it) => {
+      if (it.type === "event") {
+        const e = it.event; n += 1;
+        if (e.lat != null) {
+          pts.push([e.lat, e.lon]);
+          L.marker([e.lat, e.lon], { icon: L.divIcon({ className: "num-pin", html: String(n), iconSize: [30, 30] }) })
+            .bindTooltip(`${n}. ${ctx.esc(e.title)} · ${hhmm(it.start)}`).addTo(routeLayer);
+        }
+        return;
+      }
+      if (it.type !== "travel") return;
+      const ev = it.home ? null : evs[ei++]?.event;
+      const target = it.home ? home : (ev?.lat != null ? [ev.lat, ev.lon] : null);
+      let cur = prev;
+      const walkTo = (a, b) => { if (a && b) streetLine(a, b, "foot", COL.walk, true); };
+      if (it.transit) {
+        it.transit.legs.filter((l) => l.type === "ride").forEach((l) => {
+          walkTo(cur, l.path[0]);
+          line(l.path, it.home ? COL.car : (l.vehicle === "tramwaj" ? COL.tram : COL.bus), !!it.home, 6);
+          pts.push(...l.path); cur = l.path[l.path.length - 1];
+        });
+        walkTo(cur, target);
+      } else if (cur && target) streetLine(cur, target, "foot", COL.walk, true);
+      prev = target || prev;
+    });
+    if (pts.length > 1) fit(pts, 15);
+    const cost = p.cost?.total_known;
+    mapSum.innerHTML = `🗺 ${t("vStops")}: ${n}${cost != null ? ` · ${cost} zł` : ""}`;
+  }
+  // odcinek po ulicach: najpierw cienka linia szacunkowa, potem podmiana na drogę z OSRM
+  function streetLine(a, b, mode, color, dashed) {
+    const tmp = line([a, b], color, true, 3);
+    const q = new URLSearchParams({ from_lat: a[0], from_lon: a[1], to_lat: b[0], to_lon: b[1], mode });
+    api(`/api/street?${q}`).then((r) => { if (r?.path && routeLayer.hasLayer(tmp)) { routeLayer.removeLayer(tmp); line(r.path, color, dashed, 5); } }).catch(() => {});
+  }
+
   const tools = {
     async save_profile(a = {}) {
       const patch = {};
@@ -305,6 +575,7 @@ export function initVoice(ctx) {
       if (a.needs) patch.needs = a.needs;
       if (a.discounts) patch.discounts = Array.isArray(a.discounts) ? a.discounts : String(a.discounts).split(/[,;]\s*/).filter(Boolean);
       const r = await ctx.updateProfile(patch);
+      if (patch.start) { lastRoute = null; drawStart(); }
       return JSON.stringify({ ok: true, saved: r });
     },
     async search({ n = 5 } = {}) {
@@ -316,15 +587,16 @@ export function initVoice(ctx) {
     },
     async like_event({ event_id, liked = true }) {
       const yes = liked !== false && liked !== "false";
-      const { r, next_event } = await decide(String(event_id), yes);
+      const { r, next_event, options } = await decide(String(event_id), yes);
       return JSON.stringify({ ok: true, budget_left: r.budget?.left ?? null, over_budget_by: r.budget?.over_by || 0,
+        ...(options ? { budget_options: options, note_budget: "Budżet przekroczony – opcje są na ekranie z numerami. Przeczytaj je krótko (numer + skrót) i zapytaj, którą wybrać; potem resolve_budget z numerem." } : {}),
         conflicts: (r.conflicts || []).map((c) => ({ title: c.title, kind: c.kind, start: c.start })),
         ...(yes ? {} : next_event
           ? { next_event, note: "Odrzucona propozycja zniknęła, na ekranie jest już next_event – opowiedz o nim (nie wołaj show_event)." }
           : { next_event: null, note: "Brak kolejnych propozycji – zaproponuj inny dzień, porę albo budżet." }) });
     },
-    async plan_day({ date } = {}) { await need(); return planSummary(await ctx.showPlan("day", date)); },
-    async plan_evening({ date } = {}) { await need(); return planSummary(await ctx.showPlan("evening", date)); },
+    async plan_day({ date } = {}) { await need(); const p = await ctx.showPlan("day", date); drawPlanRoute(p); return planSummary(p); },
+    async plan_evening({ date } = {}) { await need(); const p = await ctx.showPlan("evening", date); drawPlanRoute(p); return planSummary(p); },
     async plan_week() {
       await need();
       const w = await api(`/api/session/${ctx.getSid()}/week`);
@@ -334,7 +606,54 @@ export function initVoice(ctx) {
     async modify_plan({ command }) {
       await need();
       const r = await ctx.modifyPlan(String(command || ""));
+      if (r.plan) drawPlanRoute(r.plan);
       return JSON.stringify({ understood: r.understood, applied: r.applied, plan: JSON.parse(planSummary(r.plan)) });
+    },
+    // „zmień budżet na 80 zł” – zapis w profilu + karta z nowym stanem (i opcjami, jeśli nadal za dużo)
+    async set_budget({ budget } = {}) {
+      await need();
+      const raw = String(budget ?? "");
+      const noLimit = budget === null || /brak|bez|no limit|none/i.test(raw);
+      const num = raw.replace(",", ".").match(/\d+(\.\d+)?/);
+      if (!noLimit && !num) return JSON.stringify({ error: "Nie rozumiem kwoty – dopytaj o liczbę w zł, np. 80." });
+      const v = noLimit ? null : Number(num[0]);
+      await ctx.updateProfile({ budget: v });
+      const b = await api(`/api/session/${ctx.getSid()}/budget`);
+      if (b.over_by) return JSON.stringify({ ok: true, budget: b.budget, spent: b.spent, over_by: b.over_by, budget_options: showBudgetChoice(b, null) });
+      budgetOpts = null;
+      showInfo("💰", t("vbSet"), v == null ? t("vbNoLimit") : `${t("vbBudget")} ${zl(v)} · ${t("vbSpent")} ${zl(b.spent)} · ${t("left")} ${zl(b.left)}`);
+      return JSON.stringify({ ok: true, budget: b.budget, spent: b.spent, left: b.left });
+    },
+    // dodaj do kalendarza: jedno wydarzenie (najpierw „Chcę”, jeśli jeszcze nie) albo wszystkie wybrane
+    async add_to_calendar({ event_id } = {}) {
+      await need();
+      const sid = ctx.getSid();
+      let ids = null, title = null;
+      if (event_id) {
+        const e = await full(String(event_id));
+        if (!e) return JSON.stringify({ error: "nie ma takiego wydarzenia – użyj ID z search" });
+        if (!e.start && !e.date_from) return JSON.stringify({ error: "źródło nie podaje terminu – nie da się dodać do kalendarza" });
+        const liked = (await api(`/api/session/${sid}/liked`)).events.some((x) => x.id === e.id);
+        if (!liked) await ctx.like(e.id, true);
+        ids = [e.id]; title = e.title;
+        const href = `/api/session/${sid}/calendar.ics?ids=${encodeURIComponent(e.id)}`;
+        download(href, "gdapka.ics");
+        showInfo("📅", t("vcAdded"), `„${e.title}” · ${ctx.shortWhen(e)}`,
+          [`<a class="btn ghost small" href="${ctx.esc(ctx.gcalLink(e))}" target="_blank" rel="noopener">＋ Google</a>`,
+           `<a class="btn ghost small" href="${ctx.esc(href)}" download="gdapka.ics">📥 .ics</a>`]);
+      } else {
+        const evs = (await api(`/api/session/${sid}/liked`)).events.filter((x) => x.start || x.date_from);
+        if (!evs.length) return JSON.stringify({ error: "Brak wybranych wydarzeń – najpierw like_event." });
+        download(`/api/session/${sid}/calendar.ics`, "gdapka.ics");
+        await ctx.openCalendar(); // okno „Twój kalendarz” z przyciskami Google przy każdym
+        ids = evs.map((x) => x.id);
+      }
+      return JSON.stringify({ ok: true, added: ids.length, title, note: "Plik kalendarza (.ics) został pobrany – wystarczy go otworzyć; jest też przycisk Google na ekranie." });
+    },
+    async resolve_budget({ option } = {}) {
+      await need();
+      if (!budgetOpts) return JSON.stringify({ error: "Nie ma teraz otwartych opcji budżetu – sprawdź budget_status." });
+      return JSON.stringify(await applyBudget(String(option ?? "")));
     },
     async budget_status() {
       await need();
@@ -357,7 +676,7 @@ export function initVoice(ctx) {
       if (!e) return JSON.stringify({ error: "nie ma takiego wydarzenia – użyj ID z search" });
       spotlight(e, hit?.i ?? 0, hit?.n ?? 1);
       ctx.focusCard(id);
-      return JSON.stringify(details(e));
+      return JSON.stringify({ ...details(e), route: await routeSoon() });
     },
     async show_view({ view }) {
       const map = { karty: "swipe", cards: "swipe", mapa: "explore", map: "explore", plan: "plan", profil: "profile", profile: "profile", wybrane: "liked", liked: "liked" };

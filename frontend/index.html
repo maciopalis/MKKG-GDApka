@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gdańsk na dziś</title>
+  <title>GDApka</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23a3122a'/%3E%3Ctext x='32' y='44' font-size='34' font-family='sans-serif' font-weight='800' text-anchor='middle' fill='%23ffd98a'%3EG%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.css">
-  <link rel="preload" as="image" href="/static/img/hero-1-dlugie-pobrzeze.jpg">
+  <link rel="preload" as="image" href="/static/img/hero-4-karuzela.jpg">
   <link rel="stylesheet" href="/static/css/app.css">
 </head>
 <body>
   <header class="topbar">
-    <button class="brand" id="go-home" type="button">Gdańsk <span data-i18n="brandTag">na dziś</span></button>
+    <button class="brand" id="go-home" type="button">GD<span data-i18n="brandTag">Apka</span></button>
     <div class="topbar-actions">
       <select id="lang" aria-label="Język / Мова / Language">
         <option value="pl">PL</option>
@@ -41,10 +41,11 @@
         <button type="button" class="scroll-cue" id="scroll-cue" data-i18n-label="scrollDown" aria-label="Przewiń w dół"><span aria-hidden="true"></span></button>
         <p class="credit">
           <span data-i18n="photos">Zdjęcia</span>:
-          <a href="https://commons.wikimedia.org/wiki/File:Calle_Dlugie_Pobrzeze,_Gdansk,_Polonia,_2013-05-20,_DD_06.jpg" target="_blank" rel="noopener">Diego Delso</a>,
-          <a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank" rel="noopener">CC BY-SA 3.0</a> ·
-          <a href="https://commons.wikimedia.org/wiki/File:D%C5%82ugie_Pobrze%C5%BCe_Street_in_Gda%C5%84sk.jpg" target="_blank" rel="noopener">Miha Peče</a>,
-          <a href="https://creativecommons.org/licenses/by/4.0" target="_blank" rel="noopener">CC BY 4.0</a> · Wikimedia Commons
+          <a href="https://commons.wikimedia.org/wiki/File:Gdansk_jarmark_swiateczny_1.jpg" target="_blank" rel="noopener">Andrzej Otrębski</a>,
+          <a href="https://commons.wikimedia.org/wiki/File:Christmas_market_Gdansk_2015.JPG" target="_blank" rel="noopener">MOs810</a>
+          (<a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a>) ·
+          <a href="https://commons.wikimedia.org/wiki/File:Baltic_Sail_Gda%C5%84sk_2020.jpg" target="_blank" rel="noopener">stockpressphoto.eu</a>
+          (<a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank" rel="noopener">CC BY-SA 3.0</a>) · Wikimedia Commons
         </p>
       </div>
 
@@ -165,15 +166,28 @@
           </div>
         </div>
       </div>
-      <h2 class="voice-head"><img src="/static/img/assistant-round.png" alt="" width="32" height="32"><span id="voice-title" data-i18n="vTitle">Asystent Gdańsk na dziś</span></h2>
+      <h2 class="voice-head"><img src="/static/img/assistant-round.png" alt="" width="32" height="32"><span id="voice-title" data-i18n="vTitle">Asystent GDApki</span></h2>
       <p id="voice-status" class="voice-status" aria-live="polite"></p>
       <div id="voice-log" class="voice-log" aria-live="polite"></div>
       <div class="voice-actions">
         <button type="button" id="voice-mic" class="voice-mic" hidden aria-pressed="true" aria-describedby="voice-mic-hint"></button>
         <p id="voice-mic-hint" class="voice-mic-hint" hidden data-i18n="vMicHint">Przytrzymaj = mów · puść = odpowiem · dotknij = wł./wył. (spacja)</p>
+        <button type="button" id="voice-pace" class="voice-pace" aria-pressed="false">🐢 Mów wolniej</button>
         <button type="button" id="voice-main" class="voice-main">🎙 Zacznij rozmowę</button>
       </div>
       <p class="voice-hint" data-i18n="vHint">Powiedz np. „Mam wolny wieczór i 50 zł, co polecasz?”</p>
+    </section>
+    <!-- mapa na żywo obok asystenta: start + trasa do wydarzenia / cały plan (po ulicach, ZTM) -->
+    <section id="voice-map" class="voice-mapbox" hidden aria-label="Trasa na mapie">
+      <div class="vm-head">
+        <b data-i18n="vMapTitle">Trasa na żywo</b>
+        <div class="vm-modes" role="group">
+          <button type="button" data-rmode="transit" aria-pressed="true" data-i18n="vModeTransit">🚋 Komunikacja</button>
+          <button type="button" data-rmode="car" aria-pressed="false" data-i18n="vModeCar">🚗 Auto</button>
+        </div>
+      </div>
+      <div id="voice-map-canvas" class="vm-canvas"></div>
+      <p id="voice-map-sum" class="vm-sum" aria-live="polite"></p>
     </section>
     </div>
   </div>

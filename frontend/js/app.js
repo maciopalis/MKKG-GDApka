@@ -690,7 +690,7 @@ async function openCalendar() {
       <ol class="cal-list">${[...days].map(([k, list]) => `<li>${dayHead(k)}<ul>${list.map((e) => `<li class="cal-ev">
         <span><b>${esc(e.title)}</b><small>🕒 ${esc(time(e))}${e.venue_name ? ` · 📍 ${esc(e.venue_name)}` : ""}</small></span>
         <a class="btn ghost small" href="${esc(gcalLink(e))}" target="_blank" rel="noopener" aria-label="${t("calGoogle")}: ${esc(e.title)}">＋ ${t("calGoogle")}</a></li>`).join("")}</ul></li>`).join("")}</ol>
-      <a class="btn primary cal-ics" href="/api/session/${esc(state.sid)}/calendar.ics" download="gdansk-na-dzis.ics">📥 ${t("calIcs")}</a>
+      <a class="btn primary cal-ics" href="/api/session/${esc(state.sid)}/calendar.ics" download="gdapka.ics">📥 ${t("calIcs")}</a>
       <p class="est cal-hint">${t("calIcsHint")}</p>`
     : `<p>${t("calEmpty")}</p>`}
     <div class="dlg-foot">${evs.length ? "" : `<button type="button" class="btn primary" id="cal-browse">${t("calBrowse")}</button>`}<button class="btn ghost" value="close">${t("calClose")}</button></div>
@@ -1465,7 +1465,7 @@ function drawPlanMap(p) {
       });
       walk(cur, target);
     } else {
-      if (prev && target) L.polyline([prev, target], { color: it.home ? "#7a4fd0" : "#12508a", weight: 3, dashArray: "6 8" }).addTo(planMap);
+      if (prev && target) L.polyline([prev, target], { color: it.home ? "#7a4fd0" : "#1f5f7a", weight: 3, dashArray: "6 8" }).addTo(planMap);
     }
     prev = target || prev;
   });
@@ -1899,7 +1899,7 @@ function voiceCtx() {
     getSid: () => state.sid,
     getProfile: () => state.profile,
     async ensureSession() { if (!state.sid) { await saveSession(); $("#tabbar").hidden = false; } },
-    show, esc, shortWhen, shortPrice, openSheet,
+    show, esc, shortWhen, shortPrice, openSheet, openCalendar, gcalLink,
     cardFor: (id) => state.cards.find((c) => c.id === id) || null,
     // wydarzenie, o którym mówi agent, wskakuje na wierzch talii (jeśli jest w kartach)
     focusCard(id) {

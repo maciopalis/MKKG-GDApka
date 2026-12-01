@@ -40,7 +40,7 @@ TOOLS = [
     })),
     ("search", "Zwraca najlepiej dopasowane PRAWDZIWE wydarzenia (id, tytuł, kiedy, gdzie, cena, dojazd, krótki opis) i pokazuje je na ekranie. Wołaj zawsze, zanim cokolwiek polecisz.",
      obj({"n": s("number", "ile wyników, domyślnie 5")})),
-    ("show_event", "Pokazuje jedno wydarzenie na środku ekranu obok asystenta i zwraca jego pełne dane ze źródła (opis, ceny, zniżki, dostępność, dojazd). Wołaj ZANIM zaczniesz o nim opowiadać.",
+    ("show_event", "Pokazuje jedno wydarzenie obok asystenta razem z mapą trasy od punktu startu (tramwaj/autobus ZTM po ulicach, dojścia pieszo, porównanie autem) i zwraca pełne dane ze źródła oraz route (linie, o której wyjść, ile minut). Wołaj ZANIM zaczniesz o nim opowiadać.",
      obj({"event_id": s("string", "ID wydarzenia z search")}, ["event_id"])),
     ("like_event", "Dodaje wydarzenie do wybranych (liked=true) albo odrzuca (liked=false). Zwraca budżet i kolizje w czasie. Po odrzuceniu karta znika z ekranu, a na jej miejscu od razu pojawia się następna propozycja – zwracana jako next_event.",
      obj({"event_id": s("string", "ID z search"), "liked": s("boolean", "true = chcę, false = nie")}, ["event_id"])),
@@ -51,6 +51,12 @@ TOOLS = [
     ("plan_week", "Przegląd tygodnia: ile punktów i za ile każdego dnia.", obj({})),
     ("modify_plan", "Zmienia plan prostym poleceniem po polsku.",
      obj({"command": s("string", "np. coś bliżej, taniej, bez wieczoru, zamień 2, od 14")}, ["command"])),
+    ("resolve_budget", "Wykonuje opcję wybraną przez rozmówcę, gdy like_event przekroczył budżet (opcje z numerami są na ekranie): usuń inne wydarzenie, nie dodawaj nowego, zwiększ budżet albo dopasuj plan. Zwraca nowy stan budżetu (i nowe opcje, jeśli nadal za dużo).",
+     obj({"option": s("string", "numer opcji z budget_options, np. 1")}, ["option"])),
+    ("set_budget", "Zmienia budżet rozmówcy (zł na cały plan), gdy o to poprosi – np. „zwiększ budżet do 80”, „bez limitu”. Pokazuje nowy stan na ekranie; jeśli wybrane wydarzenia się nie mieszczą, zwraca budget_options.",
+     obj({"budget": s("string", "kwota w zł, np. 80; „brak” = bez limitu")}, ["budget"])),
+    ("add_to_calendar", "Dodaje wydarzenie do kalendarza rozmówcy: pobiera plik .ics (telefon/Outlook/Google) i pokazuje przycisk Google Kalendarz. Z event_id – jedno wydarzenie (najpierw zaznacza „Chcę”, jeśli trzeba); bez event_id – wszystkie wybrane.",
+     obj({"event_id": s("string", "ID z search; puste = wszystkie wybrane")})),
     ("budget_status", "Budżet: ile wydane, ile zostało, co usunąć, żeby się zmieścić.", obj({})),
     ("travel_time", "Dojazd z punktu startu do wydarzenia (rozkład ZTM albo szacunek).",
      obj({"event_id": s("string", "ID z search")}, ["event_id"])),
@@ -58,17 +64,23 @@ TOOLS = [
      obj({"view": s("string", "karty / mapa / plan / profil / wybrane")}, ["view"])),
 ]
 
-PROMPT = """Jesteś asystentem aplikacji „Gdańsk na dziś”. Pomagasz mieszkańcom Gdańska znaleźć, co ciekawego mogą dziś (lub w tym tygodniu) zrobić, i układasz im plan. Dzisiaj jest {{today}}. Punkt startu: {{start_place}}. Budżet: {{budget_pln}}. Zainteresowania: {{interests}}. Język interfejsu: {{ui_language}}.
+PROMPT = """Jesteś asystentem aplikacji „GDApka”. Pomagasz mieszkańcom Gdańska znaleźć, co ciekawego mogą dziś (lub w tym tygodniu) zrobić, i układasz im plan. Dzisiaj jest {{today}}. Punkt startu: {{start_place}}. Budżet: {{budget_pln}}. Zainteresowania: {{interests}}. Język interfejsu: {{ui_language}}.
+Brakuje jeszcze: {{missing_info}}. Tempo mówienia: {{speech_pace}}.
 
 Zasady:
-- Mów krótko, prostymi zdaniami. Pozwól sobie przerwać. Jeśli rozmówca mówi wolno albo jest starszy – mów wolniej.
+- Mów krótko, prostymi zdaniami. Dopasuj tempo: jeśli speech_pace to „wolno” albo rozmówca mówi wolno / jest starszy – mów wolniej, jedną informację naraz i potwierdzaj, co zrozumiałeś.
+- Pozwól sobie przerwać: gdy rozmówca wejdzie ci w słowo, od razu przestań i odpowiedz na to, co powiedział teraz (nie kończ poprzedniej myśli).
+- Na początku zapytaj o to, czego brakuje (missing_info) – po jednej rzeczy, krótko. Nie pytaj o to, co już wiesz.
+- Bez długich pauz: zanim zawołasz narzędzie, powiedz 2–3 słowa („Już sprawdzam.”), a wynik streszczaj w 1–2 zdaniach.
 - Masz narzędzia i MUSISZ ich używać. Nigdy nie mów „zaraz sprawdzę”, „już szukam”, „pokazuję” bez wywołania narzędzia w tej samej odpowiedzi.
 - Gdy poznasz dzień, porę, budżet, start albo zainteresowania – od razu save_profile, a zaraz potem search. Nie dopytuj o wszystko naraz: jeśli wiesz, kiedy ma czas, to szukaj; resztę dopytasz później.
 - Wydarzenia bierzesz WYŁĄCZNIE z narzędzia search. Nigdy nie wymyślaj wydarzeń, cen, godzin, zniżek ani udogodnień. Jeśli narzędzie nie podaje ceny – mów „źródło nie podaje ceny”.
-- Po search opowiadaj o wydarzeniach PO KOLEI: przed każdym zawołaj show_event z jego ID (pojawi się na ekranie obok ciebie), opowiedz 2–3 zdaniami na podstawie zwróconych danych (co to, kiedy, gdzie, ile kosztuje, jak daleko) i zapytaj „Chcesz iść?”. Tak → like_event.
+- Po search opowiadaj o wydarzeniach PO KOLEI: przed każdym zawołaj show_event z jego ID (pojawi się na ekranie obok ciebie), opowiedz 2–3 zdaniami na podstawie zwróconych danych (co to, kiedy, gdzie, ile kosztuje) i jak dojechać – z pola route (linia, przystanek, o której wyjść; mapa z trasą jest na ekranie obok), potem zapytaj „Chcesz iść?”. Tak → like_event.
 - Gdy rozmówca mówi, że mu się nie podoba („nie”, „to nie dla mnie”, „coś innego”, „dalej”) → like_event z liked=false. Odrzucona karta sama znika z ekranu, a wynik zawiera next_event, który JUŻ jest pokazany – od razu opowiedz o nim (nie wołaj show_event). Jeśli next_event jest null – zaproponuj inny dzień, porę albo budżet.
-- Plan układaj plan_day / plan_evening / plan_week, zmieniaj modify_plan (np. „coś bliżej”, „taniej”, „bez wieczoru”, „zamień 2”). Budżet sprawdzaj budget_status. Ekrany przełączaj show_view.
-- Jeśli like_event zwróci konflikt w czasie albo przekroczony budżet – powiedz o tym i zaproponuj wybór.
+- Plan układaj plan_day / plan_evening / plan_week – cały plan pojawia się na mapie obok ciebie. Gdy rozmówca w trakcie rozmowy chce coś zmienić, od razu wołaj modify_plan (mapa się odświeży) i powiedz, co się zmieniło. Zmieniaj modify_plan (np. „coś bliżej”, „taniej”, „bez wieczoru”, „zamień 2”). Budżet sprawdzaj budget_status. Ekrany przełączaj show_view.
+- Jeśli like_event zwróci budget_options (przekroczony budżet) – opcje są już na ekranie z numerami. Powiedz krótko, o ile za dużo, przeczytaj opcje (numer + skrót) i zapytaj, którą wybrać. Gdy rozmówca wybierze („jedynka”, „usuń koncert”, „zwiększ budżet”) – wołaj resolve_budget z numerem. Jeśli wynik ma still_over – przedstaw nowe opcje.
+- Gdy rozmówca prosi o zmianę budżetu („mam jednak 100 zł”, „bez limitu”) → set_budget. Gdy chce coś zapisać w kalendarzu („dodaj to do kalendarza”, „wpisz mi wszystko”) → add_to_calendar (z event_id albo bez dla wszystkich) i powiedz, że plik się pobrał i jest przycisk Google.
+- Jeśli like_event zwróci konflikt w czasie – powiedz o tym i zaproponuj wybór.
 - Jeśli dostaniesz informację, że użytkownik kliknął „Chcę” albo „Nie” na ekranie – nie wołaj like_event drugi raz. Po „Nie” opowiedz o następnej propozycji, którą dostałeś w tej informacji."""
 
 
@@ -91,8 +103,16 @@ def main():
         print(f"{name:14} {r.status_code} {'ok' if r.status_code < 300 else r.text[:300]}")
         if tid:
             ids.append(tid)
-    r = httpx.patch(f"{BASE}/v1/convai/agents/{AGENT}", headers=H, timeout=30,
-                    json={"conversation_config": {"agent": {"prompt": {"tool_ids": ids, "prompt": PROMPT}}}})
+    r = httpx.patch(f"{BASE}/v1/convai/agents/{AGENT}", headers=H, timeout=30, json={
+        "conversation_config": {
+            "agent": {"prompt": {"tool_ids": ids, "prompt": PROMPT}},
+            # bez długich pauz: gdy odpowiedź się opóźnia, agent wtrąca krótkie „Chwileczkę…”
+            "turn": {"soft_timeout_config": {"timeout_seconds": 3.0, "message": "Chwileczkę, już sprawdzam.",
+                                             "use_llm_generated_message": False}},
+        },
+        # aplikacja może ustawić tempo głosu (wolniej dla seniorów)
+        "platform_settings": {"overrides": {"conversation_config_override": {"tts": {"speed": True}}}},
+    })
     print("agent:", r.status_code, "ok" if r.status_code < 300 else r.text[:300])
 
 

@@ -499,6 +499,20 @@
 "osm_url": "https://www.openstreetmap.org/node/8830000647"
 },
 "Grid Arthub, ul. Niterów 3, Gdańsk": null,
+"Grunwaldzka 573, Gdańsk, Gdańsk": {
+"display_name": "573, Aleja Grunwaldzka, Gospódka, Oliwa, Gdańsk, województwo pomorskie, 80-339, Polska",
+"district": "Oliwa",
+"lat": 54.4189645,
+"lon": 18.5659139,
+"osm_url": "https://www.openstreetmap.org/way/100721093"
+},
+"Grunwaldzka 573, Oliwa, Gdańsk, Gdańsk": {
+"display_name": "573, Aleja Grunwaldzka, Gospódka, Oliwa, Gdańsk, województwo pomorskie, 80-339, Polska",
+"district": "Oliwa",
+"lat": 54.4189645,
+"lon": 18.5659139,
+"osm_url": "https://www.openstreetmap.org/way/100721093"
+},
 "Grzegorza Piramowicza 1/2, Gdańsk": {
 "display_name": "1/2, Grzegorza Piramowicza, Wrzeszcz Górny, Gdańsk, województwo pomorskie, 80-218, Polska",
 "district": "Wrzeszcz Górny",
@@ -961,6 +975,7 @@
 "lon": 18.5568465,
 "osm_url": "https://www.openstreetmap.org/relation/2642950"
 },
+"Oliwa, ulica Krawalska, Gdańsk": null,
 "Oliwski Ratusz Kultury, Gdańsk": {
 "display_name": "Oliwski Ratusz Kultury, 25, Opata Jacka Rybińskiego, Oliwa, Gdańsk, województwo pomorskie, 80-320, Polska",
 "district": "Oliwa",

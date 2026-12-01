@@ -1,4 +1,4 @@
-"""API „Gdańsk na dziś”. Te same endpointy posłużą jako narzędzia agenta ElevenLabs.
+"""API „GDApka” (Gdańsk na dziś). Te same endpointy posłużą jako narzędzia agenta ElevenLabs.
 
 Uruchom:  uvicorn backend.main:app --reload   ->  http://localhost:8000
 """
@@ -23,7 +23,7 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from backend import commands, geo, planner, scoring, transit, weather
+from backend import commands, geo, planner, scoring, streets, transit, weather
 
 ROOT = Path(__file__).resolve().parent.parent
 # .env zawsze z głównego folderu projektu (niezależnie od tego, skąd uruchomiono uvicorn)
@@ -35,7 +35,7 @@ DATA = ROOT / "data"
 STATE = DATA / "state"
 FRONTEND = ROOT / "frontend"
 
-app = FastAPI(title="Gdańsk na dziś – API")
+app = FastAPI(title="GDApka – API")
 
 # ---------- dane (snapshot + automatyczne odświeżanie w tle) ----------
 EVENTS: dict[str, dict] = {}
@@ -539,13 +539,16 @@ def _ics_event(e: dict, stamp: str) -> list[str]:
 
 
 @app.get("/api/session/{sid}/calendar.ics")
-def calendar_ics(sid: str):
-    """Wybrane („Chcę”) wydarzenia jako kalendarz do zaimportowania w telefonie / Google / Outlook."""
+def calendar_ics(sid: str, ids: Optional[str] = None):
+    """Wybrane („Chcę”) wydarzenia jako kalendarz do zaimportowania w telefonie / Google / Outlook.
+    ids=a,b – tylko te (np. asystent dodaje jedno wydarzenie)."""
     s = _session(sid)
-    evs = [EVENTS[eid] for eid, v in s["swipes"].items() if v and eid in EVENTS and (EVENTS[eid].get("start") or EVENTS[eid].get("date_from"))]
+    only = set(ids.split(",")) if ids else None
+    evs = [EVENTS[eid] for eid, v in s["swipes"].items() if v and eid in EVENTS and (only is None or eid in only)
+           and (EVENTS[eid].get("start") or EVENTS[eid].get("date_from"))]
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Gdansk na dzis//PL", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
-             "X-WR-CALNAME:Gdańsk na dziś", "X-WR-TIMEZONE:Europe/Warsaw",
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//GDApka//PL", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+             "X-WR-CALNAME:GDApka", "X-WR-TIMEZONE:Europe/Warsaw",
              "BEGIN:VTIMEZONE", "TZID:Europe/Warsaw",
              "BEGIN:STANDARD", "DTSTART:19701025T030000", "RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU", "TZOFFSETFROM:+0200", "TZOFFSETTO:+0100", "TZNAME:CET", "END:STANDARD",
              "BEGIN:DAYLIGHT", "DTSTART:19700329T020000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU", "TZOFFSETFROM:+0100", "TZOFFSETTO:+0200", "TZNAME:CEST", "END:DAYLIGHT",
@@ -555,7 +558,7 @@ def calendar_ics(sid: str):
     lines.append("END:VCALENDAR")
     body = "\r\n".join(x for ln in lines for x in _ics_fold(ln)) + "\r\n"
     return Response(body, media_type="text/calendar; charset=utf-8",
-                    headers={"Content-Disposition": 'attachment; filename="gdansk-na-dzis.ics"'})
+                    headers={"Content-Disposition": 'attachment; filename="gdapka.ics"'})
 
 
 class VisitDateIn(BaseModel):
@@ -888,6 +891,57 @@ def travel_time(from_lat: float, from_lon: float, to_lat: float, to_lon: float,
         transit.get_day(dep.date().isoformat(), wait=True)
         leg = planner._leg(a, b, depart_after=dep, arrive_by=arr,
                            profile={"needs": {"no_transfers": no_transfers}}, slow=slow)
+    return leg
+
+
+@app.get("/api/street")
+def street(from_lat: float, from_lon: float, to_lat: float, to_lon: float, mode: str = "foot"):
+    """Jeden odcinek po ulicach (pieszo / autem) – do rysowania; None -> 404 i UI zostawia linię szacunkową."""
+    if mode not in ("foot", "car"):
+        raise HTTPException(400, "mode: foot | car")
+    r = streets.route(mode, (from_lat, from_lon), (to_lat, to_lon))
+    if not r:
+        raise HTTPException(404, "Serwer tras niedostępny")
+    return r
+
+
+@app.get("/api/live_route")
+def live_route(from_lat: float, from_lon: float, to_lat: float, to_lon: float,
+               arrive_by: Optional[str] = None, no_transfers: bool = False, slow: bool = False):
+    """Trasa do pokazania na mapie na żywo (asystent głosowy): przejazd z rozkładu ZTM po kształtach tras,
+    dojścia pieszo po ulicach (OSRM/OSM) i dla porównania trasa autem. Nic nie jest linią prostą, chyba że
+    serwer tras nie odpowie – wtedy odcinek ma street=False i UI rysuje go jako szacunek."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    leg = copy.deepcopy(travel_time(from_lat, from_lon, to_lat, to_lon, arrive_by=arrive_by,
+                                    no_transfers=no_transfers, slow=slow))
+    A, B = (from_lat, from_lon), (to_lat, to_lon)
+    jobs = []  # (miejsce do wpisania ścieżki, tryb, od, do)
+    if leg.get("transit"):
+        legs = leg["transit"]["legs"]
+        cur = A
+        for i, l in enumerate(legs):
+            if l["type"] == "ride":
+                cur = tuple(l["path"][-1])
+                continue
+            nxt = next((x for x in legs[i + 1:] if x["type"] == "ride"), None)
+            end = tuple(nxt["path"][0]) if nxt else B
+            jobs.append((l, "foot", cur, end))
+            cur = end
+    else:
+        jobs.append((leg, "foot", A, B))  # pieszo albo szacunek bez rozkładu: pokaż drogę pieszą
+    car: dict = {}
+    jobs.append((car, "car", A, B))
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        res = list(ex.map(lambda j: streets.route(j[1], j[2], j[3]), jobs))
+    for (target, mode, a, b), r in zip(jobs, res):
+        target["street"] = r is not None
+        target["path"] = r["path"] if r else [list(a), list(b)]
+        if target is car:
+            car.update(mode="auto", km=r["km"] if r else None, minutes=r["minutes"] if r else None,
+                       estimated=True, source="OSRM / OpenStreetMap")
+    leg["car"] = car
+    leg["from"], leg["to"] = list(A), list(B)
     return leg
 
 

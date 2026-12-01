@@ -5,6 +5,13 @@ ElevenLabs. W panelu „mówi” Neptun z Fontanny Neptuna (broda rusza się w r
 agent opowiada (narzędzie `show_event`), pojawia się na środku obok asystenta (na telefonie nad nim). Agent sam woła nasze narzędzia (*client tools*), więc karty, plan i mapa zmieniają się na ekranie
 w trakcie rozmowy (wymóg C2: głos + obraz).
 
+**C2 – co robi aplikacja:** dopytuje o braki (`missing_info`), daje sobie przerwać (`onInterruption`), zmienia plan
+w trakcie rozmowy (`modify_plan` → mapa odświeża się na żywo), bez długich pauz (krótkie „Chwileczkę…” po 3 s,
+statusy narzędzi). Obok asystenta jest szklana **mapa na żywo**: start 🏠 i trasa do omawianego wydarzenia
+(tramwaj/autobus ZTM po kształtach tras GTFS, dojścia pieszo po ulicach – OSRM/OpenStreetMap, porównanie autem),
+a po `plan_*` cały plan. **Tempo**: dla seniorów / „Duży tekst” / przycisk „🐢 Mów wolniej” głos jest wolniejszy
+(TTS speed 0.85) i agent mówi krótszymi zdaniami; wiek nie jest wysyłany – tylko `speech_pace`.
+
 ## 1. Klucze w `.env` (nigdy w gicie)
 
 ```
@@ -26,7 +33,7 @@ i otwórz adres `https://…trycloudflare.com`.
 
 - **Język**: polski (dodatkowo ukraiński i angielski, jeśli chcecie zmianę języka w rozmowie).
 - **Głos**: ciepły, spokojny; mówi wolniej i prościej do seniorów (to jest w prompcie niżej).
-- **First message**: `Cześć! Jestem asystentem Gdańsk na dziś. Masz trochę wolnego czasu? Powiedz, kiedy i ile chcesz wydać, a coś znajdę.`
+- **First message**: `Cześć! Jestem asystentem GDApki. Masz trochę wolnego czasu? Powiedz, kiedy i ile chcesz wydać, a coś znajdę.`
 - **Security**: włącz *Enable authentication* (wtedy działa tylko przez nasz podpisany adres).
 
 ### Szybkie odpowiedzi + czas na zastanowienie
@@ -49,7 +56,7 @@ W trakcie pracy narzędzi panel pokazuje, co agent robi („Szukam wydarzeń…�
 ### Prompt systemowy (wklej i dopasuj)
 
 ```
-Jesteś asystentem aplikacji „Gdańsk na dziś”. Pomagasz mieszkańcom Gdańska znaleźć, co ciekawego mogą dziś
+Jesteś asystentem aplikacji „GDApka”. Pomagasz mieszkańcom Gdańska znaleźć, co ciekawego mogą dziś
 (lub w tym tygodniu) zrobić, i układasz im plan. Dzisiaj jest {{today}}. Punkt startu: {{start_place}}.
 Budżet: {{budget_pln}}. Zainteresowania: {{interests}}. Język interfejsu: {{ui_language}}.
 
