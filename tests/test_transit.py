@@ -71,3 +71,19 @@ def test_no_transfers_is_respected(day):
 def test_far_from_any_stop_returns_none(day):
     sea = (54.60, 18.90)  # Zatoka Gdańska
     assert transit.find(*sea, *ORUNIA, depart_after=at(day, 12, 0), arrive_by=at(day, 14, 0)) is None
+
+
+def test_connection_with_one_transfer(day):
+    """#41: Zaspa → Orunia nie ma sensownego połączenia bez przesiadki – sprawdzamy przesiadkę."""
+    it = transit.find(*ZASPA, *ORUNIA, depart_after=at(day, 15, 0), arrive_by=at(day, 17, 0), max_transfers=1)
+    assert it is not None
+    rides = [l for l in it["legs"] if l["type"] == "ride"]
+    if it["transfers"] == 0:
+        pytest.skip("w tym rozkładzie jest połączenie bez przesiadki")
+    assert it["transfers"] == 1 and len(rides) == 2
+    first, second = rides
+    assert first["arrive"] <= second["depart"], "druga jazda odjeżdża po przyjeździe pierwszej"
+    gap = datetime.fromisoformat(second["depart"]) - datetime.fromisoformat(first["arrive"])
+    assert gap >= timedelta(minutes=transit.TRANSFER_MIN), "jest czas na przesiadkę"
+    assert it["arrive"] <= at(day, 17, 0).isoformat(timespec="minutes")
+    assert it["depart"] >= at(day, 15, 0).isoformat(timespec="minutes")
