@@ -97,7 +97,7 @@ const STEPS = [
     return `<div class="step"><h1>${t("q2")}</h1><p class="hint">${t("q2h")}</p>
       <button type="button" class="btn ghost" id="gps" style="width:100%">${t("useGps")}</button>
       <div class="row" style="margin-top:12px">
-        <label class="field" style="flex:1">${t("orType")}<input id="addr" placeholder="np. Brama Oliwska, Kartuska 100" value=""></label>
+        <label class="field" style="flex:1">${t("orType")}<input id="addr" placeholder="${esc(t("addrPh"))}" value=""></label>
         <button type="button" class="btn ghost" id="addr-go" style="align-self:flex-end">${t("find")}</button>
       </div>
       <div class="status" id="start-status">${s.name ? `${t("start")}: <b>${esc(s.name)}</b>` : ""}</div>
@@ -833,7 +833,7 @@ async function renderLiked() {
 
 function drawMap() {
   const el = $("#liked-map");
-  if (!window.L) { el.textContent = "Mapa niedostępna (brak połączenia z CDN)."; return; }
+  if (!window.L) { el.textContent = t("mapUnavailable"); return; }
   if (!map) {
     map = L.map(el).setView([54.372, 18.638], 12);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map);
@@ -1118,7 +1118,7 @@ const pinIcon = (e) => L.divIcon({
 
 async function renderExplore() {
   const el = $("#explore-map");
-  if (!window.L) { el.textContent = "Mapa niedostępna (brak połączenia z CDN)."; return; }
+  if (!window.L) { el.textContent = t("mapUnavailable"); return; }
   if (!explore.map) {
     explore.map = L.map(el).setView([54.372, 18.638], 12);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(explore.map);
@@ -1391,4 +1391,4 @@ async function init() {
   show(location.hash === "#mapa" ? "explore" : "welcome");
 }
 
-init().catch((e) => { console.error(e); $("#app").innerHTML = `<p class="empty">Błąd połączenia z serwerem: ${esc(e.message)}</p>`; });
+init().catch((e) => { console.error(e); $("#app").innerHTML = `<p class="empty">${t("serverError")}: ${esc(e.message)}</p>`; });
