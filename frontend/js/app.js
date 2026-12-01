@@ -426,6 +426,12 @@ function shortPrice(e) {
   return p.basis === "from" ? `${t("fromPrice")} ${zl(p.amount)}` : zl(p.amount);
 }
 
+function cardImageUrl(url) {
+  // Podstrona Trójmiasto.pl linkuje w galerii do tego samego zdjęcia bez kadru miniatury.
+  const thumb = /^https:\/\/s-trojmiasto\.pl\/zdj\/c\/n\/(\d+\/\d+)\/185x185\/(\d+)(?:__c_\d+_\d+_\d+_\d+)?__kr\.webp(?:[?#].*)?$/.exec(url);
+  return thumb ? `https://s-trojmiasto.pl/zdj/c/n/${thumb[1]}/2000x0/${thumb[2]}.webp` : url;
+}
+
 function cardHtml(e) {
   const f = fxFor(e);
   const meta = [
@@ -436,7 +442,7 @@ function cardHtml(e) {
     e.indoor === true ? `🏠 ${esc(t("indoorYes"))}` : e.indoor === false ? `🌳 ${esc(t("indoorNo"))}` : null,
   ].filter(Boolean);
   return `<div class="photo ph-${kindOf(e) || "other"}"><span class="ph-emoji" aria-hidden="true">${f.hero}</span>
-      ${e.image_url ? `<img src="${esc(e.image_url)}" alt="" loading="eager" decoding="async" draggable="false">` : ""}</div>
+      ${e.image_url ? `<img alt="" loading="eager" decoding="async" draggable="false">` : ""}</div>
     <div class="shade" aria-hidden="true"></div>
     ${e.category ? `<span class="badge">${esc(e.category)}</span>` : ""}
     <div class="info">
@@ -520,7 +526,13 @@ function renderDeck(animate = false) {
   const e = state.cards[0];
   deck.innerHTML = `<article class="card${animate ? " enter" : ""}" tabindex="0" aria-label="${esc(e.title)}">${cardHtml(e)}</article>`;
   const img = deck.querySelector(".photo img");
-  if (img) img.addEventListener("error", () => img.remove(), { once: true });
+  if (img) {
+    img.addEventListener("error", () => {
+      if (img.getAttribute("src") === e.image_url) img.remove();
+      else img.src = e.image_url;
+    });
+    img.src = cardImageUrl(e.image_url);
+  }
   deck.querySelector(".more-btn").addEventListener("click", (ev) => { ev.stopPropagation(); openSheet(e); });
   enableDrag(deck.firstElementChild);
 }
