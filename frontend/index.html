@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gdańsk na dziś</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.css">
   <link rel="stylesheet" href="/static/css/app.css">
 </head>
 <body>
@@ -21,8 +23,126 @@
   </header>
 
   <main id="app">
+    <!-- POWITANIE -->
+    <section id="view-welcome" class="view welcome" hidden>
+      <div class="scene" aria-hidden="true">
+        <svg viewBox="0 0 400 230" preserveAspectRatio="xMidYMax slice" role="presentation">
+          <defs>
+            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" class="sky-top"/><stop offset=".65" class="sky-mid"/><stop offset="1" class="sky-low"/>
+            </linearGradient>
+            <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" class="water-top"/><stop offset="1" class="water-low"/>
+            </linearGradient>
+            <radialGradient id="glow"><stop offset="0" stop-color="#ffe3a3" stop-opacity=".9"/><stop offset="1" stop-color="#ffb36b" stop-opacity="0"/></radialGradient>
+          </defs>
+          <rect width="400" height="230" fill="url(#sky)"/>
+          <g class="sun"><circle cx="292" cy="112" r="70" fill="url(#glow)"/><circle cx="292" cy="112" r="30" fill="#ffd27a"/></g>
+          <g class="clouds">
+            <path class="cloud c1" d="M40 50 q10-14 26-6 q12-10 24 2 q14 0 12 10 h-64 q-6-6 2-6z"/>
+            <path class="cloud c2" d="M210 34 q8-10 20-4 q10-8 20 2 q12 0 10 8 h-52 q-4-6 2-6z"/>
+          </g>
+          <g class="gulls" fill="none" stroke-width="2" stroke-linecap="round">
+            <path class="gull g1" d="M0 0 q6-6 12 0 q6-6 12 0"/>
+            <path class="gull g2" d="M0 0 q5-5 10 0 q5-5 10 0"/>
+            <path class="gull g3" d="M0 0 q4-4 8 0 q4-4 8 0"/>
+          </g>
+          <g class="city">
+            <!-- Bazylika Mariacka -->
+            <g class="b b1">
+              <path class="brick" d="M14 172 V118 L34 104 L54 118 L74 104 L94 118 V172z"/>
+              <rect class="brick-d" x="30" y="58" width="34" height="114"/>
+              <path class="brick-d" d="M28 60 h38 v-6 h-38z M30 54 v-8 h4 v8 M60 54 v-8 h4 v8"/>
+              <g class="win"><rect x="40" y="76" width="4" height="14"/><rect x="50" y="76" width="4" height="14"/><rect x="40" y="100" width="4" height="14"/><rect x="50" y="100" width="4" height="14"/><rect x="22" y="132" width="5" height="16"/><rect x="80" y="132" width="5" height="16"/></g>
+            </g>
+            <!-- Ratusz Głównego Miasta -->
+            <g class="b b2">
+              <rect class="brick" x="112" y="96" width="20" height="76"/>
+              <path class="roof" d="M110 98 h24 l-6-10 h-12z"/>
+              <path class="roof" d="M115 88 h14 l-3-12 h-8z"/>
+              <path class="roof" d="M118 76 h8 l-4-30z"/>
+              <circle cx="122" cy="44" r="2.6" fill="#ffd27a"/>
+              <circle class="clock" cx="122" cy="112" r="5"/>
+              <g class="win"><rect x="118" y="128" width="3" height="10"/><rect x="123" y="128" width="3" height="10"/><rect x="118" y="148" width="3" height="10"/><rect x="123" y="148" width="3" height="10"/></g>
+            </g>
+            <!-- kamienice -->
+            <g class="b b3">
+              <path fill="#d9644a" d="M142 172 V128 l10-12 l10 12 V172z"/>
+              <path fill="#e9b04f" d="M162 172 V120 h4 v-6 h4 v-6 h4 v6 h4 v6 h2 V172z"/>
+              <path fill="#5f9a96" d="M182 172 V126 q9-16 18 0 V172z"/>
+              <path fill="#f1d3a1" d="M200 172 V116 l9-10 l9 10 V172z"/>
+              <path fill="#86a874" d="M218 172 V124 h3 v-5 h4 v-5 h4 v5 h4 v5 h3 V172z"/>
+              <path fill="#c75b6b" d="M236 172 V130 l9-11 l9 11 V172z"/>
+              <g class="win">
+                <rect x="149" y="134" width="4" height="6"/><rect x="155" y="146" width="4" height="6"/><rect x="149" y="158" width="4" height="6"/>
+                <rect x="166" y="126" width="4" height="6"/><rect x="172" y="140" width="4" height="6"/><rect x="166" y="154" width="4" height="6"/>
+                <rect x="188" y="136" width="4" height="6"/><rect x="190" y="150" width="4" height="6"/>
+                <rect x="206" y="124" width="4" height="6"/><rect x="206" y="140" width="4" height="6"/><rect x="206" y="156" width="4" height="6"/>
+                <rect x="224" y="132" width="4" height="6"/><rect x="226" y="148" width="4" height="6"/>
+                <rect x="242" y="138" width="4" height="6"/><rect x="242" y="154" width="4" height="6"/>
+              </g>
+            </g>
+            <!-- Żuraw -->
+            <g class="b b4">
+              <rect class="brick" x="262" y="122" width="18" height="50"/>
+              <rect class="brick" x="314" y="122" width="18" height="50"/>
+              <rect class="brick-d" x="280" y="120" width="34" height="52"/>
+              <path fill="#3a2a20" d="M290 172 v-22 q7-10 14 0 v22z"/>
+              <path class="wood" d="M276 124 h46 v-36 h-46z"/>
+              <path class="roof" d="M272 90 h54 l-27-34z"/>
+              <path class="wood-l" d="M282 94 v26 M292 94 v26 M302 94 v26 M312 94 v26"/>
+              <g class="win"><rect x="268" y="132" width="5" height="8"/><rect x="320" y="132" width="5" height="8"/><rect x="268" y="150" width="5" height="8"/><rect x="320" y="150" width="5" height="8"/></g>
+            </g>
+            <path class="b b5 brick" d="M332 172 V140 l12-10 l12 10 V172z M356 172 V132 h16 v40z M372 172 V146 l14-10 l14 10 V172z"/>
+          </g>
+          <rect y="170" width="400" height="60" fill="url(#water)"/>
+          <g class="waves" fill="none" stroke-width="1.6" stroke-linecap="round">
+            <path class="wave w1" d="M-40 186 q10-4 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0"/>
+            <path class="wave w2" d="M-40 204 q10-4 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0"/>
+          </g>
+          <g class="shine"><rect x="276" y="178" width="34" height="2" rx="1"/><rect x="284" y="190" width="20" height="2" rx="1"/><rect x="288" y="200" width="12" height="2" rx="1"/></g>
+          <g class="boat">
+            <path fill="#7a3b22" d="M0 0 h34 l-6 8 h-22z"/>
+            <path fill="#fff6e6" d="M16 -2 v-26 l14 24z"/>
+            <path fill="#ffe0b0" d="M14 -2 v-20 l-10 18z"/>
+            <path stroke="#7a3b22" stroke-width="1.2" d="M15 0 v-30"/>
+          </g>
+        </svg>
+      </div>
+      <div class="welcome-text">
+        <h1 data-i18n="welcomeTitle">Masz trochę wolnego czasu?</h1>
+        <p class="lead" data-i18n="welcomeLead">Pokażemy, co ciekawego dzieje się dziś w Gdańsku.</p>
+        <p class="today-count" id="today-count"></p>
+      </div>
+      <div class="welcome-actions">
+        <button type="button" class="btn primary choice" id="w-swipe">
+          <span class="ico" aria-hidden="true">🃏</span>
+          <span><b data-i18n="welcomeSwipe">Przeglądaj propozycje</b><small data-i18n="welcomeSwipeSub">Karta po karcie – wybierasz „Chcę” albo „Nie”</small></span>
+        </button>
+        <button type="button" class="btn choice alt" id="w-map">
+          <span class="ico" aria-hidden="true">🗺</span>
+          <span><b data-i18n="welcomeMap">Odkrywaj na mapie</b><small data-i18n="welcomeMapSub">Zobacz, co dzieje się w okolicy</small></span>
+        </button>
+        <button type="button" class="linkish" id="w-plan" hidden></button>
+      </div>
+    </section>
+
+    <!-- MAPA „ODKRYWAJ” -->
+    <section id="view-explore" class="view" hidden>
+      <div class="explore-bar">
+        <div class="chips" id="explore-days">
+          <button type="button" class="chip" aria-pressed="true" data-days="1" data-offset="0" data-i18n="today">Dziś</button>
+          <button type="button" class="chip" aria-pressed="false" data-days="1" data-offset="1" data-i18n="tomorrow">Jutro</button>
+          <button type="button" class="chip" aria-pressed="false" data-days="7" data-offset="0" data-i18n="next7">7 dni</button>
+        </div>
+        <p class="status" id="explore-status" aria-live="polite"></p>
+      </div>
+      <div id="explore-map"></div>
+      <div id="explore-detail" hidden></div>
+    </section>
+
     <!-- ANKIETA -->
-    <section id="view-survey" class="view">
+    <section id="view-survey" class="view" hidden>
       <div class="progress" aria-hidden="true"><div id="progress-bar"></div></div>
       <div id="survey-step"></div>
       <div class="survey-nav">
@@ -62,6 +182,7 @@
 
   <nav class="tabbar" id="tabbar" hidden>
     <button type="button" data-view="swipe" class="tab active"><span aria-hidden="true">🃏</span><span data-i18n="tabCards">Propozycje</span></button>
+    <button type="button" data-view="explore" class="tab"><span aria-hidden="true">🗺</span><span data-i18n="tabMap">Mapa</span></button>
     <button type="button" data-view="liked" class="tab"><span aria-hidden="true">♥</span><span data-i18n="tabLiked">Wybrane</span> <b id="liked-count">0</b></button>
     <button type="button" data-view="plan" class="tab"><span aria-hidden="true">🗓</span><span data-i18n="tabPlan">Plan</span></button>
     <button type="button" data-view="survey" class="tab"><span aria-hidden="true">⚙</span><span data-i18n="tabPrefs">Ustawienia</span></button>
@@ -70,6 +191,7 @@
   <footer class="foot" id="foot"></footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
   <script type="module" src="/static/js/app.js"></script>
 </body>
 </html>

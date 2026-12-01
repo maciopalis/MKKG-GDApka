@@ -439,6 +439,28 @@ def modify_plan(sid: str, body: ModifyIn):
     return {"understood": True, "applied": applied, "plan": _build(s)}
 
 
+@app.get("/api/events")
+def events_on_map(days: int = 1, offset: int = 0, sid: Optional[str] = None):
+    """Mapa „Odkrywaj”: wydarzenia z ostatniego snapshotu w oknie dni [dziś+offset, +days).
+
+    Bez sesji też działa. Z sesją dolicza dojazd z punktu startowego użytkownika.
+    """
+    prof = SESSIONS.get(sid, {}).get("profile", {}) if sid else {}
+    first = datetime.now(scoring.TZ).date() + timedelta(days=max(0, offset))
+    span = [first + timedelta(days=i) for i in range(max(1, min(days, 14)))]
+    out = []
+    for e in EVENTS.values():
+        if not any(scoring.occurs_on(e, d) for d in span):
+            continue
+        a = scoring.annotate(e, prof)
+        if a.get("description"):
+            a["description"] = a["description"][:400]
+        out.append(a)
+    out.sort(key=lambda e: (e.get("start") or e.get("date_from") or "9999"))
+    return {"from": first.isoformat(), "days": len(span), "count": len(out),
+            "with_location": sum(1 for e in out if e.get("lat") is not None), "events": out}
+
+
 @app.get("/api/events/{eid}")
 def event(eid: str):
     return _event(eid)

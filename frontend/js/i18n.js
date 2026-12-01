@@ -1,6 +1,12 @@
 // Teksty interfejsu w PL / UA / EN. Treść wydarzeń pozostaje w języku źródła.
 export const STR = {
   pl: {
+    welcomeTitle: "Masz trochę wolnego czasu?", welcomeLead: "Pokażemy, co ciekawego dzieje się dziś w Gdańsku.",
+    welcomeSwipe: "Przeglądaj propozycje", welcomeSwipeSub: "Karta po karcie – wybierasz „Chcę” albo „Nie”",
+    welcomeMap: "Odkrywaj na mapie", welcomeMapSub: "Zobacz, co dzieje się w okolicy",
+    todayCount: "Dziś w Gdańsku: {n} wydarzeń z prawdziwych źródeł", yourPlan: "Wróć do wybranych ({n}) →",
+    tabMap: "Mapa", next7: "7 dni", exploreStatus: "{n} wydarzeń na mapie", exploreNoLoc: "{n} bez adresu na mapie – są w propozycjach",
+    exploreHint: "Dotknij pinezki, żeby zobaczyć szczegóły.", addLiked: "Chcę", addedLiked: "Dodane do wybranych", close: "Zamknij",
     bigText: "Duży tekst", back: "Wstecz", next: "Dalej", show: "Pokaż propozycje", no: "Nie", yes: "Chcę",
     list: "Lista", map: "Mapa", tabCards: "Propozycje", tabLiked: "Wybrane", tabPrefs: "Ustawienia",
     q1: "Kiedy masz wolne?", q1h: "Wybierz dzień i godziny.", today: "Dziś", tomorrow: "Jutro",
@@ -41,6 +47,12 @@ export const STR = {
     planNote: "Dojazd i czas trwania to szacunki – godziny wydarzeń pochodzą ze źródeł.", unknownTravel: "brak współrzędnych – przyjęto 30 min",
   },
   uk: {
+    welcomeTitle: "Маєте трохи вільного часу?", welcomeLead: "Покажемо, що цікавого відбувається сьогодні в Гданську.",
+    welcomeSwipe: "Переглядати пропозиції", welcomeSwipeSub: "Картка за карткою – обирайте «Хочу» або «Ні»",
+    welcomeMap: "Досліджувати на мапі", welcomeMapSub: "Подивіться, що відбувається поруч",
+    todayCount: "Сьогодні в Гданську: {n} подій з реальних джерел", yourPlan: "Повернутися до обраного ({n}) →",
+    tabMap: "Мапа", next7: "7 днів", exploreStatus: "{n} подій на мапі", exploreNoLoc: "{n} без адреси на мапі – вони є в пропозиціях",
+    exploreHint: "Торкніться позначки, щоб побачити деталі.", addLiked: "Хочу", addedLiked: "Додано до обраного", close: "Закрити",
     bigText: "Великий текст", back: "Назад", next: "Далі", show: "Показати пропозиції", no: "Ні", yes: "Хочу",
     list: "Список", map: "Мапа", tabCards: "Пропозиції", tabLiked: "Обране", tabPrefs: "Налаштування",
     q1: "Коли ви вільні?", q1h: "Оберіть день і години.", today: "Сьогодні", tomorrow: "Завтра",
@@ -81,6 +93,12 @@ export const STR = {
     planNote: "Дорога і тривалість – орієнтовні; години подій – з джерел.", unknownTravel: "немає координат – прийнято 30 хв",
   },
   en: {
+    welcomeTitle: "Got some free time?", welcomeLead: "We'll show you what's on in Gdańsk today.",
+    welcomeSwipe: "Browse suggestions", welcomeSwipeSub: "Card by card – choose “I want it” or “No”",
+    welcomeMap: "Explore the map", welcomeMapSub: "See what's happening around you",
+    todayCount: "Today in Gdańsk: {n} events from real sources", yourPlan: "Back to your picks ({n}) →",
+    tabMap: "Map", next7: "7 days", exploreStatus: "{n} events on the map", exploreNoLoc: "{n} without an address on the map – they're in suggestions",
+    exploreHint: "Tap a pin to see details.", addLiked: "I want it", addedLiked: "Added to your picks", close: "Close",
     bigText: "Large text", back: "Back", next: "Next", show: "Show ideas", no: "No", yes: "I want it",
     list: "List", map: "Map", tabCards: "Ideas", tabLiked: "Saved", tabPrefs: "Settings",
     q1: "When are you free?", q1h: "Pick a day and hours.", today: "Today", tomorrow: "Tomorrow",

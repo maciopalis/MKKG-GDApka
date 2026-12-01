@@ -212,7 +212,7 @@ function bindStep() {
 
 const toggle = (arr, v) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
 
-async function finishSurvey() {
+async function saveSession() {
   const p = state.profile;
   p.lang = getLang();
   const { age, gender, ...sessionProfile } = p;
@@ -230,6 +230,10 @@ async function finishSurvey() {
   }
   if (!state.sid) state.sid = (await api("/api/session", { method: "POST", body })).session_id;
   persist();
+}
+
+async function finishSurvey() {
+  await saveSession();
   show("swipe");
 }
 
@@ -548,11 +552,121 @@ function drawPlanMap(p) {
   setTimeout(() => { planMap.invalidateSize(); if (pts.length) planMap.fitBounds(pts, { padding: [30, 30], maxZoom: 15 }); }, 50);
 }
 
+// ---------- powitanie ----------
+const fill = (key, n) => t(key).replace("{n}", n);
+
+async function renderWelcome() {
+  const planLink = $("#w-plan");
+  planLink.hidden = true;
+  if (state.sid) {
+    api(`/api/session/${state.sid}`).then((r) => {
+      $("#liked-count").textContent = r.liked.length;
+      if (r.liked.length) { planLink.textContent = fill("yourPlan", r.liked.length); planLink.hidden = false; }
+    }).catch(() => {});
+  }
+  try {
+    if (state.todayCount == null) state.todayCount = (await api("/api/events?days=1")).count;
+    $("#today-count").textContent = state.todayCount ? fill("todayCount", state.todayCount) : "";
+  } catch { $("#today-count").textContent = ""; }
+}
+
+// ---------- mapa „Odkrywaj” (wszystkie wydarzenia z pinezkami) ----------
+const PIN = { muzyka: "🎵", teatr_film: "🎭", sztuka: "🎨", warsztaty: "🧶", ruch_sport: "🏃", dzieci_rodzina: "🧸", spotkania_ludzie: "☕", nauka_wyklady: "🎓", rozrywka: "🎉" };
+const explore = { map: null, layer: null, days: 1, offset: 0, events: [], liked: new Set(), markers: new Map(), sel: null };
+
+const pinIcon = (e) => L.divIcon({
+  className: "",
+  html: `<div class="ev-pin${explore.liked.has(e.id) ? " liked" : ""}${explore.sel === e.id ? " sel" : ""}"><span>${PIN[(e.interests || [])[0]] || "📍"}</span></div>`,
+  iconSize: [34, 34], iconAnchor: [17, 34],
+});
+
+async function renderExplore() {
+  const el = $("#explore-map");
+  if (!window.L) { el.textContent = "Mapa niedostępna (brak połączenia z CDN)."; return; }
+  if (!explore.map) {
+    explore.map = L.map(el).setView([54.372, 18.638], 12);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(explore.map);
+  }
+  $("#explore-status").textContent = "…";
+  const q = `/api/events?days=${explore.days}&offset=${explore.offset}${state.sid ? `&sid=${state.sid}` : ""}`;
+  const [r, sess] = await Promise.all([api(q), state.sid ? api(`/api/session/${state.sid}`).catch(() => null) : null]);
+  explore.events = r.events;
+  explore.liked = new Set(sess ? sess.liked : []);
+  drawExplore();
+  const missing = r.count - r.with_location;
+  $("#explore-status").textContent = [fill("exploreStatus", r.with_location), missing ? fill("exploreNoLoc", missing) : "", t("exploreHint")].filter(Boolean).join(" · ");
+}
+
+function drawExplore() {
+  const m = explore.map;
+  if (explore.layer) explore.layer.remove();
+  explore.layer = (L.markerClusterGroup ? L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 45 }) : L.layerGroup()).addTo(m);
+  explore.markers.clear();
+  const pts = [];
+  const s = state.profile.start;
+  if (s.lat) L.circleMarker([s.lat, s.lon], { radius: 9, color: "#1a5fd0", fillOpacity: 0.9 }).bindTooltip(`${t("start")}: ${esc(s.name)}`).addTo(explore.layer);
+  explore.events.filter((e) => e.lat != null).forEach((e) => {
+    const mk = L.marker([e.lat, e.lon], { icon: pinIcon(e), title: e.title, keyboard: true })
+      .bindTooltip(esc(e.title), { direction: "top", offset: [0, -30] })
+      .on("click", () => openDetail(e.id));
+    mk.addTo(explore.layer);
+    explore.markers.set(e.id, mk);
+    pts.push([e.lat, e.lon]);
+  });
+  setTimeout(() => { m.invalidateSize(); if (pts.length) m.fitBounds(pts, { padding: [30, 30], maxZoom: 14 }); }, 50);
+}
+
+function refreshPin(id) {
+  const e = explore.events.find((x) => x.id === id), mk = explore.markers.get(id);
+  if (e && mk) mk.setIcon(pinIcon(e));
+}
+
+function openDetail(id) {
+  const e = explore.events.find((x) => x.id === id);
+  if (!e) return;
+  const prev = explore.sel;
+  explore.sel = id;
+  if (prev) refreshPin(prev);
+  refreshPin(id);
+  const liked = explore.liked.has(id);
+  const box = $("#explore-detail");
+  box.innerHTML = `<article class="item">
+      ${e.image_url ? `<div class="img" style="background-image:url('${esc(e.image_url)}')"></div>` : ""}
+      <h3>${esc(e.title)}</h3>
+      ${facts(e)}
+      ${e.description ? `<p class="desc">${esc(e.description.slice(0, 260))}${e.description.length > 260 ? "…" : ""}</p>` : ""}
+      <div class="detail-actions">
+        <button type="button" class="btn big yes" id="d-like" ${liked ? "disabled" : ""}>${liked ? "✓ " + t("addedLiked") : "♥ " + t("addLiked")}</button>
+        <button type="button" class="btn ghost" id="d-close">${t("close")}</button>
+      </div>
+    </article>`;
+  box.hidden = false;
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
+  $("#d-close").addEventListener("click", () => { box.hidden = true; explore.sel = null; refreshPin(id); });
+  $("#d-like").addEventListener("click", async (ev) => {
+    const b = ev.currentTarget;
+    b.disabled = true;
+    try {
+      if (!state.sid) await saveSession();
+      const r = await api(`/api/session/${state.sid}/swipe`, { method: "POST", body: { event_id: id, liked: true } });
+      $("#liked-count").textContent = r.liked_count;
+      explore.liked.add(id);
+      b.textContent = "✓ " + t("addedLiked");
+      $("#tabbar").hidden = false;
+      refreshPin(id);
+    } catch (error) { b.disabled = false; onError(error); }
+  });
+}
+
 // ---------- nawigacja ----------
+const VIEWS = ["welcome", "survey", "swipe", "explore", "liked", "plan"];
 function show(view) {
-  ["survey", "swipe", "liked", "plan"].forEach((v) => { $(`#view-${v}`).hidden = v !== view; });
-  $("#tabbar").hidden = view === "survey" && !state.sid;
+  VIEWS.forEach((v) => { $(`#view-${v}`).hidden = v !== view; });
+  $("#tabbar").hidden = view === "welcome" || (!state.sid && (view === "survey" || view === "explore"));
+  document.body.classList.toggle("on-welcome", view === "welcome");
   document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
+  if (view === "welcome") renderWelcome();
+  if (view === "explore") renderExplore().catch(onError);
   if (view === "survey") { state.step = 0; renderSurvey(); }
   if (view === "swipe") loadCards().catch(onError);
   if (view === "liked") renderLiked().catch(onError);
@@ -601,7 +715,18 @@ async function init() {
     if (e.key === "ArrowLeft") decide(false);
   });
   document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => show(b.dataset.view)));
-  $("#go-home").addEventListener("click", () => show(state.sid ? "swipe" : "survey"));
+  $("#go-home").addEventListener("click", () => show("welcome"));
+  $("#w-swipe").addEventListener("click", () => show(state.sid ? "swipe" : "survey"));
+  $("#w-map").addEventListener("click", () => show("explore"));
+  $("#w-plan").addEventListener("click", () => show("liked"));
+  $("#explore-days").addEventListener("click", (ev) => {
+    const b = ev.target.closest(".chip");
+    if (!b) return;
+    explore.days = Number(b.dataset.days); explore.offset = Number(b.dataset.offset);
+    document.querySelectorAll("#explore-days .chip").forEach((c) => c.setAttribute("aria-pressed", String(c === b)));
+    $("#explore-detail").hidden = true; explore.sel = null;
+    renderExplore().catch(onError);
+  });
   document.querySelectorAll("#plan-kind .seg-btn").forEach((b) => b.addEventListener("click", () => {
     state.planKind = b.dataset.kind;
     renderPlan().catch(onError);
@@ -615,8 +740,10 @@ async function init() {
   }));
   $("#lang").addEventListener("change", (e) => {
     applyLang(e.target.value);
-    const visible = ["survey", "swipe", "liked", "plan"].find((v) => !$(`#view-${v}`).hidden);
-    if (visible === "survey") renderSurvey(); else if (visible === "swipe") renderDeck();
+    const visible = VIEWS.find((v) => !$(`#view-${v}`).hidden);
+    if (visible === "welcome") renderWelcome();
+    else if (visible === "explore") { $("#explore-detail").hidden = true; renderExplore().catch(onError); }
+    else if (visible === "survey") renderSurvey(); else if (visible === "swipe") renderDeck();
     else if (visible === "plan") renderPlan().catch(onError); else renderLiked();
   });
   $("#toggle-big").addEventListener("click", () => {
@@ -629,7 +756,7 @@ async function init() {
   if (state.sid) {
     api(`/api/session/${state.sid}`).then((r) => { $("#liked-count").textContent = r.liked.length; }).catch(onError);
   }
-  show(state.sid ? "swipe" : "survey");
+  show(location.hash === "#mapa" ? "explore" : "welcome");
 }
 
 init().catch((e) => { console.error(e); $("#app").innerHTML = `<p class="empty">Błąd połączenia z serwerem: ${esc(e.message)}</p>`; });
