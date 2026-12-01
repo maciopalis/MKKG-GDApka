@@ -120,3 +120,22 @@ def test_event_without_time_is_listed_separately(no_transit):
 ])
 def test_duration_estimate(category, title, minutes):
     assert planner.estimate_duration({"category": category, "title": title}) == minutes
+
+
+def test_rain_mode_offers_indoor_plan_b(no_transit):
+    """C4: przy deszczu punkt nie pod dachem dostaje zamiennik pod dachem z tej samej luki czasowej."""
+    outdoor = ev("a", "14:00")
+    outdoor["indoor"] = False
+    indoor = ev("b", "14:15", at=1)
+    indoor["indoor"] = True
+    p = planner.build_plan([outdoor], profile(), {}, extra_pool=[indoor], rain_mode=True)
+    item = plan_events(p)[0]
+    assert item["needs_plan_b"] is True
+    assert [x["event"]["id"] if "event" in x else x.get("id") for x in item["plan_b"]] == ["t:b"]
+
+
+def test_indoor_event_needs_no_plan_b(no_transit):
+    e = ev("a", "14:00")
+    e["indoor"] = True
+    item = plan_events(planner.build_plan([e], profile(), {}, rain_mode=True))[0]
+    assert item["needs_plan_b"] is False and item["plan_b"] == []

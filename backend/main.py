@@ -22,7 +22,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from backend import commands, geo, planner, scoring, transit
+from backend import commands, geo, planner, scoring, transit, weather
 
 load_dotenv()
 ROOT = Path(__file__).resolve().parent.parent
@@ -39,7 +39,7 @@ _snapshot: dict = {"events": []}
 _data_lock = threading.Lock()
 REFRESH = {"running": False, "last_error": None, "last_run": None}
 # Co ile godzin pobierać świeże dane ze źródeł (0 = wyłączone, np. na demo bez internetu).
-REFRESH_HOURS = float(os.getenv("REFRESH_HOURS", "6"))
+REFRESH_HOURS = float(os.getenv("REFRESH_HOURS") or "6")
 
 
 def _load_snapshot() -> None:
@@ -244,10 +244,11 @@ def next_cards(sid: str, n: int = 8):
     # a po swipe jednego terminu pozostałe znikają z talii (w trybie tygodnia nie oglądasz 7 razy tego samego).
     seen_series = {_series(EVENTS[eid]) for eid in s["swipes"] if eid in EVENTS}
     ranked = []
+    rain_mode = bool((s.get("plan") or {}).get("rain_mode"))
     for e in EVENTS.values():
         if e["id"] in s["swipes"] or _series(e) in seen_series:
             continue
-        r = scoring.score(e, prof, prefs)
+        r = scoring.score(e, prof, prefs, rain_mode=rain_mode)
         if r is None:
             continue
         ranked.append((r[0], r[1], e))
@@ -510,6 +511,7 @@ def _plan_state(s: dict) -> dict:
     st.setdefault("exclude_ids", [])
     st.setdefault("overrides", {})
     st.setdefault("pinned_ids", [])  # „Zamiast tego możesz” – wybór użytkownika ma pierwszeństwo (#27)
+    st.setdefault("rain_mode", False)
     st.setdefault("date", None)  # dzień z horyzontu, dla którego układamy plan (None = pierwszy)
     s["plan"] = st
     return st
@@ -553,11 +555,11 @@ def _build(s: dict) -> dict:
     fit = bool(o.get("fit_budget") or "budget" in o or o.get("free_only"))
     plan = planner.build_plan(liked_events, _effective_profile(s), s["prefs"], kind=st["kind"],
                               exclude_ids=set(st["exclude_ids"]), extra_pool=unseen, fit_budget=fit,
-                              pinned_ids=set(st["pinned_ids"]))
+                              pinned_ids=set(st["pinned_ids"]), rain_mode=bool(st.get("rain_mode")))
     plan["horizon"] = [d.isoformat() for d in scoring.horizon_days(s["profile"])]
     plan["budget_status"] = _budget_status(s)
     plan["state"] = {
-        "kind": st["kind"], "overrides": st["overrides"], "date": _plan_day(s),
+        "kind": st["kind"], "overrides": st["overrides"], "date": _plan_day(s), "rain_mode": bool(st.get("rain_mode")),
         "excluded": [{"id": i, "title": EVENTS[i]["title"]} for i in st["exclude_ids"] if i in EVENTS],
     }
     return plan
@@ -566,7 +568,7 @@ def _build(s: dict) -> dict:
 class PlanIn(BaseModel):
     kind: Optional[str] = None  # day | evening; None = bez zmiany
     date: Optional[str] = None  # YYYY-MM-DD z horyzontu; None = bez zmiany
-
+    rain_mode: Optional[bool] = None
 
 @app.post("/api/session/{sid}/plan")
 def make_plan(sid: str, body: PlanIn = PlanIn()):
@@ -577,6 +579,8 @@ def make_plan(sid: str, body: PlanIn = PlanIn()):
             raise HTTPException(400, "kind musi być 'day' albo 'evening'")
         _plan_state(s)["kind"] = body.kind
     if body.date is not None:
+        if body.rain_mode is not None:
+            _plan_state(s)["rain_mode"] = body.rain_mode
         if body.date not in [d.isoformat() for d in scoring.horizon_days(s["profile"])]:
             raise HTTPException(400, "Dzień spoza horyzontu planowania")
         _plan_state(s)["date"] = body.date
@@ -666,7 +670,7 @@ def modify_plan(sid: str, body: ModifyIn):
             plan = _build(s)
             o = st["overrides"]
             if kind == "reset":
-                st["exclude_ids"], st["overrides"], st["pinned_ids"] = [], {}, []
+                st["exclude_ids"], st["overrides"], st["pinned_ids"], st["rain_mode"] = [], {}, [], False
                 applied.append({"op": "reset"})
             elif kind == "swap":
                 # „Zamiast tego możesz: X” (#27): X dostaje pierwszeństwo, a punkt, z którym koliduje, wypada
@@ -736,9 +740,31 @@ def modify_plan(sid: str, body: ModifyIn):
                     applied.append({"op": "add", "title": new["title"]})
                 else:
                     applied.append({"op": "add_none"})
+            elif kind == "rain":
+                st["rain_mode"] = bool(op.get("value", True))
+                applied.append({"op": "rain", "value": st["rain_mode"]})
+            elif kind == "swap_event":
+                rem_id, add_id = op.get("remove_id"), op.get("add_id")
+                if rem_id and rem_id in EVENTS and rem_id not in st["exclude_ids"]:
+                    st["exclude_ids"].append(rem_id)
+                if add_id and add_id in EVENTS:
+                    if add_id in st["exclude_ids"]:
+                        st["exclude_ids"].remove(add_id)
+                    _like(s, add_id)
+                    applied.append({
+                        "op": "replace",
+                        "title": EVENTS[rem_id]["title"] if rem_id in EVENTS else "",
+                        "new_title": EVENTS[add_id]["title"],
+                    })
+                else:
+                    applied.append({"op": "not_found", "value": add_id})
         _persist()
-    return {"understood": True, "applied": applied, "plan": _build(s)}
-
+    return {
+        "understood": True,
+        "applied": applied,
+        "plan": _build(s),
+        "liked_count": sum(1 for v in s["swipes"].values() if v),
+    }
 
 @app.get("/api/events")
 def events_on_map(days: int = 1, offset: int = 0, sid: Optional[str] = None):
@@ -820,3 +846,15 @@ app.mount("/static", StaticFiles(directory=FRONTEND), name="static")
 @app.get("/")
 def index():
     return FileResponse(FRONTEND / "index.html")
+
+@app.get("/api/weather")
+def weather_endpoint(date: Optional[str] = None, lat: Optional[float] = None, lon: Optional[float] = None,
+                     from_hour: Optional[int] = None, to_hour: Optional[int] = None):
+    """weather – prognoza godzinowa (Open-Meteo) dla Gdańska. Narzędzie dla UI i agenta ElevenLabs."""
+    day = date or datetime.now(transit.TZ).date().isoformat()
+    w = weather.get_day(day, lat=lat, lon=lon)
+    if w.get("available") and (from_hour is not None or to_hour is not None):
+        lo = 0 if from_hour is None else from_hour
+        hi = 23 if to_hour is None else to_hour
+        w = {**w, "hours": {k: v for k, v in w["hours"].items() if lo <= int(k) <= hi}}
+    return w

@@ -11,11 +11,14 @@ if str(ROOT) not in sys.path:
 
 @pytest.fixture
 def no_transit(monkeypatch):
-    """Planer bez rozkładu ZTM: deterministycznie i bez sieci (dojazdy = szacunek z odległości)."""
-    from backend import transit
+    """Planer bez rozkładu ZTM i bez prognozy: deterministycznie i bez sieci
+    (dojazdy = szacunek z odległości, pogoda = „niedostępna”)."""
+    from backend import transit, weather
 
     monkeypatch.setattr(transit, "find", lambda *a, **k: None)
     monkeypatch.setattr(transit, "status", lambda: {"loaded": [], "loading": [], "zip": False, "source_url": ""})
+    monkeypatch.setattr(weather, "get_day", lambda day, *a, **k: {"available": False, "date": day, "hours": {}})
+    monkeypatch.setattr(weather, "at_time", lambda *a, **k: None)
 
 
 @pytest.fixture

@@ -716,3 +716,23 @@ body[data-view="swipe"] #app {
   body.has-side[data-view="swipe"] .topbar { margin-right: calc(-1 * var(--swipe-right)); }
   body.has-side[data-view="swipe"] .toasts { left: calc(50% + 52px); }
 }
+
+/* ---------- pogoda i Plan B (feat/c4-weather-plan-b) ---------- */
+.w-chip { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--chip); font-size: .88em; }
+.w-chip.rain { color: var(--no); font-weight: 700; }
+.weather-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 12px 14px; margin: 8px 0 12px;
+}
+.weather-info { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 200px; }
+.w-ico { font-size: 1.8em; line-height: 1; }
+.plan-b {
+  margin: 10px 0; padding: 10px 12px; border-radius: 12px;
+  background: var(--chip); border-left: 4px solid var(--gold);
+}
+.plan-b-head { font-weight: 800; margin-bottom: 4px; }
+.plan-b-opt {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  padding-top: 8px; margin-top: 8px; border-top: 1px solid var(--line);
+}

@@ -33,6 +33,32 @@ _TEXT_PATTERNS = [
 ]
 _NEG_RE = re.compile(r"\b(brak|nie\s+ma|bez\s+p[ęe]tli|niedost[ęe]pn)\b", re.I)
 
+_INDOOR_AMENITY = {
+    "theatre", "cinema", "library", "arts_centre", "community_centre",
+    "music_venue", "planetarium", "exhibition_centre", "social_centre",
+    "conference_centre", "events_venue", "concert_hall",
+    "cafe", "restaurant", "pub", "bar", "nightclub", "place_of_worship",
+}
+_INDOOR_TOURISM = {"museum", "gallery", "aquarium"}
+_INDOOR_LEISURE = {"sports_centre", "fitness_centre", "bowling_alley", "escape_game", "indoor_play"}
+_OUTDOOR_LEISURE = {"park", "garden", "playground", "beach_resort", "nature_reserve", "pitch", "stadium", "track"}
+
+
+def tags_to_indoor(tags: dict[str, str]) -> bool | None:
+    ind = (tags.get("indoor") or "").strip().lower()
+    if ind == "yes":
+        return True
+    if ind == "no":
+        return False
+    if tags.get("amenity") in _INDOOR_AMENITY:
+        return True
+    if tags.get("tourism") in _INDOOR_TOURISM:
+        return True
+    if tags.get("leisure") in _INDOOR_LEISURE:
+        return True
+    if tags.get("leisure") in _OUTDOOR_LEISURE or tags.get("natural") in {"beach", "wood"}:
+        return False
+    return None
 
 def _load_cache() -> dict[str, dict]:
     if OSM_CACHE.exists():
@@ -210,6 +236,7 @@ def enrich_accessibility(events: list[Event], *, lookup_venues: bool = False) ->
 
     osm_tags = fetch_osm_tags(all_refs)
     filled = 0
+    indoor_filled = 0
     for e, refs in zip(events, per_event_refs):
         best: Accessibility | None = None
         best_count = 0
@@ -228,6 +255,20 @@ def enrich_accessibility(events: list[Event], *, lookup_venues: bool = False) ->
         elif refs and not e.osm_url:
             e.osm_url = _osm_url(refs[0])
 
+        tags_joined = " ".join(e.tags or []).lower()
+        if "plener" in tags_joined:
+            e.indoor = False
+            e.indoor_source_url = e.source_url
+        elif e.indoor is None:
+            for ref in refs:
+                ind = tags_to_indoor(osm_tags.get(f"{ref[0]}/{ref[1]}") or {})
+                if ind is not None:
+                    e.indoor = ind
+                    e.indoor_source_url = _osm_url(ref)
+                    break
+        if e.indoor is not None:
+            indoor_filled += 1
+
         _extract_from_description(e)
         if any(x is not None for x in (
             e.accessibility.step_free, e.accessibility.elevator,
@@ -235,7 +276,7 @@ def enrich_accessibility(events: list[Event], *, lookup_venues: bool = False) ->
         )) or e.accessibility.notes:
             filled += 1
 
-    print(f"[osm] uzupełniono dostępność dla {filled}/{len(events)} wydarzeń")
+    print(f"[osm] dostępność: {filled}/{len(events)}, indoor/plener: {indoor_filled}/{len(events)}")
     return filled
 
 
