@@ -107,6 +107,7 @@ export const STR = {
     usePlanB: "Zamień na Plan B", planBNone: "Brak wolnych wydarzeń pod dachem w tej luce czasowej.",
     w_clear: "bezchmurnie", w_partly: "częściowe zachmurzenie", w_cloudy: "pochmurno",
     w_fog: "mgła", w_drizzle: "mżawka", w_rain: "deszcz", w_snow: "śnieg", w_storm: "burza", w_unknown: "brak danych",
+    kept_near: "Nic nie pasuje z dojazdem do {v} min – plan bez zmian.", kept_cheaper: "Nie da się ułożyć planu za maks. {v} zł – plan bez zmian.", kept_free: "Żadne darmowe wydarzenie się nie mieści – plan bez zmian.",
   },
   uk: {
     v_muted: "Мікрофон вимкнено – утримуйте, щоб говорити.", v_holding: "Говоріть… відпустіть – і я відповім.", v_thinking: "Думаю…",
@@ -215,6 +216,7 @@ export const STR = {
     usePlanB: "Замінити на План B", planBNone: "Немає вільних подій у приміщенні в цей час.",
     w_clear: "ясно", w_partly: "мінлива хмарність", w_cloudy: "хмарно",
     w_fog: "туман", w_drizzle: "мряка", w_rain: "дощ", w_snow: "сніг", w_storm: "гроза", w_unknown: "немає даних",
+    kept_near: "Нічого не підходить з дорогою до {v} хв – план без змін.", kept_cheaper: "Не вдається скласти план до {v} зл – план без змін.", kept_free: "Жодна безкоштовна подія не вміщується – план без змін.",
   },
   en: {
     v_muted: "Microphone off – hold to talk.", v_holding: "Talk… release and I'll answer.", v_thinking: "Thinking…",
@@ -323,6 +325,7 @@ export const STR = {
     usePlanB: "Switch to Plan B", planBNone: "No indoor events fit this time slot.",
     w_clear: "clear", w_partly: "partly cloudy", w_cloudy: "cloudy",
     w_fog: "fog", w_drizzle: "drizzle", w_rain: "rain", w_snow: "snow", w_storm: "storm", w_unknown: "no data",
+    kept_near: "Nothing fits within {v} min of travel – plan unchanged.", kept_cheaper: "No plan fits within {v} zł – plan unchanged.", kept_free: "No free event fits – plan unchanged.",
   },
 };
 
