@@ -72,6 +72,14 @@ def scrape() -> list[Event]:
         time_text = det.get("godzina")
         times = re.findall(r"\d{1,2}[:.]\d{2}", time_text or "")
         address = det.get("adres")
+        venue_name = None
+        if address:
+            prefix, _, street_address = address.partition(",")
+            if re.fullmatch(r"GAK\.?\s+(?!i\b)\S.*", prefix, re.I) and re.match(
+                r"\s*ul\.\s+\S", street_address, re.I
+            ):
+                venue_name = prefix
+                address = street_address.strip()
         district = None  # ustalane przy geokodowaniu (Nominatim) – jednolicie dla wszystkich źródeł
         price = parse_price(("wstęp " + det["wstęp"]) if det.get("wstęp") else None)
 
@@ -99,7 +107,7 @@ def scrape() -> list[Event]:
             title=clean(title_el.get_text()) if title_el else slug,
             description=det.get("_description"),
             start=start, end=end, date_from=d_from, date_to=d_to, time_text=time_text,
-            venue_name="Gdański Archipelag Kultury",
+            venue_name=venue_name,
             address=(address if "Gdańsk" in address else address + ", Gdańsk") if address else None,
             district=district,
             category=det.get("_category"),

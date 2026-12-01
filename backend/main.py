@@ -1,4 +1,4 @@
-"""API „Gdańsk na dziś”. Te same endpointy posłużą jako narzędzia agenta ElevenLabs.
+"""API „GDApka”. Te same endpointy posłużą jako narzędzia agenta ElevenLabs.
 
 Uruchom:  uvicorn backend.main:app --reload   ->  http://localhost:8000
 """
@@ -35,7 +35,7 @@ DATA = ROOT / "data"
 STATE = DATA / "state"
 FRONTEND = ROOT / "frontend"
 
-app = FastAPI(title="Gdańsk na dziś – API")
+app = FastAPI(title="GDApka – API")
 
 # ---------- dane (snapshot + automatyczne odświeżanie w tle) ----------
 EVENTS: dict[str, dict] = {}
@@ -545,7 +545,7 @@ def calendar_ics(sid: str):
     evs = [EVENTS[eid] for eid, v in s["swipes"].items() if v and eid in EVENTS and (EVENTS[eid].get("start") or EVENTS[eid].get("date_from"))]
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Gdansk na dzis//PL", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
-             "X-WR-CALNAME:Gdańsk na dziś", "X-WR-TIMEZONE:Europe/Warsaw",
+             "X-WR-CALNAME:GDApka", "X-WR-TIMEZONE:Europe/Warsaw",
              "BEGIN:VTIMEZONE", "TZID:Europe/Warsaw",
              "BEGIN:STANDARD", "DTSTART:19701025T030000", "RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU", "TZOFFSETFROM:+0200", "TZOFFSETTO:+0100", "TZNAME:CET", "END:STANDARD",
              "BEGIN:DAYLIGHT", "DTSTART:19700329T020000", "RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU", "TZOFFSETFROM:+0100", "TZOFFSETTO:+0200", "TZNAME:CEST", "END:DAYLIGHT",

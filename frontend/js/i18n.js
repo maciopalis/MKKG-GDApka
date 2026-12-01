@@ -7,12 +7,12 @@ export const STR = {
     vTool_save_profile: "Zapisuję Twoje ustawienia…", vTool_search: "Szukam wydarzeń…", vTool_like_event: "Dodaję do wybranych…",
     vTool_plan_day: "Układam plan dnia…", vTool_plan_evening: "Układam plan wieczoru…", vTool_plan_week: "Sprawdzam cały tydzień…",
     vTool_modify_plan: "Zmieniam plan…", vTool_budget_status: "Liczę budżet…", vTool_travel_time: "Sprawdzam dojazd…", vTool_show_view: "Pokazuję…", vTool_show_event: "Pokazuję wydarzenie…", vNowTalking: "O tym mówię",
-    vOpen: "Asystent głosowy", vTitle: "Asystent Gdańsk na dziś", vStart: "Zacznij rozmowę", vStop: "Zakończ", vEnded: "Rozmowa zakończona. Możesz zacząć nową.",
+    vOpen: "Asystent głosowy", vTitle: "Asystent GDApka", vStart: "Zacznij rozmowę", vStop: "Zakończ", vEnded: "Rozmowa zakończona. Możesz zacząć nową.",
     v_idle: "Porozmawiaj ze mną – znajdę coś na dziś i ułożę plan.", v_connecting: "Łączę…", v_listening: "Słucham…", v_speaking: "Mówię…",
     v_error: "Coś poszło nie tak", v_unconfigured: "Asystent nie jest jeszcze skonfigurowany (brak klucza ElevenLabs w .env).",
     vInsecure: "Mikrofon działa tylko przez https albo na localhost.", vMicDenied: "Brak dostępu do mikrofonu – zezwól w ustawieniach przeglądarki.",
     vHint: "Powiedz np. „Mam wolny wieczór i 50 zł, co polecasz?”",
-    brandTag: "na dziś", addrPh: "np. Brama Oliwska, Kartuska 100", mapUnavailable: "Mapa niedostępna (brak połączenia z serwerem map).", serverError: "Błąd połączenia z serwerem",
+    addrPh: "np. Brama Oliwska, Kartuska 100", mapUnavailable: "Mapa niedostępna (brak połączenia z serwerem map).", serverError: "Błąd połączenia z serwerem",
     details: "Szczegóły", priceNoData: "cena: brak danych", fromPrice: "od",
     pricePrefQ: "Jakie wydarzenia?", howMuch: "Ile możesz wydać?", ppAny: "Wszystkie", ppFree: "🎉 Za darmo", ppPaid: "🎟 Płatne",
     conflictTitle: "Nie zdążysz na wszystko", conflictLead: "Wybrane właśnie:", keepNew: "Zostaw nowe", keepOld: "Zostaw wcześniejsze",
@@ -115,12 +115,12 @@ export const STR = {
     vTool_save_profile: "Зберігаю налаштування…", vTool_search: "Шукаю події…", vTool_like_event: "Додаю до обраного…",
     vTool_plan_day: "Складаю план дня…", vTool_plan_evening: "Складаю план вечора…", vTool_plan_week: "Перевіряю весь тиждень…",
     vTool_modify_plan: "Змінюю план…", vTool_budget_status: "Рахую бюджет…", vTool_travel_time: "Перевіряю дорогу…", vTool_show_view: "Показую…", vTool_show_event: "Показую подію…", vNowTalking: "Про це говорю",
-    vOpen: "Голосовий асистент", vTitle: "Асистент Gdańsk na dziś", vStart: "Почати розмову", vStop: "Завершити", vEnded: "Розмову завершено. Можна почати нову.",
+    vOpen: "Голосовий асистент", vTitle: "Асистент GDApka", vStart: "Почати розмову", vStop: "Завершити", vEnded: "Розмову завершено. Можна почати нову.",
     v_idle: "Поговоріть зі мною – знайду щось на сьогодні й складу план.", v_connecting: "З'єднуюсь…", v_listening: "Слухаю…", v_speaking: "Говорю…",
     v_error: "Щось пішло не так", v_unconfigured: "Асистент ще не налаштований (немає ключа ElevenLabs у .env).",
     vInsecure: "Мікрофон працює лише через https або на localhost.", vMicDenied: "Немає доступу до мікрофона – дозвольте в налаштуваннях браузера.",
     vHint: "Скажіть, напр.: «У мене вільний вечір і 50 злотих, що порадиш?»",
-    brandTag: "на сьогодні", addrPh: "напр. Brama Oliwska, Kartuska 100", mapUnavailable: "Карта недоступна (немає з'єднання з сервером карт).", serverError: "Помилка з'єднання із сервером",
+    addrPh: "напр. Brama Oliwska, Kartuska 100", mapUnavailable: "Карта недоступна (немає з'єднання з сервером карт).", serverError: "Помилка з'єднання із сервером",
     details: "Деталі", priceNoData: "ціна: немає даних", fromPrice: "від",
     pricePrefQ: "Які події?", howMuch: "Скільки можете витратити?", ppAny: "Усі", ppFree: "🎉 Безкоштовні", ppPaid: "🎟 Платні",
     conflictTitle: "Не встигнете на все", conflictLead: "Щойно обрано:", keepNew: "Залишити нове", keepOld: "Залишити попереднє",
@@ -223,12 +223,12 @@ export const STR = {
     vTool_save_profile: "Saving your settings…", vTool_search: "Searching events…", vTool_like_event: "Adding to your picks…",
     vTool_plan_day: "Planning your day…", vTool_plan_evening: "Planning your evening…", vTool_plan_week: "Checking the whole week…",
     vTool_modify_plan: "Changing the plan…", vTool_budget_status: "Checking the budget…", vTool_travel_time: "Checking travel…", vTool_show_view: "Showing…", vTool_show_event: "Showing the event…", vNowTalking: "Talking about",
-    vOpen: "Voice assistant", vTitle: "Gdańsk na dziś assistant", vStart: "Start talking", vStop: "End", vEnded: "Conversation ended. You can start a new one.",
+    vOpen: "Voice assistant", vTitle: "GDApka assistant", vStart: "Start talking", vStop: "End", vEnded: "Conversation ended. You can start a new one.",
     v_idle: "Talk to me – I'll find something for today and plan it.", v_connecting: "Connecting…", v_listening: "Listening…", v_speaking: "Speaking…",
     v_error: "Something went wrong", v_unconfigured: "The assistant isn't configured yet (no ElevenLabs key in .env).",
     vInsecure: "The microphone only works over https or on localhost.", vMicDenied: "No microphone access – allow it in your browser settings.",
     vHint: "Say e.g. “I have a free evening and 50 zł, any ideas?”",
-    brandTag: "today", addrPh: "e.g. Brama Oliwska, Kartuska 100", mapUnavailable: "Map unavailable (no connection to the map server).", serverError: "Can't connect to the server",
+    addrPh: "e.g. Brama Oliwska, Kartuska 100", mapUnavailable: "Map unavailable (no connection to the map server).", serverError: "Can't connect to the server",
     details: "Details", priceNoData: "price: no data", fromPrice: "from",
     pricePrefQ: "Which events?", howMuch: "How much can you spend?", ppAny: "All", ppFree: "🎉 Free", ppPaid: "🎟 Paid",
     conflictTitle: "You can't make it to everything", conflictLead: "Just picked:", keepNew: "Keep the new one", keepOld: "Keep the earlier pick",
@@ -331,7 +331,6 @@ export function setLang(l) { lang = STR[l] ? l : "pl"; document.documentElement.
 export function getLang() { return lang; }
 export function t(key) { return (STR[lang] && STR[lang][key]) ?? STR.pl[key] ?? key; }
 export function applyStatic(root = document) {
-  if (root === document) document.title = `Gdańsk ${t("brandTag")}`;
   root.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
   root.querySelectorAll("[data-i18n-label]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.i18nLabel)); });
 }
