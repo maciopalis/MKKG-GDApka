@@ -1533,6 +1533,7 @@ function appliedText(a) {
     add_none: () => t("noReplacement") + ".",
     not_found: () => `${t("notFoundItem")}: ${a.value ?? ""}.`,
     reset: () => `${t("restore")}.`,
+    kept: () => t("kept_" + a.reason).replace("{v}", a.value ?? ""),
     fit_budget: () => `🪄 ${t("autoFit")}.`,
     rain: () => (a.value ? `☔ ${t("rainModeOn")}.` : `${t("rainMode")}: off.`),
   };
