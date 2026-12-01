@@ -119,6 +119,9 @@ main { max-width: 640px; margin: 0 auto; padding: 16px; }
 .btn.big { flex: 1; min-height: 64px; font-size: 1.15em; color: #fff; }
 .btn.yes { background: var(--yes); }
 .btn.no { background: var(--no); }
+.undo { display: block; margin: 10px auto 0; }
+.restart { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); }
+.btn.danger { border-color: var(--no); color: var(--no); }
 .empty { text-align: center; padding: 40px 12px; color: var(--muted); }
 
 /* ---------- polubione ---------- */

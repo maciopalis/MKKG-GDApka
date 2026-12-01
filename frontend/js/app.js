@@ -358,6 +358,9 @@ function renderDeck() {
   enableDrag(deck.firstElementChild);
 }
 
+state.pendingSwipe = Promise.resolve();
+state.undoable = 0; // ile swipe'ów z tej wizyty można cofnąć
+
 async function decide(liked) {
   const e = state.cards.shift();
   if (!e) return;
@@ -366,9 +369,54 @@ async function decide(liked) {
     el.style.transform = `translateX(${liked ? 120 : -120}%) rotate(${liked ? 12 : -12}deg)`;
     el.style.opacity = "0";
   }
-  api(`/api/session/${state.sid}/swipe`, { method: "POST", body: { event_id: e.id, liked } })
-    .then((r) => { $("#liked-count").textContent = r.liked_count; if (state.cards.length < 3) loadCards(); });
+  state.pendingSwipe = api(`/api/session/${state.sid}/swipe`, { method: "POST", body: { event_id: e.id, liked } })
+    .then((r) => { $("#liked-count").textContent = r.liked_count; if (state.cards.length < 3) loadCards(); })
+    .catch(onError);
+  state.undoable += 1;
+  $("#btn-undo").hidden = false;
   setTimeout(renderDeck, 220);
+}
+
+// #15: cofnij ostatni swipe – karta wraca na wierzch talii, ranking zapomina ten swipe.
+async function undoSwipe() {
+  if (!state.undoable) return;
+  await state.pendingSwipe; // najpierw musi dojść poprzedni swipe, inaczej cofnęlibyśmy wcześniejszy
+  try {
+    const r = await api(`/api/session/${state.sid}/undo`, { method: "POST" });
+    state.undoable -= 1;
+    $("#liked-count").textContent = r.liked_count;
+    if (r.event) {
+      state.cards = [r.event, ...state.cards.filter((c) => c.id !== r.event.id)];
+      renderDeck();
+    }
+  } catch (err) {
+    if (!String(err).startsWith("Error: 409")) throw err;
+    state.undoable = 0;
+  }
+  $("#btn-undo").hidden = !state.undoable;
+}
+
+// #15: „Zacznij od nowa” – dwa kliknięcia (bez okienka systemowego), profil zostaje.
+let restartArmed = false;
+async function restart() {
+  const btn = $("#btn-restart");
+  if (!restartArmed) {
+    restartArmed = true;
+    btn.textContent = t("restartConfirm");
+    btn.classList.add("danger");
+    setTimeout(() => { restartArmed = false; btn.textContent = t("restart"); btn.classList.remove("danger"); }, 5000);
+    return;
+  }
+  restartArmed = false;
+  await api(`/api/session/${state.sid}/reset_swipes`, { method: "POST" });
+  state.undoable = 0;
+  state.plan = null;
+  state.planKind = null;
+  $("#btn-undo").hidden = true;
+  $("#liked-count").textContent = "0";
+  btn.textContent = t("restart");
+  btn.classList.remove("danger");
+  $("#restart-status").textContent = t("restartDone");
 }
 
 function enableDrag(card) {
@@ -574,7 +622,12 @@ function show(view) {
   ["survey", "swipe", "liked", "plan"].forEach((v) => { $(`#view-${v}`).hidden = v !== view; });
   $("#tabbar").hidden = view === "survey" && !state.sid;
   document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
-  if (view === "survey") { state.step = 0; renderSurvey(); }
+  if (view === "survey") {
+    state.step = 0;
+    renderSurvey();
+    $("#restart-box").hidden = !state.sid;
+    $("#restart-status").textContent = "";
+  }
   if (view === "swipe") loadCards().catch(onError);
   if (view === "liked") renderLiked().catch(onError);
   if (view === "plan") renderPlan().catch(onError);
@@ -620,7 +673,10 @@ async function init() {
     if ($("#view-swipe").hidden) return;
     if (e.key === "ArrowRight") decide(true);
     if (e.key === "ArrowLeft") decide(false);
+    if (e.key === "Backspace" || (e.key.toLowerCase() === "z" && (e.ctrlKey || e.metaKey))) { e.preventDefault(); undoSwipe().catch(onError); }
   });
+  $("#btn-undo").addEventListener("click", () => undoSwipe().catch(onError));
+  $("#btn-restart").addEventListener("click", () => restart().catch(onError));
   document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => show(b.dataset.view)));
   $("#go-home").addEventListener("click", () => show(state.sid ? "swipe" : "survey"));
   document.querySelectorAll("#plan-kind .seg-btn").forEach((b) => b.addEventListener("click", () => {

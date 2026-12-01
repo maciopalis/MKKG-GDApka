@@ -189,10 +189,20 @@ def create_session(profile: Profile):
 @app.put("/api/session/{sid}/profile")
 def update_profile(sid: str, profile: Profile):
     s = _session(sid)
+    new = _profile_dict(profile)
+    when_keys = ("date", "from", "to")
+    old_when = {k: (s["profile"].get("when") or {}).get(k) for k in when_keys}
+    new_when = {k: (new.get("when") or {}).get(k) for k in when_keys}
+    restored = 0
     with _lock:
-        s["profile"] = _profile_dict(profile)
+        if old_when != new_when:
+            # Nowy termin (#15): odrzucone wcześniej karty mogą znów pasować – wracają do talii.
+            # Polubione zostają (żeby nie zgubić wybranych wydarzeń i planu).
+            restored = sum(1 for v in s["swipes"].values() if not v)
+            s["swipes"] = {k: v for k, v in s["swipes"].items() if v}
+        s["profile"] = new
         _persist()
-    return {"ok": True}
+    return {"ok": True, "restored_dislikes": restored}
 
 
 @app.get("/api/session/{sid}")
@@ -234,6 +244,9 @@ def swipe(sid: str, body: SwipeIn):
     s = _session(sid)
     e = _event(body.event_id)  # walidacja: ID musi istnieć w bazie
     with _lock:
+        prev = s["swipes"].pop(e["id"], None)  # pop + wstawienie: ostatni swipe zawsze na końcu (dla „cofnij”)
+        if prev is not None:
+            scoring.learn(s["prefs"], e, prev, delta=-1)
         s["swipes"][e["id"]] = body.liked
         scoring.learn(s["prefs"], e, body.liked)
         _persist()
@@ -242,11 +255,30 @@ def swipe(sid: str, body: SwipeIn):
 
 @app.post("/api/session/{sid}/reset_swipes")
 def reset_swipes(sid: str):
+    """„Zacznij od nowa” – czyści swipe'y, wyuczone preferencje i zmiany planu. Profil zostaje."""
     s = _session(sid)
     with _lock:
         s["swipes"], s["prefs"] = {}, {}
+        s.pop("plan", None)
         _persist()
     return {"ok": True}
+
+
+@app.post("/api/session/{sid}/undo")
+def undo_swipe(sid: str):
+    """Cofa ostatni swipe (#15): usuwa go z historii i wycofuje jego wpływ na ranking."""
+    s = _session(sid)
+    with _lock:
+        if not s["swipes"]:
+            raise HTTPException(409, "Nie ma czego cofnąć")
+        eid, liked = list(s["swipes"].items())[-1]  # dict zachowuje kolejność dodawania
+        del s["swipes"][eid]
+        if eid in EVENTS:
+            scoring.learn(s["prefs"], EVENTS[eid], liked, delta=-1)
+        _persist()
+    event = scoring.annotate(EVENTS[eid], s["profile"]) if eid in EVENTS else None
+    return {"event_id": eid, "liked": liked, "event": event,
+            "liked_count": sum(1 for v in s["swipes"].values() if v)}
 
 
 @app.get("/api/session/{sid}/liked")
