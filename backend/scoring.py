@@ -50,6 +50,19 @@ def occurs_on(e: dict, day: date) -> bool:
     return date.fromisoformat(df) <= day <= date.fromisoformat(dt)
 
 
+def flexible_visit(e: dict) -> bool:
+    """Wielodniowy okres bez dokładnego terminu wizyty."""
+    return bool(not e.get("start") and e.get("date_from") and e.get("date_to")
+                and e["date_from"] < e["date_to"])
+
+
+def suggest_visit_date(e: dict, days: list[date]) -> str | None:
+    if not flexible_visit(e):
+        return None
+    today = datetime.now(TZ).date()
+    return next((d.isoformat() for d in days if d >= today and occurs_on(e, d)), None)
+
+
 def _window(profile: dict) -> tuple[date, datetime, datetime]:
     when = profile.get("when") or {}
     day = date.fromisoformat(when["date"]) if when.get("date") else datetime.now(TZ).date()

@@ -364,12 +364,12 @@ function fmtAccess(e) {
   return `${pills}${unkLine}${notes}${src}`;
 }
 
-function facts(e) {
+function facts(e, { showVisit = false } = {}) {
   const where = [e.venue_name, e.address].filter(Boolean).map(esc).join("<br>") || `<span class="nodata">${t("noData")}</span>`;
   const district = e.district ? ` <span class="est">(${esc(e.district)})</span>` : "";
   const also = (e.other_sources || []).length ? ` · ${t("alsoAt")}: ${e.other_sources.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(new URL(u).hostname)}</a>`).join(", ")}` : "";
   return `<ul class="facts">
-    <li><span class="k" title="${t("when")}">🕒</span><span>${fmtWhen(e)}</span></li>
+    <li><span class="k" title="${t("when")}">🕒</span><span>${showVisit && flexibleVisit(e) ? esc(visitWhen(e)) : fmtWhen(e)}</span></li>
     <li><span class="k" title="${t("where")}">📍</span><span>${where}${district}</span></li>
     <li><span class="k" title="${t("price")}">🎟</span><span>${fmtPrice(e)}</span></li>
     <li><span class="k" title="${t("distance")}">🚋</span><span>${fmtTravel(e)}</span></li>
@@ -392,11 +392,8 @@ function shortWhen(e) {
     const d = new Date(e.start);
     return `${d.toLocaleDateString(loc, { weekday: "short", day: "numeric", month: "numeric" })} · ${d.toLocaleTimeString(loc, { hour: "2-digit", minute: "2-digit" })}`;
   }
-  if (e.date_from) {
-    const f = new Date(e.date_from).toLocaleDateString(loc, { day: "numeric", month: "short" });
-    const to = e.date_to && e.date_to !== e.date_from ? new Date(e.date_to).toLocaleDateString(loc, { day: "numeric", month: "short" }) : null;
-    return to ? `${f} – ${to}` : f;
-  }
+  if (flexibleVisit(e)) return visitWhen(e);
+  if (e.date_from) return shortVisitDay(e.date_from);
   return t("noData");
 }
 
@@ -435,6 +432,7 @@ function openSheet(e, { canSwipe = true } = {}) {
           ${e.category ? `<span class="badge static">${esc(e.category)}</span>` : ""}
           <h2 id="sheet-title">${esc(e.title)}</h2>
           <div class="why">${whyChips(e)}</div>
+          ${flexibleVisit(e) ? `<p class="hint">${esc(visitWhen(e))}</p>` : ""}
           ${facts(e)}
           ${e.description ? `<p class="desc full">${esc(e.description)}</p>` : ""}
         </div>
@@ -442,6 +440,8 @@ function openSheet(e, { canSwipe = true } = {}) {
       ${canSwipe ? `<div class="sheet-actions">
         <button type="button" class="btn big no" data-decide="0"><span aria-hidden="true">✕</span> ${t("no")}</button>
         <button type="button" class="btn big yes" data-decide="1"><span aria-hidden="true">♥</span> ${t("yes")}</button>
+      </div>` : canEditVisit(e) ? `<div class="sheet-actions">
+        <button type="button" class="btn primary" data-edit-saved-visit>${t("visitChange")}</button>
       </div>` : ""}
     </div>`;
   const close = (after) => {
@@ -449,6 +449,7 @@ function openSheet(e, { canSwipe = true } = {}) {
     setTimeout(() => { dlg.classList.remove("closing"); if (dlg.open) dlg.close(); if (after) after(); }, 230);
   };
   dlg.querySelector(".sheet-x").addEventListener("click", () => close());
+  dlg.querySelector("[data-edit-saved-visit]")?.addEventListener("click", () => close(() => openVisitDate(e)));
   dlg.querySelectorAll("[data-decide]").forEach((b) => b.addEventListener("click", () => close(() => decide(b.dataset.decide === "1"))));
   dlg.onclick = (ev) => { if (ev.target === dlg) close(); }; // dotknięcie tła
   dlg.oncancel = (ev) => { ev.preventDefault(); close(); }; // Esc – z animacją
@@ -517,6 +518,7 @@ function toast(html, kind = "info", ms = 5000, action = null, key = null) {
 }
 
 async function afterLike(e, r) {
+  announceVisit(e, r.visit_date);
   const p = r.price || {};
   let b = r.budget || {};
   const rest = () => (b.over_by ? `<b>${t("overBy")} ${zl(b.over_by)}</b>` : `${t("left")} <b>${zl(b.left)}</b> ${t("of")} ${zl(b.budget)}`);
@@ -881,11 +883,92 @@ const savedDateParts = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Europe/Warsaw", year: "numeric", month: "2-digit", day: "2-digit",
 });
 
+function warsawDay(date) {
+  const parts = Object.fromEntries(savedDateParts.formatToParts(date).map(({ type, value }) => [type, value]));
+  return `${parts.year}-${parts.month}-${parts.day}`;
+}
+
+function flexibleVisit(e) {
+  return !e.start && e.date_from && e.date_to && e.date_from < e.date_to;
+}
+
+function shortVisitDay(day) {
+  const loc = { pl: "pl-PL", uk: "uk-UA", en: "en-GB" }[getLang()];
+  return new Date(`${day}T12:00:00Z`).toLocaleDateString(loc, { day: "numeric", month: "short", timeZone: "UTC" });
+}
+
+function visitWhen(e) {
+  return e.visit_date ? `${fill("visitSuggested", shortVisitDay(e.visit_date))} · ${t("visitCheck")}`
+    : `${t("visitUnscheduled")} · ${t("visitCheck")}`;
+}
+
+function canEditVisit(e) {
+  return flexibleVisit(e) && e.date_to >= warsawDay(new Date());
+}
+
+function announceVisit(event, day) {
+  if (!day) return;
+  toast(`${esc(fill("visitSaved", shortVisitDay(day)))} · ${esc(t("visitCheck"))}`, "info", 8000, {
+    label: t("visitChange"), run: () => openVisitDate({ ...event, visit_date: day }),
+  }, "visit");
+}
+
+function openVisitDate(e) {
+  if (!canEditVisit(e)) return;
+  const dlg = $("#visit-date-dlg");
+  if (dlg.open) return;
+  const today = warsawDay(new Date());
+  const min = e.date_from < today ? today : e.date_from;
+  const initial = e.visit_date >= min && e.visit_date <= e.date_to ? e.visit_date : min;
+  dlg.innerHTML = `<form class="dlg">
+    <h2 id="visit-date-title">${t("visitChange")}</h2>
+    <p>${esc(e.title)}</p>
+    <p class="est">${esc(t("visitCheck"))} · <a href="${esc(e.source_url)}" target="_blank" rel="noopener">${t("openSource")}</a></p>
+    <label class="field">${t("visitDay")}
+      <input type="date" name="visit_date" required min="${esc(min)}" max="${esc(e.date_to)}" value="${esc(initial)}">
+    </label>
+    <p class="status" role="status" hidden></p>
+    <div class="dlg-foot">
+      <button type="button" class="btn ghost" data-close-visit>${t("close")}</button>
+      <button type="submit" class="btn primary">${t("save")}</button>
+    </div>
+  </form>`;
+  const form = dlg.querySelector("form");
+  form.querySelector("[data-close-visit]").addEventListener("click", () => dlg.close());
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const button = form.querySelector("[type=submit]");
+    const status = form.querySelector("[role=status]");
+    button.disabled = true;
+    status.hidden = true;
+    try {
+      const result = await api(`/api/session/${state.sid}/liked/${encodeURIComponent(e.id)}/visit-date`, {
+        method: "PUT", body: { visit_date: form.elements.visit_date.value },
+      });
+      dlg.close();
+      announceVisit(e, result.visit_date);
+      if (!$("#view-liked").hidden && likedDay !== null && likedDay !== result.visit_date) {
+        likedDay = result.visit_date;
+        renderLikedFilter();
+      }
+      if (!$("#view-profile").hidden) renderProfile(true).catch(onError);
+      else refreshLiked(true).catch(onError);
+    } catch (error) {
+      console.error(error);
+      status.textContent = t("visitSaveError");
+      status.hidden = false;
+    } finally {
+      button.disabled = false;
+    }
+  });
+  dlg.showModal();
+}
+
 function savedEventDay(event) {
   if (event.start && Number.isFinite(Date.parse(event.start))) {
-    const parts = Object.fromEntries(savedDateParts.formatToParts(new Date(event.start)).map(({ type, value }) => [type, value]));
-    return `${parts.year}-${parts.month}-${parts.day}`;
+    return warsawDay(new Date(event.start));
   }
+  if (flexibleVisit(event)) return event.visit_date || "";
   return /^\d{4}-\d{2}-\d{2}$/.test(event.date_from || "") ? event.date_from : "";
 }
 
@@ -973,7 +1056,8 @@ function renderLikedView() {
   const groups = savedGroups(likedViewEvents());
   list.innerHTML = groups.length
     ? groups.map(([day, events]) => `${likedDay === null ? `<h2 class="liked-day">${esc(savedDateLabel(day))}</h2>` : ""}
-      ${events.map((e) => `<article class="item"><h3>${esc(e.title)}</h3>${facts(e)}</article>`).join("")}`).join("")
+      ${events.map((e) => `<article class="item"><h3>${esc(e.title)}</h3>${facts(e, { showVisit: true })}
+        ${canEditVisit(e) ? `<button type="button" class="btn ghost small" data-visit-id="${esc(e.id)}">${t("visitChange")}</button>` : ""}</article>`).join("")}`).join("")
     : `<div class="empty">${esc(savedEmptyMessage(likedDay === null ? "emptyLiked" : "savedDayEmpty"))}</div>`;
   if (mode === "map") drawMap();
 }
@@ -999,7 +1083,7 @@ function drawMap() {
     pts.push([s.lat, s.lon]);
   }
   likedViewEvents().filter((e) => e.lat).forEach((e) => {
-    L.marker([e.lat, e.lon]).bindPopup(`<b>${esc(e.title)}</b><br>${fmtWhen(e)}<br>${fmtPrice(e)}<br>${fmtTravel(e)}<br><a href="${esc(e.source_url)}" target="_blank" rel="noopener">${t("openSource")}</a>`).addTo(layer);
+    L.marker([e.lat, e.lon]).bindPopup(`<b>${esc(e.title)}</b><br>${flexibleVisit(e) ? esc(visitWhen(e)) : fmtWhen(e)}<br>${fmtPrice(e)}<br>${fmtTravel(e)}<br><a href="${esc(e.source_url)}" target="_blank" rel="noopener">${t("openSource")}</a>`).addTo(layer);
     pts.push([e.lat, e.lon]);
   });
   setTimeout(() => { map.invalidateSize(); if (pts.length) map.fitBounds(pts, { padding: [30, 30], maxZoom: 15 }); }, 50);
@@ -1321,7 +1405,7 @@ function openDetail(id) {
   box.innerHTML = `<article class="item">
       ${e.image_url ? `<div class="img" style="background-image:url('${esc(e.image_url)}')"></div>` : ""}
       <h3>${esc(e.title)}</h3>
-      ${facts(e)}
+      ${facts(e, { showVisit: true })}
       ${e.description ? `<p class="desc">${esc(e.description.slice(0, 260))}${e.description.length > 260 ? "…" : ""}</p>` : ""}
       <div class="detail-actions">
         <button type="button" class="btn big yes" id="d-like" ${liked ? "disabled" : ""}>${liked ? "✓ " + t("addedLiked") : "♥ " + t("addLiked")}</button>
@@ -1336,8 +1420,11 @@ function openDetail(id) {
     b.disabled = true;
     try {
       if (!state.sid) await saveSession();
-      const r = await api(`/api/session/${state.sid}/swipe`, { method: "POST", body: { event_id: id, liked: true } });
+      const r = await api(`/api/session/${state.sid}/swipe`, {
+        method: "POST", body: { event_id: id, liked: true, visit_date: e.visit_date || null },
+      });
       likedChanged(r.liked_count);
+      announceVisit(e, r.visit_date);
       explore.liked.add(id);
       b.textContent = "✓ " + t("addedLiked");
       $("#tabbar").hidden = false;
@@ -1368,7 +1455,7 @@ function profileRows() {
   ];
 }
 
-async function renderProfile() {
+async function renderProfile(fresh = false) {
   const body = $("#profile-body");
   if (!state.sid) {
     body.innerHTML = `<div class="empty"><div class="avatar" aria-hidden="true">🙂</div><p>${t("noProfile")}</p>
@@ -1376,7 +1463,7 @@ async function renderProfile() {
     $("#p-create").addEventListener("click", () => show("survey"));
     return;
   }
-  const events = await refreshLiked();
+  const events = await refreshLiked(fresh);
   if ($("#view-profile").hidden) return;
   body.innerHTML = `
     <div class="profile-card">
@@ -1392,7 +1479,7 @@ async function renderProfile() {
     </ul>
     <h2 class="sec">♥ ${t("myPicks")} <span class="count">${events.length}</span></h2>
     ${events.length ? `<ul class="picks">${events.map((e) => `<li>
-        <div><b>${esc(e.title)}</b><div class="est">${fmtWhen(e)}${e.venue_name ? " · " + esc(e.venue_name) : ""}</div>
+        <div><b>${esc(e.title)}</b><div class="est">${flexibleVisit(e) ? esc(visitWhen(e)) : fmtWhen(e)}${e.venue_name ? " · " + esc(e.venue_name) : ""}</div>
           <a href="${esc(e.source_url)}" target="_blank" rel="noopener">${t("openSource")}</a></div>
         <button type="button" class="btn ghost small" data-unlike="${esc(e.id)}">${t("unpick")}</button>
       </li>`).join("")}</ul>
@@ -1561,6 +1648,11 @@ async function init() {
     renderLikedFilter();
     renderLikedView();
     $(mode === "list" ? "#liked-list" : "#liked-map").focus({ preventScroll: true });
+  });
+  $("#liked-list").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-visit-id]");
+    const savedEvent = button && state.liked.find((e) => e.id === button.dataset.visitId);
+    if (savedEvent) openVisitDate(savedEvent);
   });
   $("#saved-preview").addEventListener("click", (event) => {
     const more = event.target.closest("[data-saved-day]");

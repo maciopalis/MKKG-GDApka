@@ -12,7 +12,7 @@ import re
 import threading
 import time
 import uuid
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Optional
 
@@ -260,17 +260,36 @@ def next_cards(sid: str, n: int = 8):
             best.append(item)
     ranked = best
     cards = []
+    days = scoring.horizon_days(prof)
     for sc, reasons, e in ranked[:n]:
         a = scoring.annotate(e, prof)
+        a["visit_date"] = scoring.suggest_visit_date(e, days)
         a["score"] = round(sc, 2)
         a["reasons"] = reasons
         cards.append(a)
     return {"cards": cards, "remaining": max(0, len(ranked) - n)}
 
 
+def _liked_visit_date(s: dict, e: dict) -> str | None:
+    if not scoring.flexible_visit(e):
+        return None
+    saved = s.get("visit_dates", {}).get(e["id"])
+    if saved and e["date_from"] <= saved <= e["date_to"]:
+        return saved
+    return scoring.suggest_visit_date(e, scoring.horizon_days(s["profile"]))
+
+
+def _validate_visit_date(e: dict, day: date) -> str:
+    if (not scoring.flexible_visit(e) or day < datetime.now(scoring.TZ).date()
+            or not scoring.occurs_on(e, day)):
+        raise HTTPException(422, "Data wizyty musi być przyszła lub dzisiejsza i mieścić się w okresie wydarzenia")
+    return day.isoformat()
+
+
 class SwipeIn(BaseModel):
     event_id: str
     liked: bool
+    visit_date: Optional[date] = None
 
 
 @app.post("/api/session/{sid}/swipe")
@@ -278,6 +297,14 @@ def swipe(sid: str, body: SwipeIn):
     s = _session(sid)
     e = _event(body.event_id)  # walidacja: ID musi istnieć w bazie
     with _lock:
+        visit_day = None
+        if body.liked:
+            visit_day = (_validate_visit_date(e, body.visit_date) if body.visit_date
+                         else _liked_visit_date(s, e))
+        if visit_day:
+            s.setdefault("visit_dates", {})[e["id"]] = visit_day
+        else:
+            s.get("visit_dates", {}).pop(e["id"], None)
         prev = s["swipes"].pop(e["id"], None)  # pop + wstawienie: ostatni swipe zawsze na końcu (dla „cofnij”)
         if prev is not None:
             scoring.learn(s["prefs"], e, prev, delta=-1)
@@ -287,6 +314,7 @@ def swipe(sid: str, body: SwipeIn):
     out = {"ok": True, "liked_count": sum(1 for v in s["swipes"].values() if v)}
     if body.liked:
         # Dla „Chcę”: ile to kosztuje użytkownika, ile zostaje z budżetu i czy koliduje z innymi wybranymi.
+        out["visit_date"] = visit_day
         out["price"] = scoring.price_for(e, s["profile"])
         out["budget"] = _budget_status(s)
         out["conflicts"] = _conflicts(s, e)
@@ -309,6 +337,7 @@ def unlike(sid: str, body: UnlikeIn):
     with _lock:
         if s["swipes"].pop(e["id"], None):
             scoring.learn(s["prefs"], e, True, delta=-1)
+        s.get("visit_dates", {}).pop(e["id"], None)
         _persist()
     return {"ok": True, "liked_count": sum(1 for v in s["swipes"].values() if v), "budget": _budget_status(s)}
 
@@ -317,7 +346,19 @@ def unlike(sid: str, body: UnlikeIn):
 
 def _liked_in_horizon(s: dict) -> list[dict]:
     prof = s["profile"]
-    return [EVENTS[eid] for eid, v in s["swipes"].items() if v and eid in EVENTS and scoring.in_horizon(EVENTS[eid], prof)]
+    days = {d.isoformat() for d in scoring.horizon_days(prof)}
+    picked = []
+    for eid, liked in s["swipes"].items():
+        if not liked or eid not in EVENTS:
+            continue
+        event = EVENTS[eid]
+        if scoring.flexible_visit(event):
+            visit_day = _liked_visit_date(s, event)
+            if visit_day in days:
+                picked.append({**event, "visit_date": visit_day})
+        elif scoring.in_horizon(event, prof):
+            picked.append(event)
+    return picked
 
 
 def _budget_status(s: dict) -> dict:
@@ -327,7 +368,7 @@ def _budget_status(s: dict) -> dict:
     items = []
     for e in _liked_in_horizon(s):
         p = scoring.price_for(e, prof)
-        items.append({"id": e["id"], "title": e["title"], "start": e.get("start"), "date": e.get("date_from"),
+        items.append({"id": e["id"], "title": e["title"], "start": e.get("start"), "date": e.get("visit_date") or e.get("date_from"),
                       "price": p["amount"], "basis": p["basis"]})
     spent = round(sum(i["price"] for i in items if i["price"]), 2)
     unknown = sum(1 for i in items if i["price"] is None)
@@ -405,6 +446,7 @@ def reset_swipes(sid: str):
     with _lock:
         s["swipes"], s["prefs"] = {}, {}
         s.pop("plan", None)
+        s.pop("visit_dates", None)
         _persist()
     return {"ok": True}
 
@@ -418,10 +460,13 @@ def undo_swipe(sid: str):
             raise HTTPException(409, "Nie ma czego cofnąć")
         eid, liked = list(s["swipes"].items())[-1]  # dict zachowuje kolejność dodawania
         del s["swipes"][eid]
+        s.get("visit_dates", {}).pop(eid, None)
         if eid in EVENTS:
             scoring.learn(s["prefs"], EVENTS[eid], liked, delta=-1)
         _persist()
     event = scoring.annotate(EVENTS[eid], s["profile"]) if eid in EVENTS else None
+    if event:
+        event["visit_date"] = scoring.suggest_visit_date(event, scoring.horizon_days(s["profile"]))
     return {"event_id": eid, "liked": liked, "event": event,
             "liked_count": sum(1 for v in s["swipes"].values() if v)}
 
@@ -429,9 +474,32 @@ def undo_swipe(sid: str):
 @app.get("/api/session/{sid}/liked")
 def liked(sid: str):
     s = _session(sid)
-    items = [scoring.annotate(EVENTS[eid], s["profile"]) for eid, v in s["swipes"].items() if v and eid in EVENTS]
-    items.sort(key=lambda e: (e.get("start") or e.get("date_from") or "9999"))
+    with _lock:
+        items = []
+        for eid, selected in s["swipes"].items():
+            if selected and eid in EVENTS:
+                item = scoring.annotate(EVENTS[eid], s["profile"])
+                item["visit_date"] = _liked_visit_date(s, item)
+                items.append(item)
+    items.sort(key=lambda e: e.get("start") or e.get("visit_date")
+               or (e.get("date_from") if not scoring.flexible_visit(e) else None) or "9999")
     return {"events": items}
+
+
+class VisitDateIn(BaseModel):
+    visit_date: date
+
+
+@app.put("/api/session/{sid}/liked/{eid}/visit-date")
+def set_visit_date(sid: str, eid: str, body: VisitDateIn):
+    s = _session(sid)
+    with _lock:
+        if not s["swipes"].get(eid):
+            raise HTTPException(409, "Wydarzenie nie jest zapisane")
+        day = _validate_visit_date(_event(eid), body.visit_date)
+        s.setdefault("visit_dates", {})[eid] = day
+        _persist()
+    return {"visit_date": day}
 
 
 # ---------- plan (stan po stronie serwera, żeby UI i agent głosowy widzieli to samo) ----------
@@ -674,6 +742,7 @@ def events_on_map(days: int = 1, offset: int = 0, sid: Optional[str] = None):
         if not any(scoring.occurs_on(e, d) for d in span):
             continue
         a = scoring.annotate(e, prof)
+        a["visit_date"] = scoring.suggest_visit_date(e, span)
         if a.get("description"):
             a["description"] = a["description"][:400]
         out.append(a)
