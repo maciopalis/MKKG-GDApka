@@ -36,6 +36,34 @@ def _norm(title: str) -> str:
     return t[:22]
 
 
+# Odwołane wydarzenia: organizator często zmienia tylko tytuł („Wykład odwołany”), a status w danych
+# źródła zostaje „zaplanowane”. Sprawdzamy wyłącznie tytuł – w opisach zdarzają się fałszywe trafienia.
+# „odwołanie” (np. tytuł wystawy) nie pasuje: łapiemy tylko odwołany/-a/-e/-o.
+_CANCELLED_RE = re.compile(r"\b(odwołan[ayeo]|cancell?ed)\b", re.IGNORECASE)
+
+
+def _key(text: str) -> str:
+    return _norm(text.replace("ł", "l").replace("Ł", "L"))  # NFKD nie zamienia „ł” na „l”
+
+
+def drop_cancelled(events: list[Event]) -> tuple[list[Event], list[Event]]:
+    """Pomija odwołane wydarzenia i ich kopie z innych źródeł. Zwraca (zostają, pominięte)."""
+    cancelled = [e for e in events if _CANCELLED_RE.search(e.title or "")]
+    if not cancelled:
+        return events, []
+    # Adres strony na Trójmiasto.pl zachowuje oryginalny tytuł („Kim-byl-Henryk-…-imp604475.html”),
+    # więc ta sama impreza w innym źródle (pod starym tytułem, tego samego dnia) też wypada.
+    originals = set()
+    for e in cancelled:
+        m = re.search(r"/([^/]+)-imp\d+\.html", e.source_url)
+        if m:
+            originals.add((e.date_from, _key(m.group(1).replace("-", " "))))
+    ids = {e.id for e in cancelled}
+    copies = [e for e in events if e.id not in ids and (e.date_from, _key(e.title or "")) in originals]
+    removed = {e.id for e in cancelled + copies}
+    return [e for e in events if e.id not in removed], cancelled + copies
+
+
 def dedupe(events: list[Event]) -> list[Event]:
     """To samo wydarzenie z kilku źródeł -> jeden rekord (preferujemy ten z ceną)."""
     def richness(e: Event) -> int:
@@ -111,6 +139,9 @@ def main(days: int) -> None:
             print(f"[{name}] brak nowych danych – zostawiam {len(kept)} rekordów z poprzedniego pobrania")
             got = kept
         all_events += got
+    all_events, cancelled = drop_cancelled(all_events)
+    if cancelled:
+        print(f"[run_all] pominięto {len(cancelled)} odwołanych: " + "; ".join(f"{e.source}: {e.title[:40]}" for e in cancelled))
     events = dedupe(all_events)
     print(f"[run_all] {len(all_events)} -> {len(events)} po deduplikacji")
     enrich_geo(events)
