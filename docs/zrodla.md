@@ -8,7 +8,8 @@
 | Otwarty IKM (sprawdzone 1.12.2026: brak nadchodzących wydarzeń, treści UA z 2023) | WP REST `/wp-json/wp/v2/theevent` (103), `theactivities`, `theucraine` | dozwolone | data i miejsce tylko w treści HTML, dużo archiwum | ⏳ kandydat (treści UA dla Oleny) |
 | PG pg.edu.pl/wydarzenia | HTML: lista + strona wydarzenia; daty w `<time datetime>`, godziny w nagłówku, JSON-LD Event | dozwolone (robots: blokady tylko /admin, /search, /user) | ~7 wydarzeń/mies.; wykłady, warsztaty, konferencje; JSON-LD zawsze z adresem uczelni (adres z opisu ma pierwszeństwo); brak cen | ✅ `scrapers/pg.py` |
 | WBP | WP REST, wydarzenia jako wpisy | dozwolone | brak struktury | ✖ |
-| UG, NCK | `/wydarzenia` → 404 | – | – | ✖ |
+| NCK nck.org.pl | HTML [kalendarza](https://www.nck.org.pl/pl/kalendarium) | kalendarz dostępny dla scraperów | daty, godziny, miejsca i linki do wydarzeń w Gdańsku | ✅ `scrapers/nck.py` |
+| UG | `/wydarzenia` → 404 | – | – | ✖ |
 | gr3miasto.pl | brak sekcji wydarzeń | – | – | ✖ |
 | jestemzgdanska.pl | program Karty Mieszkańca (pakiety ulg) | – | źródło zniżek KMG, nie wydarzeń | ⏳ |
 | OpenStreetMap (Nominatim / Overpass) | geokodowanie; tagi `wheelchair`, `toilets:wheelchair` | polityka: 1 req/s, User-Agent, cache | współrzędne, dzielnica; dostępność miejsc (C3) | ✅ geokodowanie, ⏳ dostępność |
