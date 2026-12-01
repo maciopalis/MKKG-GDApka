@@ -117,11 +117,12 @@
     <!-- POLUBIONE -->
     <section id="view-liked" class="view" hidden>
       <div class="seg">
-        <button type="button" class="seg-btn active" data-mode="list" data-i18n="list">Lista</button>
-        <button type="button" class="seg-btn" data-mode="map" data-i18n="map">Mapa</button>
+        <button type="button" class="seg-btn active" data-mode="list" aria-pressed="true" data-i18n="list">Lista</button>
+        <button type="button" class="seg-btn" data-mode="map" aria-pressed="false" data-i18n="map">Mapa</button>
       </div>
-      <div id="liked-list"></div>
-      <div id="liked-map" hidden></div>
+      <div id="liked-filter" class="liked-filter" hidden></div>
+      <div id="liked-list" tabindex="-1" data-i18n-label="tabLiked" aria-label="Wybrane"></div>
+      <div id="liked-map" tabindex="-1" hidden></div>
     </section>
     <!-- PLAN -->
     <section id="view-plan" class="view" hidden>
@@ -136,9 +137,14 @@
   <nav class="tabbar" id="tabbar" hidden>
     <button type="button" data-view="swipe" class="tab active"><span aria-hidden="true">🃏</span><span data-i18n="tabCards">Propozycje</span></button>
     <button type="button" data-view="explore" class="tab"><span aria-hidden="true">🗺</span><span data-i18n="tabMap">Mapa</span></button>
-    <button type="button" data-view="liked" class="tab"><span aria-hidden="true">♥</span><span data-i18n="tabLiked">Wybrane</span> <b id="liked-count">0</b></button>
-    <button type="button" data-view="plan" class="tab"><span aria-hidden="true">🗓</span><span data-i18n="tabPlan">Plan</span></button>
+    <button type="button" data-view="liked" class="tab mobile-tab"><span aria-hidden="true">♥</span><span data-i18n="tabLiked">Wybrane</span> <b id="liked-count">0</b></button>
+    <button type="button" data-view="plan" class="tab mobile-tab"><span aria-hidden="true">🗓</span><span data-i18n="tabPlan">Plan</span></button>
     <button type="button" data-view="profile" class="tab"><span aria-hidden="true">👤</span><span data-i18n="tabProfile">Profil</span></button>
+    <div class="saved-nav">
+      <button type="button" data-view="liked" class="tab"><span aria-hidden="true">♥</span><span data-i18n="tabLiked">Wybrane</span><b id="sidebar-liked-count">0</b></button>
+      <button type="button" data-view="plan" class="tab"><span aria-hidden="true">🗓</span><span data-i18n="tabPlan">Plan</span></button>
+    </div>
+    <div id="saved-preview" class="saved-preview" role="region" data-i18n-label="tabLiked" aria-label="Wybrane"></div>
   </nav>
 
   <div id="toasts" class="toasts" aria-live="polite"></div>

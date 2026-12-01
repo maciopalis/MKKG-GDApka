@@ -284,7 +284,10 @@ async function saveSession() {
       state.sid = null;
     }
   }
-  if (!state.sid) state.sid = (await api("/api/session", { method: "POST", body })).session_id;
+  if (!state.sid) {
+    state.sid = (await api("/api/session", { method: "POST", body })).session_id;
+    setLikedCount(0);
+  }
   persist();
 }
 
@@ -421,7 +424,7 @@ function cardHtml(e) {
 }
 
 // ---------- panel ze szczegółami (wysuwa się z dołu, jak w Tinderze) ----------
-function openSheet(e) {
+function openSheet(e, { canSwipe = true } = {}) {
   const dlg = $("#sheet");
   dlg.innerHTML = `<div class="sheet-panel" role="document">
       <div class="sheet-grab" aria-hidden="true"><span></span></div>
@@ -436,10 +439,10 @@ function openSheet(e) {
           ${e.description ? `<p class="desc full">${esc(e.description)}</p>` : ""}
         </div>
       </div>
-      <div class="sheet-actions">
+      ${canSwipe ? `<div class="sheet-actions">
         <button type="button" class="btn big no" data-decide="0"><span aria-hidden="true">✕</span> ${t("no")}</button>
         <button type="button" class="btn big yes" data-decide="1"><span aria-hidden="true">♥</span> ${t("yes")}</button>
-      </div>
+      </div>` : ""}
     </div>`;
   const close = (after) => {
     dlg.classList.add("closing");
@@ -447,7 +450,7 @@ function openSheet(e) {
   };
   dlg.querySelector(".sheet-x").addEventListener("click", () => close());
   dlg.querySelectorAll("[data-decide]").forEach((b) => b.addEventListener("click", () => close(() => decide(b.dataset.decide === "1"))));
-  dlg.addEventListener("click", (ev) => { if (ev.target === dlg) close(); }, { once: true }); // dotknięcie tła
+  dlg.onclick = (ev) => { if (ev.target === dlg) close(); }; // dotknięcie tła
   dlg.oncancel = (ev) => { ev.preventDefault(); close(); }; // Esc – z animacją
   // przeciągnij w dół, żeby zamknąć
   const grab = dlg.querySelector(".sheet-grab"), panel = dlg.querySelector(".sheet-panel");
@@ -599,7 +602,7 @@ function openConflict(e, r) {
       dlg.querySelectorAll("[data-drop]").forEach((x) => { x.disabled = true; });
       const res = await api(`/api/session/${state.sid}/unlike`, { method: "POST", body: { event_id: btn.dataset.drop } }).catch(onError);
       if (res) {
-        $("#liked-count").textContent = res.liked_count;
+        likedChanged(res.liked_count);
         changed = true;
         const dropped = btn.dataset.drop === e.id ? e.title : list.find((c) => c.id === btn.dataset.drop).title;
         toast(`✓ ${t("removedPick")}: „${esc(short(dropped))}”`, "ok", 3000, null, "conflict");
@@ -651,7 +654,7 @@ async function openBudget(given = null) {
     btn.disabled = true;
     let last;
     for (const id of btn.dataset.unlike.split(",")) last = await api(`/api/session/${state.sid}/unlike`, { method: "POST", body: { event_id: id } });
-    $("#liked-count").textContent = last.liked_count;
+    likedChanged(last.liked_count);
     state.wasOver = !!last.budget.over_by;
     openBudget(last.budget).catch(onError);
   }));
@@ -739,7 +742,15 @@ async function decide(liked) {
   }
   playSwipeFx(e, liked);
   state.pendingSwipe = api(`/api/session/${state.sid}/swipe`, { method: "POST", body: { event_id: e.id, liked } })
-    .then((r) => { $("#liked-count").textContent = r.liked_count; if (liked) afterLike(e, r); if (state.cards.length < 3) loadCards(); })
+    .then((r) => {
+      if (liked) {
+        likedChanged(r.liked_count);
+        afterLike(e, r);
+      } else {
+        setLikedCount(r.liked_count);
+      }
+      if (state.cards.length < 3) loadCards();
+    })
     .catch(onError);
   state.undoable += 1;
   $("#btn-undo").hidden = false;
@@ -753,7 +764,7 @@ async function undoSwipe() {
   try {
     const r = await api(`/api/session/${state.sid}/undo`, { method: "POST" });
     state.undoable -= 1;
-    $("#liked-count").textContent = r.liked_count;
+    likedChanged(r.liked_count);
     if (r.event) {
       state.cards = [r.event, ...state.cards.filter((c) => c.id !== r.event.id)];
       renderDeck();
@@ -782,7 +793,9 @@ async function restart() {
   state.plan = null;
   state.planKind = null;
   $("#btn-undo").hidden = true;
-  $("#liked-count").textContent = "0";
+  state.liked = [];
+  likedChanged(0);
+  renderSavedPreview();
   btn.textContent = t("restart");
   btn.classList.remove("danger");
   $("#restart-status").textContent = t("restartDone");
@@ -819,15 +832,155 @@ function enableDrag(card) {
 
 // ---------- polubione ----------
 let map = null, layer = null, mode = "list";
-async function renderLiked() {
-  const r = await api(`/api/session/${state.sid}/liked`);
-  state.liked = r.events;
-  $("#liked-count").textContent = r.events.length;
+
+let likedDay = null;
+let likedRequest = null;
+let loadedLikedSid = null;
+let failedLikedSid = null;
+
+function setLikedCount(count) {
+  $("#liked-count").textContent = count;
+  $("#sidebar-liked-count").textContent = count;
+}
+
+function likedChanged(count) {
+  setLikedCount(count);
+  refreshLiked(true).catch(onError);
+}
+
+function refreshLiked(fresh = false) {
+  const sid = state.sid;
+  if (!sid) return Promise.resolve([]);
+  if (!fresh && likedRequest?.sid === sid) return likedRequest.promise;
+  const request = { sid };
+  likedRequest = request;
+  failedLikedSid = null;
+  request.promise = api(`/api/session/${sid}/liked`)
+    .then(({ events }) => {
+      if (sid !== state.sid) return [];
+      if (likedRequest !== request) return likedRequest?.promise ?? state.liked;
+      loadedLikedSid = sid;
+      state.liked = events;
+      setLikedCount(events.length);
+      renderSavedPreview();
+      if (!$("#view-liked").hidden) renderLikedView();
+      return events;
+    })
+    .catch((error) => {
+      if (sid !== state.sid || likedRequest !== request) return state.liked;
+      failedLikedSid = sid;
+      renderSavedPreview();
+      if (!$("#view-liked").hidden) renderLikedView();
+      throw error;
+    })
+    .finally(() => { if (likedRequest === request) likedRequest = null; });
+  return request.promise;
+}
+
+const savedDateParts = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/Warsaw", year: "numeric", month: "2-digit", day: "2-digit",
+});
+
+function savedEventDay(event) {
+  if (event.start && Number.isFinite(Date.parse(event.start))) {
+    const parts = Object.fromEntries(savedDateParts.formatToParts(new Date(event.start)).map(({ type, value }) => [type, value]));
+    return `${parts.year}-${parts.month}-${parts.day}`;
+  }
+  return /^\d{4}-\d{2}-\d{2}$/.test(event.date_from || "") ? event.date_from : "";
+}
+
+function savedGroups(events) {
+  const groups = new Map();
+  for (const event of events) {
+    const day = savedEventDay(event);
+    if (!groups.has(day)) groups.set(day, []);
+    groups.get(day).push(event);
+  }
+  return [...groups].sort(([a], [b]) => (a || "9999").localeCompare(b || "9999"));
+}
+
+function savedDateLabel(day, monthOnly = false) {
+  if (!day) return t("savedNoDate");
+  const locale = { pl: "pl-PL", uk: "uk-UA", en: "en-GB" }[getLang()];
+  return new Date(`${day}T12:00:00Z`).toLocaleDateString(locale, {
+    month: "long", year: "numeric", ...(monthOnly ? {} : { day: "numeric" }), timeZone: "UTC",
+  });
+}
+
+function savedEmptyMessage(empty = "emptyLiked") {
+  if (state.sid && failedLikedSid === state.sid) return t("savedLoadError");
+  if (state.sid && loadedLikedSid !== state.sid) return t("savedLoading");
+  return t(empty);
+}
+
+function renderSavedPreview() {
+  const root = $("#saved-preview");
+  const groups = savedGroups(loadedLikedSid === state.sid ? state.liked : []);
+  if (!groups.length) {
+    root.innerHTML = `<p class="empty">${esc(savedEmptyMessage())}</p>`;
+    return;
+  }
+  let month = null;
+  root.innerHTML = groups.map(([day, events]) => {
+    const monthKey = day.slice(0, 7);
+    const heading = day && monthKey !== month ? `<h2 class="saved-month">${esc(savedDateLabel(day, true))}</h2>` : "";
+    month = monthKey;
+    const label = savedDateLabel(day);
+    const visible = events.length > 3 ? events.slice(0, 2) : events;
+    const hiddenCount = events.length - visible.length;
+    return `${heading}<div class="saved-day-row" role="group" aria-label="${esc(label)}">
+      <span class="saved-day-num" aria-hidden="true">${day ? Number(day.slice(-2)) : "—"}</span>
+      <div class="saved-thumbs">
+        ${visible.map((e) => `<button type="button" class="saved-thumb" data-saved-id="${esc(e.id)}" title="${esc(e.title)}">
+          <span class="saved-thumb-art" aria-hidden="true">
+            <span>${(FX[kindOf(e)] || FX_DEFAULT).hero}</span>
+            ${e.image_url ? `<img src="${esc(e.image_url)}" alt="" loading="lazy" decoding="async">` : ""}
+          </span>
+          <span class="saved-thumb-title">${esc(e.title)}</span>
+        </button>`).join("")}
+        ${hiddenCount ? `<button type="button" class="saved-more" data-saved-day="${esc(day)}"
+          aria-label="${esc(fill("savedMore", hiddenCount))} · ${esc(label)}">+${hiddenCount}</button>` : ""}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function likedViewEvents() {
+  if (loadedLikedSid !== state.sid) return [];
+  return likedDay === null ? state.liked : state.liked.filter((event) => savedEventDay(event) === likedDay);
+}
+
+function setLikedMode(next) {
+  mode = next;
+  document.querySelectorAll("#view-liked .seg-btn").forEach((button) => {
+    const active = button.dataset.mode === mode;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+  $("#liked-list").hidden = mode !== "list";
+  $("#liked-map").hidden = mode !== "map";
+}
+
+function renderLikedFilter() {
+  const filter = $("#liked-filter");
+  filter.hidden = likedDay === null;
+  filter.innerHTML = likedDay === null ? "" : `<strong>${esc(savedDateLabel(likedDay))}</strong>
+    <button type="button" class="btn ghost small" id="liked-all-days">${t("savedAllDays")}</button>`;
+}
+
+function renderLikedView() {
   const list = $("#liked-list");
-  list.innerHTML = r.events.length
-    ? r.events.map((e) => `<article class="item"><h3>${esc(e.title)}</h3>${facts(e)}</article>`).join("")
-    : `<div class="empty">${t("emptyLiked")}</div>`;
+  const groups = savedGroups(likedViewEvents());
+  list.innerHTML = groups.length
+    ? groups.map(([day, events]) => `${likedDay === null ? `<h2 class="liked-day">${esc(savedDateLabel(day))}</h2>` : ""}
+      ${events.map((e) => `<article class="item"><h3>${esc(e.title)}</h3>${facts(e)}</article>`).join("")}`).join("")
+    : `<div class="empty">${esc(savedEmptyMessage(likedDay === null ? "emptyLiked" : "savedDayEmpty"))}</div>`;
   if (mode === "map") drawMap();
+}
+
+function renderLiked() {
+  renderLikedView();
+  return refreshLiked();
 }
 
 function drawMap() {
@@ -845,7 +998,7 @@ function drawMap() {
     L.circleMarker([s.lat, s.lon], { radius: 9, color: "#1a5fd0", fillOpacity: 0.9 }).bindPopup(`${t("start")}: ${esc(s.name)}`).addTo(layer);
     pts.push([s.lat, s.lon]);
   }
-  state.liked.filter((e) => e.lat).forEach((e) => {
+  likedViewEvents().filter((e) => e.lat).forEach((e) => {
     L.marker([e.lat, e.lon]).bindPopup(`<b>${esc(e.title)}</b><br>${fmtWhen(e)}<br>${fmtPrice(e)}<br>${fmtTravel(e)}<br><a href="${esc(e.source_url)}" target="_blank" rel="noopener">${t("openSource")}</a>`).addTo(layer);
     pts.push([e.lat, e.lon]);
   });
@@ -948,7 +1101,7 @@ async function renderPlan(given = null, feedback = "") {
   }));
   body.querySelectorAll("[data-add]").forEach((b) => b.addEventListener("click", async () => {
     const r = await api(`/api/session/${state.sid}/swipe`, { method: "POST", body: { event_id: b.dataset.add, liked: true } });
-    $("#liked-count").textContent = r.liked_count;
+    likedChanged(r.liked_count);
     renderPlan().catch(onError);
   }));
   const rs = $("#plan-restore");
@@ -1094,7 +1247,7 @@ async function renderWelcome() {
   planLink.hidden = true;
   if (state.sid) {
     api(`/api/session/${state.sid}`).then((r) => {
-      $("#liked-count").textContent = r.liked.length;
+      setLikedCount(r.liked.length);
       if (r.liked.length) { planLink.textContent = fill("yourPlan", r.liked.length); planLink.hidden = false; }
     }).catch(() => {});
   }
@@ -1184,10 +1337,11 @@ function openDetail(id) {
     try {
       if (!state.sid) await saveSession();
       const r = await api(`/api/session/${state.sid}/swipe`, { method: "POST", body: { event_id: id, liked: true } });
-      $("#liked-count").textContent = r.liked_count;
+      likedChanged(r.liked_count);
       explore.liked.add(id);
       b.textContent = "✓ " + t("addedLiked");
       $("#tabbar").hidden = false;
+      syncLayout();
       refreshPin(id);
     } catch (error) { b.disabled = false; onError(error); }
   });
@@ -1222,8 +1376,8 @@ async function renderProfile() {
     $("#p-create").addEventListener("click", () => show("survey"));
     return;
   }
-  const r = await api(`/api/session/${state.sid}/liked`);
-  $("#liked-count").textContent = r.events.length;
+  const events = await refreshLiked();
+  if ($("#view-profile").hidden) return;
   body.innerHTML = `
     <div class="profile-card">
       <div class="avatar" aria-hidden="true">🙂</div>
@@ -1236,8 +1390,8 @@ async function renderProfile() {
         <button type="button" class="btn ghost small" data-step="${step}" aria-label="${t("edit")}: ${t(key)}">${t("edit")}</button>
       </li>`).join("")}
     </ul>
-    <h2 class="sec">♥ ${t("myPicks")} <span class="count">${r.events.length}</span></h2>
-    ${r.events.length ? `<ul class="picks">${r.events.map((e) => `<li>
+    <h2 class="sec">♥ ${t("myPicks")} <span class="count">${events.length}</span></h2>
+    ${events.length ? `<ul class="picks">${events.map((e) => `<li>
         <div><b>${esc(e.title)}</b><div class="est">${fmtWhen(e)}${e.venue_name ? " · " + esc(e.venue_name) : ""}</div>
           <a href="${esc(e.source_url)}" target="_blank" rel="noopener">${t("openSource")}</a></div>
         <button type="button" class="btn ghost small" data-unlike="${esc(e.id)}">${t("unpick")}</button>
@@ -1247,7 +1401,8 @@ async function renderProfile() {
   body.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => editProfile(Number(b.dataset.step))));
   body.querySelectorAll("[data-unlike]").forEach((b) => b.addEventListener("click", async () => {
     b.disabled = true;
-    await api(`/api/session/${state.sid}/swipe`, { method: "POST", body: { event_id: b.dataset.unlike, liked: false } }).catch(onError);
+    const result = await api(`/api/session/${state.sid}/swipe`, { method: "POST", body: { event_id: b.dataset.unlike, liked: false } }).catch(onError);
+    if (result) likedChanged(result.liked_count);
     renderProfile().catch(onError);
   }));
   const plan = $("#p-plan");
@@ -1261,8 +1416,7 @@ const VIEWS = ["welcome", "survey", "swipe", "explore", "liked", "plan", "profil
 function syncLayout() {
   const root = document.documentElement.style;
   const bar = $("#tabbar");
-  // Desktop: menu jest pionowym paskiem po lewej – nie zabiera wysokości, tylko szerokość.
-  const side = !bar.hidden && getComputedStyle(bar).flexDirection === "column";
+  const side = !bar.hidden && matchMedia("(min-width: 900px)").matches;
   document.body.classList.toggle("has-side", side);
   root.setProperty("--top-h", `${$(".topbar").offsetHeight}px`);
   root.setProperty("--tab-h", `${bar.hidden || side ? 0 : bar.offsetHeight}px`);
@@ -1270,13 +1424,19 @@ function syncLayout() {
 if ("ResizeObserver" in window) new ResizeObserver(syncLayout).observe(document.body);
 addEventListener("resize", syncLayout);
 
-function show(view) {
+function show(view, { day = null } = {}) {
   VIEWS.forEach((v) => { $(`#view-${v}`).hidden = v !== view; });
   $("#tabbar").hidden = view === "welcome" || (!state.sid && (view === "survey" || view === "explore"));
   document.body.classList.toggle("on-welcome", view === "welcome");
   document.body.dataset.view = view;
   syncLayout();
-  document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
+  document.querySelectorAll(".tab").forEach((b) => {
+    const active = b.dataset.view === view;
+    b.classList.toggle("active", active);
+    if (active) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  });
+  renderSavedPreview();
   if (view === "welcome") renderWelcome();
   if (view === "explore") renderExplore().catch(onError);
   if (view === "survey") { state.step = 0; state.editing = false; renderSurvey(); }
@@ -1285,15 +1445,28 @@ function show(view) {
     $("#restart-box").hidden = !state.sid;
     $("#restart-status").textContent = "";
   }
-  if (view === "swipe") loadCards().catch(onError);
-  if (view === "liked") renderLiked().catch(onError);
+  if (view === "swipe") {
+    loadCards().catch(onError);
+    refreshLiked().catch(onError);
+  }
+  if (view === "liked") {
+    likedDay = day;
+    if (day !== null) setLikedMode("list");
+    renderLikedFilter();
+    renderLiked().catch(onError);
+  }
   if (view === "plan") renderPlan().catch(onError);
   window.scrollTo(0, 0);
 }
 
 function onError(err) {
   console.error(err);
-  if (String(err).startsWith("Error: 404")) { state.sid = null; persist(); show("survey"); }
+  if (String(err).startsWith("Error: 404")) {
+    state.sid = null;
+    setLikedCount(0);
+    persist();
+    show("survey");
+  }
 }
 
 function applyLang(l) {
@@ -1301,6 +1474,7 @@ function applyLang(l) {
   state.profile.lang = l;
   $("#lang").value = l;
   applyStatic();
+  renderSavedPreview();
   persist();
 }
 
@@ -1343,7 +1517,7 @@ async function init() {
   $("#btn-yes").addEventListener("click", () => decide(true));
   $("#btn-no").addEventListener("click", () => decide(false));
   document.addEventListener("keydown", (e) => {
-    if ($("#view-swipe").hidden || document.querySelector("dialog[open]")) return;
+    if ($("#view-swipe").hidden || e.target.closest?.("#tabbar") || document.querySelector("dialog[open]")) return;
     if ((e.key === "ArrowUp" || (e.key === "Enter" && e.target.classList?.contains("card"))) && state.cards[0]) { e.preventDefault(); openSheet(state.cards[0]); return; }
     if (e.key === "ArrowRight") decide(true);
     if (e.key === "ArrowLeft") decide(false);
@@ -1378,12 +1552,30 @@ async function init() {
     renderPlan().catch(onError);
   }));
   document.querySelectorAll("#view-liked .seg-btn").forEach((b) => b.addEventListener("click", () => {
-    mode = b.dataset.mode;
-    document.querySelectorAll("#view-liked .seg-btn").forEach((x) => x.classList.toggle("active", x === b));
-    $("#liked-list").hidden = mode !== "list";
-    $("#liked-map").hidden = mode !== "map";
+    setLikedMode(b.dataset.mode);
     if (mode === "map") drawMap();
   }));
+  $("#liked-filter").addEventListener("click", (event) => {
+    if (!event.target.closest("#liked-all-days")) return;
+    likedDay = null;
+    renderLikedFilter();
+    renderLikedView();
+    $(mode === "list" ? "#liked-list" : "#liked-map").focus({ preventScroll: true });
+  });
+  $("#saved-preview").addEventListener("click", (event) => {
+    const more = event.target.closest("[data-saved-day]");
+    if (more) {
+      show("liked", { day: more.dataset.savedDay });
+      $("#liked-list").focus({ preventScroll: true });
+      return;
+    }
+    const thumbnail = event.target.closest("[data-saved-id]");
+    const savedEvent = thumbnail && state.liked.find((e) => e.id === thumbnail.dataset.savedId);
+    if (savedEvent) openSheet(savedEvent, { canSwipe: false });
+  });
+  $("#saved-preview").addEventListener("error", (event) => {
+    if (event.target.tagName === "IMG") event.target.hidden = true;
+  }, true);
   $("#lang").addEventListener("change", (e) => {
     applyLang(e.target.value);
     const visible = VIEWS.find((v) => !$(`#view-${v}`).hidden);
@@ -1391,7 +1583,8 @@ async function init() {
     else if (visible === "explore") { $("#explore-detail").hidden = true; renderExplore().catch(onError); }
     else if (visible === "profile") renderProfile().catch(onError);
     else if (visible === "survey") renderSurvey(); else if (visible === "swipe") renderDeck();
-    else if (visible === "plan") renderPlan().catch(onError); else renderLiked();
+    else if (visible === "plan") renderPlan().catch(onError);
+    else if (visible === "liked") { renderLikedFilter(); renderLikedView(); }
   });
   $("#toggle-big").addEventListener("click", () => {
     state.profile.simple_mode = !state.profile.simple_mode;
@@ -1403,7 +1596,7 @@ async function init() {
   });
 
   if (state.sid) {
-    api(`/api/session/${state.sid}`).then((r) => { $("#liked-count").textContent = r.liked.length; }).catch(onError);
+    refreshLiked().catch(onError);
   }
   show(location.hash === "#mapa" ? "explore" : "welcome");
 }
