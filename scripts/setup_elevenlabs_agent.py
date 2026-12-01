@@ -108,9 +108,10 @@ def main():
             ids.append(tid)
     r = httpx.patch(f"{BASE}/v1/convai/agents/{AGENT}", headers=H, timeout=30, json={
         "conversation_config": {
-            "agent": {"prompt": {"tool_ids": ids, "prompt": PROMPT}},
+            # powitanie też da się przerwać, a to, co rozmówca powie w trakcie, nie ginie
+            "agent": {"prompt": {"tool_ids": ids, "prompt": PROMPT}, "disable_first_message_interruptions": False},
             # bez długich pauz: gdy odpowiedź się opóźnia, agent wtrąca krótkie „Chwileczkę…”
-            "turn": {"soft_timeout_config": {"timeout_seconds": 3.0, "message": "Chwileczkę, już sprawdzam.",
+            "turn": {"transcribe_on_disabled_interruptions": True, "soft_timeout_config": {"timeout_seconds": 3.0, "message": "Chwileczkę, już sprawdzam.",
                                              "use_llm_generated_message": False}},
         },
         # aplikacja może ustawić tempo głosu (wolniej dla seniorów)

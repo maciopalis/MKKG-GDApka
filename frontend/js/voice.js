@@ -136,7 +136,7 @@ export function initVoice(ctx) {
         // tempo głosu (ElevenLabs TTS speed): wolniej dla seniorów / po zaznaczeniu „Mów wolniej”
         overrides: { tts: { speed: slow ? 0.85 : 1.0 } },
         clientTools: tools,
-        onInterruption: () => { mode = "listening"; setState("listening", holding ? t("v_holding") : idleStatus()); },
+        onInterruption: () => { unduck(); mode = "listening"; setState("listening", holding ? t("v_holding") : idleStatus()); },
         onConnect: () => { setMuted(!shown); fab.classList.toggle("live", !shown); setState("listening", shown ? undefined : t("v_muted")); },
         onDisconnect: () => { conv = null; holding = false; stopMeter(); fab.classList.remove("live"); setState("idle", t("vEnded")); },
         onError: (msg) => { log("sys", `⚠ ${msg}`); },
@@ -146,6 +146,7 @@ export function initVoice(ctx) {
           else if (glass.dataset.state !== "thinking") setState("listening", holding ? t("v_holding") : idleStatus());
         },
         onMessage: ({ source, message }) => {
+          if (source === "user") unduck(); // serwer przyjął wypowiedź – następna odpowiedź agenta ma być słyszalna
           log(source === "user" ? "me" : "ai", message);
           // użytkownik skończył mówić, agent jeszcze nie mówi -> pokaż, że myśli (zamiast ciszy)
           if (source === "user" && mode !== "speaking" && !holding) setState("thinking");
@@ -174,6 +175,7 @@ export function initVoice(ctx) {
 
   async function stop() {
     starting = false;
+    unduck();
     spotlight(null);
     fab.classList.remove("live");
     const c = conv;
@@ -737,8 +739,23 @@ export function initVoice(ctx) {
     try { conv?.setMicMuted(m); } catch {}
     renderMic();
   }
+  // naciśnięcie mikrofonu, gdy agent mówi (także powitanie): od razu go ściszamy – użytkownik chce mówić teraz.
+  // Głośność wraca, gdy serwer potwierdzi przerwanie albo zacznie się nowa odpowiedź po wypowiedzi użytkownika.
+  let ducked = false, duckTimer = 0;
+  function duck() {
+    if (!conv || mode !== "speaking" || ducked) return;
+    ducked = true;
+    try { conv.setVolume({ volume: 0 }); } catch {}
+  }
+  function unduck() {
+    clearTimeout(duckTimer);
+    if (!ducked) return;
+    ducked = false;
+    try { conv?.setVolume({ volume: 1 }); } catch {}
+  }
   function pressStart() {
     if (!conv || holding) return;
+    duck();
     holding = true; pressAt = performance.now(); wasMuted = muted;
     setMuted(false);
     try { conv.sendUserActivity(); } catch {}
@@ -749,6 +766,7 @@ export function initVoice(ctx) {
     if (!holding) return;
     holding = false;
     const held = performance.now() - pressAt;
+    if (ducked) { clearTimeout(duckTimer); duckTimer = setTimeout(unduck, 5000); } // awaryjnie: głos wraca najpóźniej po 5 s
     if (held >= HOLD_MS) {
       setMuted(true); // puszczone po przytrzymaniu: koniec wypowiedzi -> agent odpowiada od razu
       setState("thinking");
