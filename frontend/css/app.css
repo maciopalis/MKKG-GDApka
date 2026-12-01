@@ -48,6 +48,7 @@ a { color: var(--brand); }
   padding: 10px 16px; background: linear-gradient(90deg, var(--brand-dark), #1f5f7a); color: var(--brand-ink);
 }
 .brand { background: none; border: 0; color: inherit; font-weight: 800; font-size: 1.15em; padding: 0; cursor: pointer; }
+.brand-logo { width: 24px; height: 24px; margin-right: 6px; }
 .brand span { color: #ffd98a; font-weight: 600; }
 .topbar-actions { display: flex; gap: 8px; }
 .topbar select, .pill {
