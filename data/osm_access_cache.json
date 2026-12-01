@@ -682,6 +682,19 @@
   "wikidata": "Q679506",
   "wikipedia": "pl:Długi Targ"
  },
+ "relation/6564076": {
+  "addr:city": "Gdańsk",
+  "addr:housenumber": "55",
+  "addr:postcode": "80-308",
+  "addr:street": "Wita Stwosza",
+  "building": "university",
+  "building:levels": "4",
+  "height": "16",
+  "name": "Wydział Filologiczny i Historyczny UG",
+  "operator": "Uniwersytet Gdański",
+  "source:addr": "Urząd Miasta Gdańsk",
+  "type": "multipolygon"
+ },
  "relation/6808053": {
   "addr:city": "Gdańsk",
   "addr:housenumber": "1",
@@ -864,6 +877,17 @@
   "source": "www.geoportal.gov.pl",
   "source:addr": "Urząd Miasta Gdańsk"
  },
+ "way/103797908": {
+  "addr:city": "Gdańsk",
+  "addr:country": "PL",
+  "addr:housenumber": "16A",
+  "addr:postcode": "80-324",
+  "addr:street": "Stary Rynek Oliwski",
+  "building": "yes",
+  "building:levels": "2",
+  "source": "www.geoportal.gov.pl",
+  "source:addr": "Urząd Miasta Gdańsk"
+ },
  "way/103801306": {
   "addr:city": "Gdańsk",
   "addr:country": "PL",
@@ -915,6 +939,17 @@
   "building:levels": "2",
   "source:addr": "gugik.gov.pl",
   "source:building": "BDOT"
+ },
+ "way/104024964": {
+  "addr:city": "Gdańsk",
+  "addr:housenumber": "62",
+  "addr:postcode": "80-216",
+  "addr:street": "Jana Sobieskiego",
+  "building": "apartments",
+  "building:levels": "3",
+  "source:addr": "Urząd Miasta Gdańsk",
+  "source:building": "BDOT",
+  "source:geometry": "EGiB"
  },
  "way/104419250": {
   "addr:city": "Gdańsk",
@@ -976,6 +1011,15 @@
   "short_name": "WiMBP Filia nr 46",
   "source": "Bing",
   "source:building": "BDOT"
+ },
+ "way/105809621": {
+  "addr:city": "Gdańsk",
+  "addr:country": "PL",
+  "addr:housenumber": "16",
+  "addr:postcode": "80-116",
+  "addr:street": "Andrzeja Struga",
+  "building": "yes",
+  "source:addr": "Urząd Miasta Gdańsk"
  },
  "way/1097634335": {
   "amenity": "community_centre",
@@ -1243,6 +1287,19 @@
   "source:addr": "Urząd Miasta Gdańsk",
   "source:geometry": "gis.gdansk.pl"
  },
+ "way/1497860306": {
+  "cycleway:left": "separate",
+  "cycleway:right": "no",
+  "foot": "yes",
+  "highway": "tertiary",
+  "lanes": "2",
+  "maxspeed": "30",
+  "name": "Wilanowska",
+  "name:etymology:wikidata": "Q1887504",
+  "sidewalk": "separate",
+  "source": "UMP-PL, ./UMP-Gdansk/src/GDANSK.ulice.txt",
+  "surface": "asphalt"
+ },
  "way/155249960": {
   "addr:city": "Gdańsk",
   "addr:housenumber": "6",
@@ -1253,6 +1310,14 @@
   "roof:shape": "flat",
   "source:building": "BDOT",
   "source:geometry": "EGiB"
+ },
+ "way/160892658": {
+  "addr:city": "Gdańsk",
+  "addr:housenumber": "55",
+  "addr:postcode": "80-175",
+  "addr:street": "Jabłoniowa",
+  "building": "yes",
+  "source:addr": "Urząd Miasta Gdańsk"
  },
  "way/166052387": {
   "addr:city": "Gdańsk",
@@ -1400,6 +1465,13 @@
   "wikidata": "Q1342238",
   "wikipedia": "pl:Zbór Kościoła Zielonoświątkowego w Gdańsku"
  },
+ "way/237232062": {
+  "highway": "pedestrian",
+  "lit": "yes",
+  "name": "Jantarowa",
+  "name:etymology:wikidata": "Q25381",
+  "surface": "paving_stones"
+ },
  "way/239280436": {
   "addr:city": "Gdańsk",
   "addr:housenumber": "3B",
@@ -1462,6 +1534,15 @@
   "wikidata": "Q11747294",
   "wikimedia_commons": "File:Gdańsk._Bazylika_Św._Mikołaja_-_panoramio.jpg",
   "wikipedia": "pl:Bazylika św. Mikołaja w Gdańsku"
+ },
+ "way/244797014": {
+  "addr:city": "Gdańsk",
+  "addr:housenumber": "19",
+  "addr:postcode": "80-257",
+  "addr:street": "Juliusza Słowackiego",
+  "building": "yes",
+  "building:levels": "4",
+  "source:addr": "Urząd Miasta Gdańsk"
  },
  "way/245078323": {
   "highway": "unclassified",
@@ -1686,6 +1767,17 @@
   "sidewalk:right": "separate",
   "source:maxspeed": "PL:urban",
   "surface": "asphalt"
+ },
+ "way/306160188": {
+  "addr:city": "Gdańsk",
+  "addr:country": "PL",
+  "addr:housenumber": "39",
+  "addr:postcode": "80-330",
+  "addr:street": "Kwietna",
+  "building": "yes",
+  "building:levels": "1",
+  "source": "www.geoportal.gov.pl",
+  "source:addr": "Urząd Miasta Gdańsk"
  },
  "way/342370343": {
   "addr:city": "Gdańsk",
@@ -2310,6 +2402,19 @@
   "check_date": "2024-11-22",
   "source:building": "EGiB"
  },
+ "way/93258105": {
+  "addr:city": "Gdańsk",
+  "addr:housenumber": "16",
+  "addr:postcode": "80-239",
+  "addr:street": "Księdza Leona Miszewskiego",
+  "building": "apartments",
+  "building:levels": "5",
+  "loc_name": "Dom Książki",
+  "roof:levels": "0",
+  "source:addr": "Urząd Miasta Gdańsk",
+  "source:building": "BDOT",
+  "source:geometry": "EGiB"
+ },
  "way/93283980": {
   "addr:city": "Gdańsk",
   "addr:country": "PL",
@@ -2668,6 +2773,20 @@
   "tourism": "hotel",
   "website": "https://www.hilton.com/en/hotels/gdnhxhx-hampton-gdansk-old-town/",
   "wheelchair": "yes"
+ },
+ "way/970616964": {
+  "addr:city": "Gdańsk",
+  "addr:housenumber": "5",
+  "addr:postcode": "80-863",
+  "addr:street": "Księdza Jerzego Popiełuszki",
+  "check_date": "2025-11-13",
+  "contact:facebook": "https://www.facebook.com/100cznia/",
+  "landuse": "retail",
+  "name": "100cznia",
+  "opening_hours": "Tu-Th 13:00-24:00; Fr 13:00-02:00; Sa 12:00-02:00; Su 12:00-24:00",
+  "phone": "+48 508 796 745",
+  "tourism": "attraction",
+  "website": "https://100cznia.pl/"
  },
  "way/97335909": {
   "addr:city": "Gdańsk",
