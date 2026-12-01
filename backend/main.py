@@ -21,7 +21,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from backend import commands, geo, planner, scoring
+from backend import commands, geo, planner, scoring, transit
 
 load_dotenv()
 ROOT = Path(__file__).resolve().parent.parent
@@ -83,7 +83,19 @@ def _refresh_loop() -> None:
     while True:
         if _snapshot_is_stale():
             refresh_now()
+        _preload_transit()
         time.sleep(600)
+
+
+def _preload_transit() -> None:
+    """Rozkład ZTM: pobranie raz na dobę + wczytanie dziś i jutro w tle (planer działa też bez niego)."""
+    try:
+        if transit.ensure_zip():
+            today = datetime.now(transit.TZ).date()
+            for d in (today, today + timedelta(days=1)):
+                transit.get_day(d.isoformat())
+    except Exception as ex:
+        print(f"[gtfs] {ex}")
 
 
 _load_snapshot()
@@ -93,6 +105,8 @@ _load_snapshot()
 def _start_refresher() -> None:
     if REFRESH_HOURS > 0:
         threading.Thread(target=_refresh_loop, name="refresh", daemon=True).start()
+    elif transit.GTFS_ZIP.exists():  # tryb offline: korzystamy z rozkładu, który już jest na dysku
+        threading.Thread(target=_preload_transit, name="gtfs", daemon=True).start()
 
 # ---------- sesje (lokalnie, w pamięci + plik; dane osobowe minimalne i opcjonalne) ----------
 _lock = threading.Lock()
@@ -169,6 +183,7 @@ def meta():
         "generated_at": _snapshot.get("generated_at"),
         "refreshing": REFRESH["running"],
         "refresh_every_hours": REFRESH_HOURS,
+        "transit": transit.status(),
         "events": len(EVENTS),
         "sources": sources,
         "districts": DISTRICTS,
@@ -474,6 +489,32 @@ def modify_plan(sid: str, body: ModifyIn):
 @app.get("/api/events/{eid}")
 def event(eid: str):
     return _event(eid)
+
+
+@app.get("/api/travel_time")
+def travel_time(from_lat: float, from_lon: float, to_lat: float, to_lon: float,
+                arrive_by: Optional[str] = None, depart_at: Optional[str] = None,
+                no_transfers: bool = False, slow: bool = False):
+    """travel_time – połączenie z rozkładu ZTM (GTFS) albo szacunek z odległości, gdy rozkładu brak.
+
+    Podaj arrive_by (ISO, „na którą”) albo depart_at (ISO, „wychodzę o”). Narzędzie także dla agenta głosowego.
+    """
+    now = datetime.now(transit.TZ)
+    arr = datetime.fromisoformat(arrive_by) if arrive_by else None
+    dep = datetime.fromisoformat(depart_at) if depart_at else (arr - timedelta(hours=2) if arr else now)
+    if dep.tzinfo is None:
+        dep = dep.replace(tzinfo=transit.TZ)
+    if arr is not None and arr.tzinfo is None:
+        arr = arr.replace(tzinfo=transit.TZ)
+    a = {"lat": from_lat, "lon": from_lon}
+    b = {"lat": to_lat, "lon": to_lon}
+    leg = planner._leg(a, b, depart_after=dep, arrive_by=arr,
+                       profile={"needs": {"no_transfers": no_transfers}}, slow=slow)
+    if leg["transit_status"] == "loading":  # zapytanie z zewnątrz może chwilę poczekać na rozkład
+        transit.get_day(dep.date().isoformat(), wait=True)
+        leg = planner._leg(a, b, depart_after=dep, arrive_by=arr,
+                           profile={"needs": {"no_transfers": no_transfers}}, slow=slow)
+    return leg
 
 
 @app.get("/api/geocode")
