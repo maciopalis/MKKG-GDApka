@@ -1,17 +1,16 @@
 # GDApka – Gdańsk na dziś
 
-**„Tinder dla wolnego czasu”**: krótka ankieta → przesuwasz karty z prawdziwymi wydarzeniami w Gdańsku → z polubionych powstaje lista, mapa, a docelowo plan dnia.
+**„Tinder dla wolnego czasu”**: krótka ankieta → przesuwasz karty z prawdziwymi wydarzeniami w Gdańsku → przeglądasz wydarzenia na mapie i układasz plan dnia z polubionych.
 
 ## a) Jak uruchomić
 
-Wymagany Python 3.11+ (Node nie jest potrzebny).
+Wymagany Python 3.11+.
 
 ```powershell
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-copy .env.example .env          # klucze opcjonalne na start
-uvicorn backend.main:app --reload
+if (-not (Test-Path .\.venv\Scripts\python.exe)) { py -3 -m venv .venv }
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --reload
 ```
 
 Linux / macOS:
