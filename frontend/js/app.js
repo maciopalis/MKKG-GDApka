@@ -1330,7 +1330,7 @@ async function renderPlan(given = null, feedback = "") {
       const home = it.home ? ` <span class="home-by">· ${t("homeBy")} ${hm(it.arrive)}</span>` : "";
       return `<li class="tl travel"><time>${hm(it.depart)}</time><div>${leave}${home}<br>
         <span aria-hidden="true">${icon}</span> ${it.home ? t("travelHome") : t("travelTo")} <b>${esc(it.to || "—")}</b><br>
-        ${it.transit ? transitLegs(it) : `<span class="est">${how} (${estLabel(it)})${it.unknown ? " – " + t("unknownTravel") : ""}</span>`}</div></li>`;
+        ${it.transit ? transitLegs(it) : `<span class="est">${how} (${estLabel(it)})${it.unknown ? " – " + t("unknownTravel") : ""}</span>${mapLink(it)}`}</div></li>`;
     }
     if (it.type === "break") {
       return `<li class="tl brk"><time>${hm(it.start)}</time><div>${it.meal ? "🍽 " + t("meal") : "☕ " + t("breakT")} · ${it.minutes} ${t("minutes")}</div></li>`;
@@ -1489,6 +1489,11 @@ async function renderWeekStrip(p) {
     state.planDate = b.dataset.date;
     renderPlan().catch(onError);
   }));
+}
+
+// #41: gdy w rozkładzie nie ma połączenia – link do trasy w mapach (otwiera się w nowej karcie)
+function mapLink(it) {
+  return it.map_url ? ` <a class="map-route" href="${esc(it.map_url)}" target="_blank" rel="noopener">${t("mapRoute")} ↗</a>` : "";
 }
 
 function estLabel(it) {

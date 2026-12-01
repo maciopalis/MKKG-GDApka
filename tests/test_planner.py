@@ -139,3 +139,21 @@ def test_indoor_event_needs_no_plan_b(no_transit):
     e["indoor"] = True
     item = plan_events(planner.build_plan([e], profile(), {}, rain_mode=True))[0]
     assert item["needs_plan_b"] is False and item["plan_b"] == []
+
+
+def test_no_timetable_connection_gives_map_link(no_transit):
+    """#41: gdy rozkład nie ma połączenia, obok szacunku jest link do trasy (start → cel)."""
+    far = dict(ev("far", "18:00"), lat=54.3313, lon=18.6253)  # Orunia – za daleko na spacer z Wrzeszcza
+    p = planner.build_plan([far], profile(), {})
+    to_event = p["items"][0]
+    assert to_event["type"] == "travel" and to_event["mode"] != "pieszo"
+    assert to_event["transit_status"] == "no_connection" and to_event["estimated"] is True
+    url = to_event["map_url"]
+    assert url.startswith("https://www.google.com/maps/dir/?api=1")
+    assert "origin=54.38040,18.60600" in url and "destination=54.33130,18.62530" in url
+    assert "travelmode=transit" in url
+
+
+def test_walking_leg_has_no_map_link(no_transit):
+    p = planner.build_plan([ev("a", "18:00")], profile(), {})
+    assert p["items"][0]["mode"] == "pieszo" and "map_url" not in p["items"][0]
