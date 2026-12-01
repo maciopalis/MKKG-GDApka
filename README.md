@@ -1,4 +1,4 @@
-# MKKG – Gdańsk na dziś
+# GDApka – Gdańsk na dziś
 
 **„Tinder dla wolnego czasu”**: krótka ankieta → przesuwasz karty z prawdziwymi wydarzeniami w Gdańsku → z polubionych powstaje lista, mapa, a docelowo plan dnia.
 
