@@ -1,6 +1,9 @@
 // Teksty interfejsu w PL / UA / EN. Treść wydarzeń pozostaje w języku źródła.
 export const STR = {
   pl: {
+    heroTitle: "Masz wolną chwilę?", heroLead: "Dziś w Gdańsku: {n} z prawdziwych źródeł. Które wybierzesz?",
+    heroLead0: "Koncerty, wystawy, spacery nad Motławą. Co wybierzesz dziś?", heroCta: "Sprawdź, co się dzieje",
+    scrollDown: "Przewiń w dół", photos: "Zdjęcia", chooseTitle: "Jak chcesz szukać?", evForms: ["wydarzenie", "wydarzenia", "wydarzeń"],
     unpick: "Usuń", tabProfile: "Profil", profileTitle: "Twój profil", profileStep: "Twój profil · krok {n} z 5", profileEdit: "Edycja profilu",
     profileLocal: "Wiek i płeć zostają tylko na tym urządzeniu.", edit: "Edytuj", save: "Zapisz", skip: "Pomiń – pokaż propozycje od razu",
     pWhen: "Kiedy", pStart: "Skąd ruszasz", pInterests: "Co lubisz", pBudget: "Budżet i zniżki", pNeeds: "Potrzeby", pAbout: "O Tobie",
@@ -53,6 +56,9 @@ export const STR = {
     planNote: "Dojazd i czas trwania to szacunki – godziny wydarzeń pochodzą ze źródeł.", unknownTravel: "brak współrzędnych – przyjęto 30 min",
   },
   uk: {
+    heroTitle: "Маєте вільну хвилинку?", heroLead: "Сьогодні в Гданську: {n} з реальних джерел. Що оберете?",
+    heroLead0: "Концерти, виставки, прогулянки над Мотлавою. Що оберете сьогодні?", heroCta: "Подивитися, що відбувається",
+    scrollDown: "Прокрутити вниз", photos: "Фото", chooseTitle: "Як шукатимете?", evForms: ["подія", "події", "подій"],
     unpick: "Прибрати", tabProfile: "Профіль", profileTitle: "Ваш профіль", profileStep: "Ваш профіль · крок {n} з 5", profileEdit: "Редагування профілю",
     profileLocal: "Вік і стать залишаються лише на цьому пристрої.", edit: "Змінити", save: "Зберегти", skip: "Пропустити – показати пропозиції",
     pWhen: "Коли", pStart: "Звідки", pInterests: "Що вам подобається", pBudget: "Бюджет і знижки", pNeeds: "Потреби", pAbout: "Про вас",
@@ -105,6 +111,9 @@ export const STR = {
     planNote: "Дорога і тривалість – орієнтовні; години подій – з джерел.", unknownTravel: "немає координат – прийнято 30 хв",
   },
   en: {
+    heroTitle: "Got a free moment?", heroLead: "Today in Gdańsk: {n} from real sources. Which one is yours?",
+    heroLead0: "Concerts, exhibitions, walks along the Motława. What will you pick today?", heroCta: "See what's on",
+    scrollDown: "Scroll down", photos: "Photos", chooseTitle: "How do you want to look?", evForms: ["event", "events", "events"],
     unpick: "Remove", tabProfile: "Profile", profileTitle: "Your profile", profileStep: "Your profile · step {n} of 5", profileEdit: "Edit profile",
     profileLocal: "Age and gender stay on this device only.", edit: "Edit", save: "Save", skip: "Skip – show suggestions now",
     pWhen: "When", pStart: "Starting from", pInterests: "What you like", pBudget: "Budget & discounts", pNeeds: "Needs", pAbout: "About you",
@@ -164,4 +173,12 @@ export function getLang() { return lang; }
 export function t(key) { return (STR[lang] && STR[lang][key]) ?? STR.pl[key] ?? key; }
 export function applyStatic(root = document) {
   root.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  root.querySelectorAll("[data-i18n-label]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.i18nLabel)); });
+}
+
+export function plural(n, forms) {
+  if (lang === "en") return n === 1 ? forms[0] : forms[1];
+  const d = n % 10, dd = n % 100;
+  if (n === 1 || (lang === "uk" && d === 1 && dd !== 11)) return forms[0];
+  return d >= 2 && d <= 4 && !(dd >= 12 && dd <= 14) ? forms[1] : forms[2];
 }

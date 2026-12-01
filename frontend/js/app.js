@@ -1,4 +1,4 @@
-import { t, setLang, getLang, applyStatic } from "./i18n.js";
+import { t, setLang, getLang, applyStatic, plural } from "./i18n.js";
 
 // ---------- stan (profil zostaje lokalnie w przeglądarce) ----------
 const LS = "gnd_state_v1";
@@ -559,7 +559,7 @@ function drawPlanMap(p) {
       .bindPopup(`<b>${n}. ${esc(e.title)}</b><br>${hm(it.start)}–${hm(it.end)}`).addTo(planMap);
   });
   if (s.lat && pts.length > 1) pts.push([s.lat, s.lon]);
-  if (pts.length > 1) L.polyline(pts, { color: "#a3122a", weight: 4, dashArray: "6 8" }).addTo(planMap);
+  if (pts.length > 1) L.polyline(pts, { color: "#12508a", weight: 4, dashArray: "6 8" }).addTo(planMap);
   setTimeout(() => { planMap.invalidateSize(); if (pts.length) planMap.fitBounds(pts, { padding: [30, 30], maxZoom: 15 }); }, 50);
 }
 
@@ -567,6 +567,10 @@ function drawPlanMap(p) {
 const fill = (key, n) => t(key).replace("{n}", n);
 
 async function renderWelcome() {
+  // Tytuł słowo po słowie (animacja w CSS), data dnia i liczba prawdziwych wydarzeń na dziś.
+  $("#hero-title").innerHTML = t("heroTitle").split(" ").map((w, i) => `<span style="--i:${i}">${esc(w)}</span>`).join(" ");
+  const loc = { pl: "pl-PL", uk: "uk-UA", en: "en-GB" }[getLang()];
+  $("#hero-date").textContent = `Gdańsk · ${new Date().toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long" })}`;
   const planLink = $("#w-plan");
   planLink.hidden = true;
   if (state.sid) {
@@ -577,8 +581,9 @@ async function renderWelcome() {
   }
   try {
     if (state.todayCount == null) state.todayCount = (await api("/api/events?days=1")).count;
-    $("#today-count").textContent = state.todayCount ? fill("todayCount", state.todayCount) : "";
-  } catch { $("#today-count").textContent = ""; }
+  } catch { state.todayCount = 0; }
+  const n = state.todayCount;
+  $("#hero-lead").textContent = n ? fill("heroLead", `${n} ${plural(n, t("evForms"))}`) : t("heroLead0");
 }
 
 // ---------- mapa „Odkrywaj” (wszystkie wydarzenia z pinezkami) ----------
@@ -802,6 +807,15 @@ async function init() {
   });
   document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => show(b.dataset.view)));
   $("#go-home").addEventListener("click", () => show("welcome"));
+  const toChoose = () => $("#welcome-choose").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  $("#hero-go").addEventListener("click", toChoose);
+  $("#scroll-cue").addEventListener("click", toChoose);
+  addEventListener("scroll", () => document.body.classList.toggle("scrolled", scrollY > 40), { passive: true });
+  // Opcje wjeżdżają, gdy użytkownik przewinie do nich.
+  const choose = $("#welcome-choose");
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) choose.classList.add("in"); }), { threshold: 0.25 }).observe(choose);
+  } else choose.classList.add("in");
   $("#w-swipe").addEventListener("click", () => show(state.sid ? "swipe" : "survey"));
   $("#w-map").addEventListener("click", () => show("explore"));
   $("#w-plan").addEventListener("click", () => show("liked"));

@@ -71,6 +71,10 @@ Planowane: plan B na deszcz (Open-Meteo), plan tygodniowy, informacje o barierac
 | [gdansk.pl – Wydarzenia](https://www.gdansk.pl/wydarzenia) | HTML listy + strony szczegółów | API portalu wymaga tokena z przeglądarki, więc go nie używamy |
 | [OpenStreetMap / Nominatim](https://nominatim.org/) | geokodowanie adresów i dzielnic | 1 zapytanie/s, cache w `data/geocache.json` |
 
+Zdjęcia na ekranie powitalnym (`frontend/img/`, z Wikimedia Commons, bez zmian poza skalowaniem):
+[Diego Delso – Długie Pobrzeże (DD 06)](https://commons.wikimedia.org/wiki/File:Calle_Dlugie_Pobrzeze,_Gdansk,_Polonia,_2013-05-20,_DD_06.jpg) i [(DD 08)](https://commons.wikimedia.org/wiki/File:Calle_Dlugie_Pobrzeze,_Gdansk,_Polonia,_2013-05-20,_DD_08.jpg), licencja [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0);
+[Miha Peče – Długie Pobrzeże Street in Gdańsk](https://commons.wikimedia.org/wiki/File:D%C5%82ugie_Pobrze%C5%BCe_Street_in_Gda%C5%84sk.jpg), licencja [CC BY 4.0](https://creativecommons.org/licenses/by/4.0).
+
 Zasady: każde wydarzenie ma `source_url`. Pól, których źródło nie podaje (cena, zniżka, godzina, dostępność), **nie uzupełniamy**, tylko pokazujemy „brak danych”. Czas dojazdu to szacunek z odległości, oznaczony w aplikacji jako „szacunkowo”.
 
 ## Struktura
