@@ -77,10 +77,15 @@ function timePicker(id, val, label) {
   const mins = Array.from({ length: Math.ceil(60 / MINUTE_STEP) }, (_, i) => pad(i * MINUTE_STEP));
   if (mm && !mins.includes(mm)) { mins.push(mm); mins.sort(); }
   const filled = Boolean(hh && mm);
-  const col = (part, head, list, cur) => `<div class="tp-col" data-part="${part}">
-    <div class="tp-head">${head}</div>
-    <div class="tp-list">${list.map((x) => `<button type="button" class="tp-opt" data-v="${x}" aria-selected="${cur === x ? "true" : "false"}">${x}</button>`).join("")}</div>
-  </div>`;
+  const col = (part, head, list, cur) => {
+    const btns = [0, 1, 2].map((copy) =>
+      list.map((x) => `<button type="button" class="tp-opt" data-v="${x}" data-copy="${copy}" aria-selected="${cur === x ? "true" : "false"}"${copy !== 1 ? ' tabindex="-1" aria-hidden="true"' : ""}>${x}</button>`).join("")
+    ).join("");
+    return `<div class="tp-col" data-part="${part}">
+      <div class="tp-head">${head}</div>
+      <div class="tp-list" data-len="${list.length}">${btns}</div>
+    </div>`;
+  };
   return `<div class="field"><span>${esc(label)}</span>
     <div class="time-pick" id="${id}" data-h="${esc(hh)}" data-m="${esc(mm)}">
       <button type="button" class="tp-btn" aria-expanded="false" data-filled="${filled ? "true" : "false"}">
@@ -283,6 +288,18 @@ function bindStep() {
   [tf, tt].forEach((box) => {
     if (!box) return;
     const btn = box.querySelector(".tp-btn"), pop = box.querySelector(".tp-pop"), valEl = box.querySelector(".tp-val");
+    const wrapList = (list) => {
+      const step = list._step;
+      if (!step || list.scrollHeight - list.clientHeight <= step * 1.5) return;
+      if (list.scrollTop < step * 0.5) {
+        list.scrollTop += step * Math.ceil((step * 0.5 - list.scrollTop) / step);
+      } else if (list.scrollTop > step * 1.5) {
+        list.scrollTop -= step * Math.ceil((list.scrollTop - step * 1.5) / step);
+      }
+    };
+    box.querySelectorAll(".tp-list").forEach((list) => {
+      list.addEventListener("scroll", () => wrapList(list), { passive: true });
+    });
     const paint = () => {
       const h = box.dataset.h, m = box.dataset.m, ok = Boolean(h && m);
       valEl.textContent = ok ? `${h}:${m}` : "-- : --";
@@ -299,8 +316,15 @@ function bindStep() {
       btn.setAttribute("aria-expanded", String(opening));
       if (opening) {
         box.querySelectorAll(".tp-list").forEach((list) => {
-          const sel = list.querySelector('[aria-selected="true"]');
-          if (sel) list.scrollTop = sel.offsetTop - list.clientHeight / 2 + sel.clientHeight / 2;
+          const len = Number(list.dataset.len);
+          if (len && list.children[len]) {
+            list._step = list.children[len].offsetTop - list.children[0].offsetTop;
+          }
+          const sel = list.querySelector('[data-copy="1"][aria-selected="true"]') || list.children[len];
+          if (sel) {
+            list.scrollTop = sel.offsetTop - list.clientHeight / 2 + sel.clientHeight / 2;
+            wrapList(list);
+          }
         });
       }
     });

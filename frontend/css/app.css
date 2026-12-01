@@ -109,8 +109,11 @@ main { max-width: 640px; margin: 0 auto; padding: 16px; }
 .tp-list {
   position: relative; height: 220px; overflow-y: auto; overscroll-behavior: contain;
   padding: 6px; display: flex; flex-direction: column; gap: 4px;
-  scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
 }
+.tp-list::-webkit-scrollbar { display: none; }
 .tp-opt {
   border: 0; border-radius: 10px; background: transparent; color: var(--ink);
   padding: 8px 0; min-height: 38px; cursor: pointer;
