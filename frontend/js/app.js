@@ -133,11 +133,22 @@ const STEPS = [
 ];
 
 function renderSurvey() {
+  const editing = !!state.editing;
+  $("#survey-title").textContent = editing ? t("profileEdit") : t("profileStep").replace("{n}", state.step + 1);
   $("#survey-step").innerHTML = STEPS[state.step]();
   $("#progress-bar").style.width = `${((state.step + 1) / STEPS.length) * 100}%`;
-  $("#btn-back").style.visibility = state.step === 0 ? "hidden" : "visible";
-  $("#btn-next").textContent = state.step === STEPS.length - 1 ? t("show") : t("next");
+  $("#btn-back").style.visibility = state.step === 0 || editing ? "hidden" : "visible";
+  $("#btn-next").textContent = editing ? t("save") : state.step === STEPS.length - 1 ? t("show") : t("next");
+  $("#btn-skip").hidden = editing || !!state.sid;
   bindStep();
+}
+
+// Edycja jednej sekcji profilu (z zakładki Profil): jeden krok ankiety + „Zapisz”.
+function editProfile(step) {
+  show("survey");
+  state.editing = true;
+  state.step = step;
+  renderSurvey();
 }
 
 function bindStep() {
@@ -658,8 +669,74 @@ function openDetail(id) {
   });
 }
 
+// ---------- profil ----------
+function profileRows() {
+  const p = state.profile, w = p.when, n = p.needs;
+  const slot = { now: "slotNow", afternoon: "slotAfternoon", evening: "slotEvening", all: "slotAll" }[w.slot];
+  const when = `${t(w.day === "tomorrow" ? "tomorrow" : "today")}, ${slot ? t(slot) : `${esc(w.from || "")}–${esc(w.to || "")}`}`;
+  const tags = (arr) => arr.length ? `<span class="tags">${arr.map((x) => `<span>${esc(x)}</span>`).join("")}</span>` : null;
+  const needs = [n.mobility === "cane" && t("cane"), n.mobility === "wheelchair" && t("wheelchair"), n.no_transfers && t("noTransfers"), n.kids && t("kids"), n.senior && t("seniorNeed")].filter(Boolean);
+  const budget = p.budget == null ? t("noLimit") : p.budget === 0 ? "0 zł" : `${t("upTo")} ${p.budget} zł`;
+  const gender = { f: "genderF", m: "genderM", o: "genderO" }[p.gender];
+  const about = [p.age ? t("ageYears").replace("{n}", p.age) : null, gender ? t(gender) : null].filter(Boolean);
+  return [
+    ["🕒", "pWhen", 0, when],
+    ["📍", "pStart", 1, p.start.name ? esc(p.start.name) : `<span class="nodata">${t("notGiven")}</span>`],
+    ["❤️", "pInterests", 2, tags(p.interests.map((k) => t("int_" + k))) || t("anything")],
+    ["💰", "pBudget", 3, `${budget}${p.discounts.length ? tags(p.discounts.map((k) => t(k))) : ""}`],
+    ["♿", "pNeeds", 4, tags(needs) || t("none")],
+    ["👤", "pAbout", 4, about.length ? esc(about.join(" · ")) : `<span class="nodata">${t("notGiven")}</span>`],
+  ];
+}
+
+async function renderProfile() {
+  const body = $("#profile-body");
+  if (!state.sid) {
+    body.innerHTML = `<div class="empty"><div class="avatar" aria-hidden="true">🙂</div><p>${t("noProfile")}</p>
+      <button type="button" class="btn primary" id="p-create">${t("createProfile")}</button></div>`;
+    $("#p-create").addEventListener("click", () => show("survey"));
+    return;
+  }
+  const r = await api(`/api/session/${state.sid}/liked`);
+  $("#liked-count").textContent = r.events.length;
+  body.innerHTML = `
+    <div class="profile-card">
+      <div class="avatar" aria-hidden="true">🙂</div>
+      <div><h1>${t("profileTitle")}</h1><p class="hint">${t("profileLocal")}</p></div>
+    </div>
+    <ul class="prof-rows">
+      ${profileRows().map(([ico, key, step, val]) => `<li>
+        <span class="ico" aria-hidden="true">${ico}</span>
+        <div><b>${t(key)}</b><div class="val">${val}</div></div>
+        <button type="button" class="btn ghost small" data-step="${step}" aria-label="${t("edit")}: ${t(key)}">${t("edit")}</button>
+      </li>`).join("")}
+    </ul>
+    <h2 class="sec">♥ ${t("myPicks")} <span class="count">${r.events.length}</span></h2>
+    ${r.events.length ? `<ul class="picks">${r.events.map((e) => `<li>
+        <div><b>${esc(e.title)}</b><div class="est">${fmtWhen(e)}${e.venue_name ? " · " + esc(e.venue_name) : ""}</div>
+          <a href="${esc(e.source_url)}" target="_blank" rel="noopener">${t("openSource")}</a></div>
+        <button type="button" class="btn ghost small" data-unlike="${esc(e.id)}">${t("unpick")}</button>
+      </li>`).join("")}</ul>
+      <button type="button" class="btn primary wide" id="p-plan">🗓 ${t("goPlan")}</button>`
+    : `<p class="empty">${t("noPicks")}</p>`}
+    <button type="button" class="linkish danger" id="p-reset">${t("startOver")}</button>`;
+  body.querySelectorAll("[data-step]").forEach((b) => b.addEventListener("click", () => editProfile(Number(b.dataset.step))));
+  body.querySelectorAll("[data-unlike]").forEach((b) => b.addEventListener("click", async () => {
+    b.disabled = true;
+    await api(`/api/session/${state.sid}/swipe`, { method: "POST", body: { event_id: b.dataset.unlike, liked: false } }).catch(onError);
+    renderProfile().catch(onError);
+  }));
+  const plan = $("#p-plan");
+  if (plan) plan.addEventListener("click", () => show("plan"));
+  $("#p-reset").addEventListener("click", async () => {
+    if (!confirm(t("startOverConfirm"))) return;
+    await api(`/api/session/${state.sid}/reset_swipes`, { method: "POST" }).catch(onError);
+    renderProfile().catch(onError);
+  });
+}
+
 // ---------- nawigacja ----------
-const VIEWS = ["welcome", "survey", "swipe", "explore", "liked", "plan"];
+const VIEWS = ["welcome", "survey", "swipe", "explore", "liked", "plan", "profile"];
 function show(view) {
   VIEWS.forEach((v) => { $(`#view-${v}`).hidden = v !== view; });
   $("#tabbar").hidden = view === "welcome" || (!state.sid && (view === "survey" || view === "explore"));
@@ -667,7 +744,8 @@ function show(view) {
   document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
   if (view === "welcome") renderWelcome();
   if (view === "explore") renderExplore().catch(onError);
-  if (view === "survey") { state.step = 0; renderSurvey(); }
+  if (view === "survey") { state.step = 0; state.editing = false; renderSurvey(); }
+  if (view === "profile") renderProfile().catch(onError);
   if (view === "swipe") loadCards().catch(onError);
   if (view === "liked") renderLiked().catch(onError);
   if (view === "plan") renderPlan().catch(onError);
@@ -698,6 +776,13 @@ async function init() {
 
   const next = $("#btn-next");
   next.addEventListener("click", async () => {
+    if (state.editing) {
+      next.disabled = true;
+      try { await saveSession(); state.editing = false; show("profile"); }
+      catch (error) { onError(error); }
+      finally { next.disabled = false; }
+      return;
+    }
     if (state.step < STEPS.length - 1) { state.step++; renderSurvey(); }
     else {
       next.disabled = true;
@@ -706,6 +791,7 @@ async function init() {
       finally { next.disabled = false; }
     }
   });
+  $("#btn-skip").addEventListener("click", () => finishSurvey().catch(onError));
   $("#btn-back").addEventListener("click", () => { if (state.step > 0) { state.step--; renderSurvey(); } });
   $("#btn-yes").addEventListener("click", () => decide(true));
   $("#btn-no").addEventListener("click", () => decide(false));
@@ -743,6 +829,7 @@ async function init() {
     const visible = VIEWS.find((v) => !$(`#view-${v}`).hidden);
     if (visible === "welcome") renderWelcome();
     else if (visible === "explore") { $("#explore-detail").hidden = true; renderExplore().catch(onError); }
+    else if (visible === "profile") renderProfile().catch(onError);
     else if (visible === "survey") renderSurvey(); else if (visible === "swipe") renderDeck();
     else if (visible === "plan") renderPlan().catch(onError); else renderLiked();
   });

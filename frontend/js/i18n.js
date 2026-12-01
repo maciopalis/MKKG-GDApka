@@ -1,6 +1,12 @@
 // Teksty interfejsu w PL / UA / EN. Treść wydarzeń pozostaje w języku źródła.
 export const STR = {
   pl: {
+    unpick: "Usuń", tabProfile: "Profil", profileTitle: "Twój profil", profileStep: "Twój profil · krok {n} z 5", profileEdit: "Edycja profilu",
+    profileLocal: "Wiek i płeć zostają tylko na tym urządzeniu.", edit: "Edytuj", save: "Zapisz", skip: "Pomiń – pokaż propozycje od razu",
+    pWhen: "Kiedy", pStart: "Skąd ruszasz", pInterests: "Co lubisz", pBudget: "Budżet i zniżki", pNeeds: "Potrzeby", pAbout: "O Tobie",
+    anything: "wszystko po trochu", none: "brak", notGiven: "nie podano", noProfile: "Nie masz jeszcze profilu.", createProfile: "Utwórz profil",
+    myPicks: "Twoje wybrane", noPicks: "Jeszcze nic. Przesuń kartę w prawo albo dotknij pinezki na mapie.", goPlan: "Ułóż plan z wybranych",
+    startOver: "Zacznij od nowa", startOverConfirm: "Wyczyścić wybrane i obejrzane karty? Profil zostanie.", ageYears: "{n} lat",
     welcomeTitle: "Masz trochę wolnego czasu?", welcomeLead: "Pokażemy, co ciekawego dzieje się dziś w Gdańsku.",
     welcomeSwipe: "Przeglądaj propozycje", welcomeSwipeSub: "Karta po karcie – wybierasz „Chcę” albo „Nie”",
     welcomeMap: "Odkrywaj na mapie", welcomeMapSub: "Zobacz, co dzieje się w okolicy",
@@ -47,6 +53,12 @@ export const STR = {
     planNote: "Dojazd i czas trwania to szacunki – godziny wydarzeń pochodzą ze źródeł.", unknownTravel: "brak współrzędnych – przyjęto 30 min",
   },
   uk: {
+    unpick: "Прибрати", tabProfile: "Профіль", profileTitle: "Ваш профіль", profileStep: "Ваш профіль · крок {n} з 5", profileEdit: "Редагування профілю",
+    profileLocal: "Вік і стать залишаються лише на цьому пристрої.", edit: "Змінити", save: "Зберегти", skip: "Пропустити – показати пропозиції",
+    pWhen: "Коли", pStart: "Звідки", pInterests: "Що вам подобається", pBudget: "Бюджет і знижки", pNeeds: "Потреби", pAbout: "Про вас",
+    anything: "усього потроху", none: "немає", notGiven: "не вказано", noProfile: "У вас ще немає профілю.", createProfile: "Створити профіль",
+    myPicks: "Ваше обране", noPicks: "Поки нічого. Посуньте картку вправо або торкніться позначки на мапі.", goPlan: "Скласти план з обраного",
+    startOver: "Почати знову", startOverConfirm: "Очистити обране та переглянуті картки? Профіль залишиться.", ageYears: "{n} р.",
     welcomeTitle: "Маєте трохи вільного часу?", welcomeLead: "Покажемо, що цікавого відбувається сьогодні в Гданську.",
     welcomeSwipe: "Переглядати пропозиції", welcomeSwipeSub: "Картка за карткою – обирайте «Хочу» або «Ні»",
     welcomeMap: "Досліджувати на мапі", welcomeMapSub: "Подивіться, що відбувається поруч",
@@ -93,6 +105,12 @@ export const STR = {
     planNote: "Дорога і тривалість – орієнтовні; години подій – з джерел.", unknownTravel: "немає координат – прийнято 30 хв",
   },
   en: {
+    unpick: "Remove", tabProfile: "Profile", profileTitle: "Your profile", profileStep: "Your profile · step {n} of 5", profileEdit: "Edit profile",
+    profileLocal: "Age and gender stay on this device only.", edit: "Edit", save: "Save", skip: "Skip – show suggestions now",
+    pWhen: "When", pStart: "Starting from", pInterests: "What you like", pBudget: "Budget & discounts", pNeeds: "Needs", pAbout: "About you",
+    anything: "a bit of everything", none: "none", notGiven: "not given", noProfile: "You don't have a profile yet.", createProfile: "Create profile",
+    myPicks: "Your picks", noPicks: "Nothing yet. Swipe a card right or tap a pin on the map.", goPlan: "Make a plan from your picks",
+    startOver: "Start over", startOverConfirm: "Clear your picks and seen cards? Your profile stays.", ageYears: "{n} y/o",
     welcomeTitle: "Got some free time?", welcomeLead: "We'll show you what's on in Gdańsk today.",
     welcomeSwipe: "Browse suggestions", welcomeSwipeSub: "Card by card – choose “I want it” or “No”",
     welcomeMap: "Explore the map", welcomeMapSub: "See what's happening around you",

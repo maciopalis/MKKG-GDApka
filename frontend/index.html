@@ -143,12 +143,19 @@
 
     <!-- ANKIETA -->
     <section id="view-survey" class="view" hidden>
+      <div class="survey-head"><span class="avatar small" aria-hidden="true">🙂</span><span id="survey-title"></span></div>
       <div class="progress" aria-hidden="true"><div id="progress-bar"></div></div>
       <div id="survey-step"></div>
       <div class="survey-nav">
         <button id="btn-back" type="button" class="btn ghost" data-i18n="back">Wstecz</button>
         <button id="btn-next" type="button" class="btn primary" data-i18n="next">Dalej</button>
       </div>
+      <button type="button" class="linkish skip" id="btn-skip" data-i18n="skip">Pomiń – pokaż propozycje od razu</button>
+    </section>
+
+    <!-- PROFIL -->
+    <section id="view-profile" class="view" hidden>
+      <div id="profile-body"></div>
     </section>
 
     <!-- SWIPE -->
@@ -185,7 +192,7 @@
     <button type="button" data-view="explore" class="tab"><span aria-hidden="true">🗺</span><span data-i18n="tabMap">Mapa</span></button>
     <button type="button" data-view="liked" class="tab"><span aria-hidden="true">♥</span><span data-i18n="tabLiked">Wybrane</span> <b id="liked-count">0</b></button>
     <button type="button" data-view="plan" class="tab"><span aria-hidden="true">🗓</span><span data-i18n="tabPlan">Plan</span></button>
-    <button type="button" data-view="survey" class="tab"><span aria-hidden="true">⚙</span><span data-i18n="tabPrefs">Ustawienia</span></button>
+    <button type="button" data-view="profile" class="tab"><span aria-hidden="true">👤</span><span data-i18n="tabProfile">Profil</span></button>
   </nav>
 
   <footer class="foot" id="foot"></footer>
