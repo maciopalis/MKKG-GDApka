@@ -546,3 +546,13 @@ body.big .card .info h3 { font-size: 1.3em; }
 .desc.full { white-space: pre-line; }
 .sheet-actions { display: flex; gap: 12px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--card); flex: none; }
 @media (prefers-reduced-motion: reduce) { .sheet-panel, .sheet.closing .sheet-panel, .more-btn span { animation: none; } }
+
+/* ---------- dostępność z OSM (feat/c3-osm-access) ---------- */
+.acc-list { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 2px; }
+.acc-pill {
+  display: inline-block; padding: 2px 8px; border-radius: 999px;
+  font-size: .84em; background: var(--chip);
+}
+.acc-pill.ok { color: var(--yes); font-weight: 700; }
+.acc-pill.bad { color: var(--no); font-weight: 700; }
+.acc-pill.unk { color: var(--muted); }

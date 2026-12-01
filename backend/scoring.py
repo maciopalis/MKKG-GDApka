@@ -201,6 +201,21 @@ def score(e: dict, profile: dict, prefs: dict) -> tuple[float, list[str]] | None
         s += 1.5
         reasons.append("senior")
 
+    acc = e.get("accessibility") or {}
+    want_step_free = bool(needs.get("step_free") or needs.get("mobility") in ("cane", "wheelchair"))
+    if want_step_free:
+        if acc.get("step_free") is False:
+            if needs.get("step_free") or needs.get("mobility") == "wheelchair":
+                return None
+            s -= 3.5
+        elif acc.get("step_free") is True:
+            s += 2.0
+            reasons.append("step_free")
+        if acc.get("elevator") is True:
+            s += 0.5
+        if acc.get("toilet") is True:
+            s += 0.5
+
     a = annotate(e, profile)
     tr = a.get("travel")
     if tr:

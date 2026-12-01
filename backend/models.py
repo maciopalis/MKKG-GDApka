@@ -22,6 +22,7 @@ class Accessibility(BaseModel):
     toilet: Optional[bool] = None
     induction_loop: Optional[bool] = None
     source_url: Optional[str] = None  # skąd pochodzi informacja o dostępności
+    notes: list[str] = Field(default_factory=list)  # dosłowne cytaty ze źródła (np. PJM, pętla)
 
 
 class Event(BaseModel):
@@ -43,6 +44,8 @@ class Event(BaseModel):
     lon: Optional[float] = None
     district: Optional[str] = None
     geo_source: Optional[str] = None  # np. "nominatim" – współrzędne z geokodowania adresu
+
+    osm_url: Optional[str] = None
 
     price_normal: Optional[float] = None
     price_reduced: Optional[float] = None
