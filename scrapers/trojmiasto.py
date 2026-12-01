@@ -23,6 +23,10 @@ LIST_URL = "https://www.trojmiasto.pl/imprezy/dzien,{day},miasto,gda%C5%84sk{flt
 FILTERS = {"": None, ",wstepwolny,1_5": "wstęp wolny", ",dladzieci,1": "dzieci"}
 MAX_PAGES = 8
 DETAIL_DAYS = 3
+# Plakat potwierdzony na stronie organizatora (ratuszkultury.pl, wydarzenie 1849).
+ORGANIZER_POSTERS = {
+    "606570": "https://ratuszkultury.pl/grafika/wydarzenia/1849.jpg?202611220842=",
+}
 _AMOUNT = r"\d+(?:[,.]\d{1,2})?"
 _PLN = r"\s*(?:zł|pln)"
 _TICKET_TYPES = {
@@ -95,10 +99,28 @@ def parse_detail_prices(html: str) -> dict:
     return fields
 
 
-def _enrich_ticket_prices(events: list[Event], start: date) -> None:
+def _detail_image(html: str, event_url: str) -> str | None:
+    soup = BeautifulSoup(html, "html.parser")
+    event_id = re.search(r"-imp(\d+)\.html$", urlsplit(event_url).path)
+    if event_id:
+        image = _listing_image(None, _ld_events(soup).get(event_id[1]), event_url)
+        if image:
+            return image
+
+    # Małe lub nieopisane obrazy Open Graph mogą być logotypem portalu.
+    width = soup.select_one('meta[property="og:image:width"]')
+    image = soup.select_one('meta[property="og:image"]')
+    if width and image:
+        pixels = width.get("content", "")
+        if pixels.isdecimal() and int(pixels) >= 760:
+            return _listing_image(None, {"image": image.get("content")}, event_url)
+    return None
+
+
+def _enrich_details(events: list[Event], start: date) -> None:
     end = (start + timedelta(days=DETAIL_DAYS - 1)).isoformat()
     first_day = start.isoformat()
-    details: dict[str, dict] = {}
+    details: dict[str, tuple[dict, str | None]] = {}
     for event in events:
         if not event.date_from or event.date_from > end or (event.date_to or event.date_from) < first_day:
             continue
@@ -110,16 +132,19 @@ def _enrich_ticket_prices(events: list[Event], start: date) -> None:
         detail_url = url._replace(query="", fragment="").geturl()
         if detail_url not in details:
             try:
-                details[detail_url] = parse_detail_prices(fetch(detail_url))
+                html = fetch(detail_url)
+                details[detail_url] = (parse_detail_prices(html), _detail_image(html, detail_url))
             except httpx.HTTPStatusError as exc:
                 if exc.response.status_code in {403, 429} or exc.response.status_code >= 500:
                     print(f"[trojmiasto] szczegóły biletów: HTTP {exc.response.status_code}; zostają ceny z listingu")
                     break
-                details[detail_url] = {}
+                details[detail_url] = ({}, None)
             except httpx.RequestError as exc:
                 print(f"[trojmiasto] szczegóły biletów: {exc}; zostają ceny z listingu")
                 break
-        fields = details[detail_url]
+        fields, image = details[detail_url]
+        if image and event.image_url not in ORGANIZER_POSTERS.values():
+            event.image_url = image
         if not fields or (event.is_free and not fields.get("is_free")):
             continue
         parsed = Event.model_validate({**event.model_dump(), **fields})
@@ -246,7 +271,7 @@ def parse_listing(html: str, day: str, fetched_at: str) -> list[Event]:
             address=_address(ld),
             category=clean(cat_el.get_text()) if cat_el else None,
             tags=[t for t in tags if t],
-            image_url=_listing_image(img, ld, url),
+            image_url=ORGANIZER_POSTERS.get(imp) or _listing_image(img, ld, url),
             source=SOURCE,
             source_url=url,
             fetched_at=fetched_at,
@@ -299,7 +324,7 @@ def scrape(days: int = 7, start: date | None = None) -> list[Event]:
                     break
         print(f"[trojmiasto] {day}: {len(seen)} rekordów łącznie")
     events = list(seen.values())
-    _enrich_ticket_prices(events, start)
+    _enrich_details(events, start)
     return events
 
 
