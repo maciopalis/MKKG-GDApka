@@ -165,6 +165,11 @@ const STEPS = [
           value="${custom ? esc(b) : ""}" placeholder="${t("customAmountPh")}" aria-describedby="budget-custom-hint"> zł</span>
         <small id="budget-custom-hint" class="est">${t("customAmountHint")}</small>
       </label>
+      <label class="field budget-monthly">${t("monthlyQ")}
+        <span class="row"><input id="budget-monthly" type="number" min="0" max="100000" step="1" inputmode="numeric"
+          value="${state.profile.monthly_budget ?? ""}" placeholder="${t("monthlyPh")}" aria-describedby="budget-monthly-hint"> zł</span>
+        <small id="budget-monthly-hint" class="est">${t("monthlyHint")}</small>
+      </label>
       <h2>${t("discounts")}</h2>
       <div class="chips" data-group="discounts" data-multi="1">
         ${["student", "kmg", "senior"].map((k) => chip(t(k), state.profile.discounts.includes(k), `data-val="${k}"`)).join("")}
@@ -263,6 +268,12 @@ function bindStep() {
     persist();
   });
   bc?.addEventListener("change", () => { if (bc.value !== "" && String(p.budget) !== bc.value) bc.value = p.budget; });
+  // #13: budżet miesięczny – opcjonalny; puste pole = brak
+  $("#budget-monthly")?.addEventListener("input", (ev) => {
+    const v = Math.round(Number(ev.target.value));
+    p.monthly_budget = ev.target.value === "" || Number.isNaN(v) ? null : Math.min(100000, Math.max(0, v));
+    persist();
+  });
   const tf = $("#t-from"), tt = $("#t-to");
   const closePickers = (except = null) => {
     document.querySelectorAll(".time-pick.open").forEach((b) => {
@@ -1465,12 +1476,20 @@ function planSummary(p) {
   return `<p class="plan-sum">${parts.join(" · ")}</p>`;
 }
 
+function monthlyLine(b) {
+  if (!b || !b.monthly) return "";
+  const m = b.monthly;
+  return `<p class="budget-line ${m.left < 0 ? "over" : ""}">📅 ${t("monthlyBudget")}: ${zl(m.budget)} · `
+    + (m.left < 0 ? `<b class="bad">${t("overBy")} ${zl(-m.left)}</b>` : `${t("monthlyLeft")} <b class="ok">${zl(m.left)}</b>`)
+    + (b.unknown_count ? ` <span class="est">(+${b.unknown_count} ${t("unknownPrices")})</span>` : "") + `</p>`;
+}
+
 function budgetLine(b) {
-  if (!b || b.budget == null) return "";
+  if (!b || b.budget == null) return monthlyLine(b);
   const scope = b.horizon.days > 1 ? t("pickedWeek") : t("pickedDay");
   return `<p class="budget-line ${b.over_by ? "over" : ""}">💰 ${scope}: <b>${zl(b.spent)}</b> / ${zl(b.budget)} · `
     + (b.over_by ? `<b class="bad">${t("overBy")} ${zl(b.over_by)}</b> <button type="button" class="btn small primary" id="fix-budget">${t("fixIt")}</button>`
-      : `${t("left")} <b class="ok">${zl(b.left)}</b>`) + `</p>`;
+      : `${t("left")} <b class="ok">${zl(b.left)}</b>`) + `</p>` + monthlyLine(b);
 }
 
 async function renderWeekStrip(p) {

@@ -394,7 +394,10 @@ def _budget_status(s: dict) -> dict:
         options.sort(key=lambda o: (o[0], o[1]))
         fixes = [{"ids": [i["id"] for i in c], "titles": [i["title"] for i in c], "saves": sv} for _, sv, c in options[:3]]
     days = scoring.horizon_days(prof)
+    monthly = prof.get("monthly_budget")
     return {"budget": budget, "spent": spent, "left": None if budget is None else round(budget - spent, 2),
+            # #13: bez historii poprzednich wyjść – „zostaje” = budżet miesięczny minus obecne wybory (znane ceny)
+            "monthly": None if monthly is None else {"budget": monthly, "left": round(monthly - spent, 2)},
             "over_by": over_by, "unknown_count": unknown, "currency": "PLN",
             "horizon": {"from": days[0].isoformat(), "to": days[-1].isoformat(), "days": len(days)},
             "items": sorted(items, key=lambda i: -(i["price"] or 0)), "fixes": fixes}
