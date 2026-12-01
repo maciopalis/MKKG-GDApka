@@ -653,6 +653,13 @@
 "lon": 18.6505445,
 "osm_url": "https://www.openstreetmap.org/node/9595316609"
 },
+"Kartuska 100, Gdańsk": {
+"display_name": "100, Kartuska, Kolonia Wyżyny, Siedlce, Gdańsk, województwo pomorskie, 80-104, Polska",
+"district": "Siedlce",
+"lat": 54.348727,
+"lon": 18.6211358,
+"osm_url": "https://www.openstreetmap.org/way/104829775"
+},
 "Katedra Oliwska, Gdańsk": null,
 "Kinguin Esports Lounge, Gdańsk": null,
 "Kino IKM, Gdańsk": null,
@@ -1738,6 +1745,7 @@
 "lon": 18.6062574,
 "osm_url": "https://www.openstreetmap.org/way/25097946"
 },
+"Xyzqwerty 999, Gdańsk": null,
 "ZPAP Gdańsk, Gdańsk": {
 "display_name": "Galeria ZPAP Dom Liter, 67/68, Piwna, Główne Miasto, Śródmieście, Gdańsk, województwo pomorskie, 80-831, Polska",
 "district": "Śródmieście",

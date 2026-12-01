@@ -221,6 +221,7 @@ export function initVoice(ctx) {
   const clip = (txt, n) => (txt && txt.length > n ? `${txt.slice(0, n).replace(/\s+\S*$/, "")}…` : txt || null);
   let lastFound = new Map(); // ID -> karta z ostatniego search (ma cenę „dla mnie” i dojazd)
   let current = null;
+  let currentEvent = null; // pełny obiekt wydarzenia na ekranie (do przeliczenia trasy po zmianie startu)
   let pendingRoute = Promise.resolve(null);
   // trasa dla agenta: czekamy najwyżej chwilę, żeby nie robić długich pauz w rozmowie
   const routeSoon = () => Promise.race([pendingRoute, new Promise((r) => setTimeout(() => r(null), 2500))]).then(routeForAgent).catch(() => null); // (current = ID wydarzenia na ekranie obok asystenta)
@@ -230,6 +231,7 @@ export function initVoice(ctx) {
   function spotlight(e, i, n) {
     overlay.classList.toggle("has-focus", !!e);
     current = e?.id ?? null;
+    currentEvent = e || null;
     pendingRoute = e ? routeTo(e) : Promise.resolve(null); // trasa na mapie obok – liczy się w tle
     focusEl.classList.remove("out-left", "out-right");
     if (!e) { focusEl.hidden = true; focusEl.innerHTML = ""; return; }
@@ -241,7 +243,7 @@ export function initVoice(ctx) {
         <span class="vf-tag">${esc(t("vNowTalking"))}${n > 1 ? ` · ${i + 1}/${n}` : ""}</span></div>
       <div class="vf-body">
         <h3>${esc(e.title)}</h3>
-        <p class="vf-meta">${meta.map((m) => `<span>${esc(m)}</span>`).join("")}</p>
+        <p class="vf-meta">${meta.map((m) => `<span${m.startsWith("🚋") ? ' class="vf-travel"' : ""}>${esc(m)}</span>`).join("")}</p>
         <div class="vf-actions">
           <button type="button" class="vf-no">✕ ${esc(t("no"))}</button>
           <button type="button" class="vf-more">${esc(t("details"))}</button>
@@ -456,8 +458,8 @@ export function initVoice(ctx) {
     if (!ensureMap()) return;
     startLayer.clearLayers();
     if (s?.lat == null) { mapSum.textContent = t("vMapNoStart"); return; }
-    L.marker([s.lat, s.lon], { icon: L.divIcon({ className: "home-pin", html: "🏠", iconSize: [34, 34] }), zIndexOffset: 1000 })
-      .bindTooltip(ctx.esc(s.name || t("start")), { permanent: true, direction: "right", offset: [14, 0], className: "home-tip" }).addTo(startLayer);
+    L.marker([s.lat, s.lon], { icon: ctx.homeIcon(), zIndexOffset: 1000 })
+      .bindTooltip(ctx.esc(s.name || t("start")), { permanent: true, direction: "right", offset: [16, -18], className: "home-tip" }).addTo(startLayer);
     if (!lastRoute && !keepView) { vmap.setView([s.lat, s.lon], 13); mapSum.textContent = `🏠 ${s.name || ""}`; }
   }
   const hhmm = (iso) => (iso ? new Date(iso).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" }) : "");
@@ -482,7 +484,7 @@ export function initVoice(ctx) {
         pts.push(...l.path);
       });
     } else if (r.path) { line(r.path, COL.walk, true, 5); pts.push(...r.path); }
-    if (target) L.marker(target, { icon: L.divIcon({ className: "num-pin", html: "★", iconSize: [30, 30] }) }).addTo(routeLayer);
+    if (target) L.marker(target, { icon: currentEvent ? ctx.eventIcon(currentEvent, "sel") : ctx.numIcon("★") }).addTo(routeLayer);
     if (pts.length) fit(pts, 16);
     mapSum.innerHTML = routeText(r);
     mapBox.querySelectorAll("[data-rmode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.rmode === routeMode)));
@@ -500,6 +502,20 @@ export function initVoice(ctx) {
     routeMode = b.dataset.rmode;
     if (lastRoute) drawRoute(lastRoute, lastTarget);
   }));
+  // nowy punkt startu: przesuń 🏠, przelicz trasę do omawianego wydarzenia (dla agenta – z krótkim limitem czasu)
+  async function afterStartChange() {
+    lastRoute = null;
+    drawStart();
+    // propozycje mają czas dojazdu liczony od startu – pobierz je od nowa (te same ID, nowe dojazdy)
+    if (lastFound.size) {
+      const r = await api(`/api/session/${ctx.getSid()}/cards?n=20`).catch(() => null);
+      (r?.cards || []).forEach((c) => { const hit = lastFound.get(c.id); if (hit) hit.c = { ...hit.c, ...c }; });
+    }
+    if (!currentEvent) return null;
+    const hit = lastFound.get(currentEvent.id);
+    spotlight({ ...currentEvent, ...(hit?.c || {}) }, hit?.i ?? 0, hit?.n ?? 1); // karta z nowym dojazdem + nowa trasa na mapie
+    return routeSoon();
+  }
   // trasa do wydarzenia: z rozkładu (na godzinę startu) + dojścia i auto po ulicach
   async function routeTo(e) {
     const s = ctx.getProfile().start || {};
@@ -511,6 +527,13 @@ export function initVoice(ctx) {
     const r = await api(`/api/live_route?${q}`).catch(() => null);
     if (!r || current !== e.id) return r;
     lastRoute = r; lastTarget = [e.lat, e.lon];
+    // czas dojazdu na karcie = ta sama trasa co na mapie (rozkład ZTM), a nie szacunek z odległości
+    if (r.minutes != null) {
+      const meta = focusEl.querySelector(".vf-meta");
+      let tr = meta?.querySelector(".vf-travel");
+      if (meta && !tr) { tr = document.createElement("span"); tr.className = "vf-travel"; meta.appendChild(tr); }
+      if (tr) tr.textContent = `${r.transit ? "🚋" : r.mode === "pieszo" ? "🚶" : "🚋"} ${r.minutes} ${t("minutes")}`;
+    }
     drawStart(true); drawRoute(r, lastTarget);
     return r;
   }
@@ -533,7 +556,7 @@ export function initVoice(ctx) {
         const e = it.event; n += 1;
         if (e.lat != null) {
           pts.push([e.lat, e.lon]);
-          L.marker([e.lat, e.lon], { icon: L.divIcon({ className: "num-pin", html: String(n), iconSize: [30, 30] }) })
+          L.marker([e.lat, e.lon], { icon: ctx.numIcon(n) })
             .bindTooltip(`${n}. ${ctx.esc(e.title)} · ${hhmm(it.start)}`).addTo(routeLayer);
         }
         return;
@@ -575,7 +598,7 @@ export function initVoice(ctx) {
       if (a.needs) patch.needs = a.needs;
       if (a.discounts) patch.discounts = Array.isArray(a.discounts) ? a.discounts : String(a.discounts).split(/[,;]\s*/).filter(Boolean);
       const r = await ctx.updateProfile(patch);
-      if (patch.start) { lastRoute = null; drawStart(); }
+      if (patch.start) await afterStartChange();
       return JSON.stringify({ ok: true, saved: r });
     },
     async search({ n = 5 } = {}) {
@@ -649,6 +672,18 @@ export function initVoice(ctx) {
         ids = evs.map((x) => x.id);
       }
       return JSON.stringify({ ok: true, added: ids.length, title, note: "Plik kalendarza (.ics) został pobrany – wystarczy go otworzyć; jest też przycisk Google na ekranie." });
+    },
+    // „ruszam z Oliwy / z Dworca Głównego / z Kartuskiej 100” – zmiana punktu startu od razu: mapa, trasa, propozycje
+    async set_start({ place } = {}) {
+      await need();
+      const name = String(place || "").trim();
+      if (!name) return JSON.stringify({ error: "Podaj miejsce: dzielnicę, przystanek albo adres w Gdańsku." });
+      const r = await ctx.updateProfile({ start: name });
+      if (!r.start_found) return JSON.stringify({ error: `Nie znalazłem „${name}” w Gdańsku – dopytaj o dzielnicę, przystanek albo ulicę z numerem.` });
+      const s = ctx.getProfile().start;
+      const route = await afterStartChange();
+      return JSON.stringify({ ok: true, start: s.name, ...(route ? { route_to_current_event: route } : {}),
+        note: "Start zmieniony – mapa, trasa i propozycje (dojazd) są już przeliczone na ekranie." });
     },
     async resolve_budget({ option } = {}) {
       await need();

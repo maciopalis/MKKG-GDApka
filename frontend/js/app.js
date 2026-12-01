@@ -1278,11 +1278,13 @@ function drawMap() {
   const pts = [];
   const s = state.profile.start;
   if (s.lat) {
-    L.circleMarker([s.lat, s.lon], { radius: 9, color: "#1a5fd0", fillOpacity: 0.9 }).bindPopup(`${t("start")}: ${esc(s.name)}`).addTo(layer);
+    homeMarker(s, layer, `${t("start")}: ${esc(s.name)}`);
     pts.push([s.lat, s.lon]);
   }
   likedViewEvents().filter((e) => e.lat).forEach((e) => {
-    L.marker([e.lat, e.lon]).bindPopup(`<b>${esc(e.title)}</b><br>${flexibleVisit(e) ? esc(visitWhen(e)) : fmtWhen(e)}<br>${fmtPrice(e)}<br>${fmtTravel(e)}<br><a href="${esc(e.source_url)}" target="_blank" rel="noopener">${t("openSource")}</a>`).addTo(layer);
+    L.marker([e.lat, e.lon], { icon: eventIcon(e, "liked"), title: e.title, keyboard: true })
+      .bindTooltip(esc(e.title), { direction: "top", offset: [0, -30] })
+      .bindPopup(`<b>${esc(e.title)}</b><br>${flexibleVisit(e) ? esc(visitWhen(e)) : fmtWhen(e)}<br>${fmtPrice(e)}<br>${fmtTravel(e)}<br><a href="${esc(e.source_url)}" target="_blank" rel="noopener">${t("openSource")}</a>`).addTo(layer);
     pts.push([e.lat, e.lon]);
   });
   setTimeout(() => { map.invalidateSize(); if (pts.length) map.fitBounds(pts, { padding: [30, 30], maxZoom: 15 }); }, 50);
@@ -1558,8 +1560,8 @@ function drawPlanMap(p) {
   const walk = (a, b) => { if (a && b) L.polyline([a, b], { color: "#5f5a54", weight: 3, dashArray: "4 7" }).addTo(planMap); };
   if (home) {
     bounds.push(home);
-    L.marker(home, { icon: L.divIcon({ className: "home-pin", html: "🏠", iconSize: [34, 34] }), zIndexOffset: 1000 })
-      .bindTooltip(`${t("startBack")}: ${esc(s.name || "")}`, { permanent: true, direction: "right", offset: [14, 0], className: "home-tip" })
+    L.marker(home, { icon: homeIcon(), zIndexOffset: 1000 })
+      .bindTooltip(`${t("startBack")}: ${esc(s.name || "")}`, { permanent: true, direction: "right", offset: [16, -18], className: "home-tip" })
       .addTo(planMap);
   }
   // kolejne miejsca docelowe dojazdów: wydarzenia, a na końcu dom
@@ -1571,7 +1573,7 @@ function drawPlanMap(p) {
       const e = it.event;
       if (e.lat != null) {
         bounds.push([e.lat, e.lon]);
-        L.marker([e.lat, e.lon], { icon: L.divIcon({ className: "num-pin", html: String(n), iconSize: [30, 30] }) })
+        L.marker([e.lat, e.lon], { icon: numIcon(n) })
           .bindPopup(`<b>${n}. ${esc(e.title)}</b><br>${hm(it.start)}–${hm(it.end)}`).addTo(planMap);
       }
       return;
@@ -1641,6 +1643,16 @@ function renderExploreDays() {
   }).join("");
 }
 
+// wspólne pinezki dla wszystkich map (Mapa, Wybrane, Plan, asystent): kropla z emoji kategorii, 🏠 start, numer w planie
+const pinEmoji = (e) => PIN[e.main_interest || (e.interests || [])[0]] || "📍";
+const dropIcon = (inner, cls = "") => L.divIcon({ className: "", html: `<div class="ev-pin ${cls}"><span>${inner}</span></div>`, iconSize: [34, 34], iconAnchor: [17, 34] });
+const homeIcon = () => dropIcon("🏠", "home");
+const eventIcon = (e, cls = "") => dropIcon(pinEmoji(e), cls);
+const numIcon = (n) => dropIcon(String(n), "num");
+function homeMarker(s, layer, label) {
+  return L.marker([s.lat, s.lon], { icon: homeIcon(), zIndexOffset: 1000, title: label })
+    .bindTooltip(label, { direction: "top", offset: [0, -32], className: "home-tip" }).addTo(layer);
+}
 const pinIcon = (e) => L.divIcon({
   className: "",
   html: `<div class="ev-pin${explore.liked.has(e.id) ? " liked" : ""}${explore.sel === e.id ? " sel" : ""}"><span>${PIN[e.main_interest || (e.interests || [])[0]] || "📍"}</span></div>`,
@@ -1682,7 +1694,8 @@ function drawExplore() {
   explore.markers.clear();
   const pts = [];
   const s = state.profile.start;
-  if (s.lat) L.circleMarker([s.lat, s.lon], { radius: 9, color: "#1a5fd0", fillOpacity: 0.9 }).bindTooltip(`${t("start")}: ${esc(s.name)}`).addTo(explore.layer);
+  if (explore.home) explore.home.remove(); // poza klastrami – start zawsze widoczny, bez duplikatów po odświeżeniu
+  explore.home = s.lat ? homeMarker(s, m, `${t("start")}: ${esc(s.name)}`) : null;
   explore.events.filter((e) => e.lat != null).forEach((e) => {
     const mk = L.marker([e.lat, e.lon], { icon: pinIcon(e), title: e.title, keyboard: true })
       .bindTooltip(esc(e.title), { direction: "top", offset: [0, -30] })
@@ -2028,7 +2041,7 @@ function voiceCtx() {
     getSid: () => state.sid,
     getProfile: () => state.profile,
     async ensureSession() { if (!state.sid) { await saveSession(); $("#tabbar").hidden = false; } },
-    show, esc, shortWhen, shortPrice, openSheet, openCalendar, gcalLink,
+    show, esc, shortWhen, shortPrice, openSheet, openCalendar, gcalLink, homeIcon, eventIcon, numIcon,
     cardFor: (id) => state.cards.find((c) => c.id === id) || null,
     // wydarzenie, o którym mówi agent, wskakuje na wierzch talii (jeśli jest w kartach)
     focusCard(id) {
@@ -2052,20 +2065,22 @@ function voiceCtx() {
         if (n.wheelchair) p.needs.mobility = "wheelchair";
         ["step_free", "no_transfers", "kids", "senior"].forEach((k) => { if (k in n) p.needs[k] = !!n[k]; });
       }
+      let startFound = null;
       if (patch.start) {
-        const q = String(patch.start).toLowerCase();
+        startFound = false;
+        const q = String(patch.start).trim().toLowerCase();
         const d = (state.meta.districts || []).find((x) => x.name.toLowerCase() === q) || (state.meta.districts || []).find((x) => x.name.toLowerCase().includes(q));
-        if (d) p.start = { name: d.name, lat: d.lat, lon: d.lon };
+        if (d) { p.start = { name: d.name, lat: d.lat, lon: d.lon }; startFound = true; }
         else {
           const g = await api(`/api/geocode?q=${encodeURIComponent(patch.start + ", Gdańsk")}`).catch(() => null);
-          if (g) p.start = { name: String(patch.start), lat: g.lat, lon: g.lon };
+          if (g) { p.start = { name: String(patch.start).trim(), lat: g.lat, lon: g.lon }; startFound = true; }
         }
       }
       persist();
       await saveSession();
       if (!$("#view-swipe").hidden) await loadCards();
       const w = resolveWhen(p.when);
-      return { interests: p.interests, budget: p.budget, price_pref: p.price_pref, date: w.date, days: w.days, from: w.from, to: w.to, start: p.start.name, needs: p.needs, discounts: p.discounts };
+      return { interests: p.interests, budget: p.budget, price_pref: p.price_pref, date: w.date, days: w.days, from: w.from, to: w.to, start: p.start.name, start_found: startFound, needs: p.needs, discounts: p.discounts };
     },
     async like(eventId, liked) {
       const r = await api(`/api/session/${state.sid}/swipe`, { method: "POST", body: { event_id: eventId, liked } });
