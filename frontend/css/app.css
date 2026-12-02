@@ -77,6 +77,12 @@ main { max-width: 640px; margin: 0 auto; padding: 16px; }
 .chip[aria-pressed="true"] { border-color: var(--brand); background: var(--brand); color: #fff; }
 .chip[aria-pressed="true"]::before { content: "✓ "; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.access-toggle {
+  display: flex; align-items: center; gap: 12px; min-height: 44px;
+  margin-top: 20px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer;
+}
+.access-toggle input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--brand); }
+.access-toggle small { display: block; color: var(--muted); }
 .field { display: flex; flex-direction: column; gap: 4px; }
 .field input, .field select {
   border: 2px solid var(--line); background: var(--card); border-radius: 12px; padding: 10px 12px; min-height: 48px;

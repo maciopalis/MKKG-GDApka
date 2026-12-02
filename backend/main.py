@@ -160,8 +160,6 @@ class Profile(BaseModel):
     needs: Needs = Needs()
     lang: str = "pl"
     simple_mode: bool = False
-    age: Optional[int] = None
-    gender: Optional[str] = None
 
 
 def _profile_dict(p: Profile) -> dict:

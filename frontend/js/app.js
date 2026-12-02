@@ -5,6 +5,10 @@ import { initVoice } from "./voice.js";
 const LS = "gnd_state_v1";
 const load = () => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch { return {}; } };
 const saved = load();
+if (saved.profile) {
+  delete saved.profile.age;
+  delete saved.profile.gender;
+}
 const state = {
   sid: saved.sid || null,
   step: 0,
@@ -21,8 +25,6 @@ const state = {
     needs: { mobility: null, no_transfers: false, step_free: false, kids: false, senior: false },
     lang: "pl",
     simple_mode: false,
-    age: null,
-    gender: null,
   },
 };
 const persist = () => { try { localStorage.setItem(LS, JSON.stringify({ sid: state.sid, profile: state.profile })); } catch {} };
@@ -187,13 +189,10 @@ const STEPS = [
         ${chip(t("kids"), n.kids, 'data-val="kids"')}
         ${chip(t("seniorNeed"), n.senior, 'data-val="senior"')}
       </div>
-      <h2>${t("aboutYou")}</h2>
-      <div class="row">
-        <label class="field">${t("age")}<input id="age" type="number" min="5" max="110" inputmode="numeric" style="width:110px" value="${esc(state.profile.age ?? "")}"></label>
-        <label class="field">${t("gender")}<select id="gender">
-          ${[["", "genderNo"], ["f", "genderF"], ["m", "genderM"], ["o", "genderO"]].map(([v, k]) => `<option value="${v}" ${state.profile.gender === v || (!state.profile.gender && !v) ? "selected" : ""}>${t(k)}</option>`).join("")}
-        </select></label>
-      </div></div>`;
+      <label class="access-toggle">
+        <input id="survey-access-mode" type="checkbox" aria-describedby="survey-access-hint" ${state.profile.simple_mode ? "checked" : ""}>
+        <span><b>${t("accessMode")}</b><small id="survey-access-hint">${t("accessModeHint")}</small></span>
+      </label></div>`;
   },
 ];
 
@@ -208,17 +207,11 @@ function renderSurvey() {
   bindStep();
 }
 
-// Walidacja kroku ankiety: godzina „do” po „od” (B), wiek w rozsądnym zakresie (C).
-const AGE_MIN = 5, AGE_MAX = 110;
+// Walidacja kroku ankiety: godzina „do” musi być późniejsza niż „od”.
 function stepError() {
   const p = state.profile;
   if ($("#t-from") && p.when.slot === "custom" && p.when.from && p.when.to && p.when.to <= p.when.from) {
     return { at: "#t-to", msg: t("errTimeOrder") };
-  }
-  const a = $("#age");
-  if (a && a.value !== "") {
-    const v = Number(a.value);
-    if (!Number.isInteger(v) || v < AGE_MIN || v > AGE_MAX) return { at: "#age", msg: t("errAge").replace("{min}", AGE_MIN).replace("{max}", AGE_MAX) };
   }
   return null;
 }
@@ -406,15 +399,9 @@ function bindStep() {
     go.addEventListener("click", run);
     $("#addr").addEventListener("keydown", (e) => { if (e.key === "Enter") run(); });
   }
-  const age = $("#age"), gender = $("#gender");
-  if (age) age.addEventListener("change", () => {
-    const v = age.value === "" ? null : Number(age.value);
-    p.age = v != null && Number.isInteger(v) && v >= AGE_MIN && v <= AGE_MAX ? v : null;
-    persist();
-    document.querySelectorAll(".step-err").forEach((x) => x.remove());
-    const err = stepError(); if (err) showStepError(err);
+  $("#survey-access-mode")?.addEventListener("change", (event) => {
+    setAccessMode(event.currentTarget.checked);
   });
-  if (gender) gender.addEventListener("change", () => { p.gender = gender.value || null; persist(); });
 }
 
 const toggle = (arr, v) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
@@ -423,8 +410,7 @@ async function saveSession() {
   const p = state.profile;
   state.planDate = null; // horyzont mógł się zmienić
   p.lang = getLang();
-  const { age, gender, ...sessionProfile } = p;
-  const body = { ...sessionProfile, when: resolveWhen(p.when) };
+  const body = { ...p, when: resolveWhen(p.when) };
   if (!p.start.lat) {
     const c = state.meta.districts.find((d) => d.name === "Śródmieście") || state.meta.districts[0];
     if (c) { p.start = { name: c.name, lat: c.lat, lon: c.lon }; body.start = p.start; }
@@ -1863,15 +1849,13 @@ function profileRows() {
   const tags = (arr) => arr.length ? `<span class="tags">${arr.map((x) => `<span>${esc(x)}</span>`).join("")}</span>` : null;
   const needs = [n.mobility === "cane" && t("cane"), n.mobility === "wheelchair" && t("wheelchair"), n.step_free && t("stepFree"), n.no_transfers && t("noTransfers"), n.kids && t("kids"), n.senior && t("seniorNeed")].filter(Boolean);
   const budget = p.budget == null ? t("noLimit") : p.budget === 0 ? "0 zł" : `${t("upTo")} ${p.budget} zł`;
-  const gender = { f: "genderF", m: "genderM", o: "genderO" }[p.gender];
-  const about = [p.age ? t("ageYears").replace("{n}", p.age) : null, gender ? t(gender) : null].filter(Boolean);
   return [
     ["🕒", "pWhen", 0, when],
     ["📍", "pStart", 1, p.start.name ? esc(p.start.name) : `<span class="nodata">${t("notGiven")}</span>`],
     ["❤️", "pInterests", 2, tags(p.interests.map((k) => t("int_" + k))) || t("anything")],
     ["💰", "pBudget", 3, `${budget} · ${t((PRICE_PREFS.find(([v]) => v === (p.price_pref || "any")) || PRICE_PREFS[0])[1])}${p.discounts.length ? tags(p.discounts.map((k) => t(k))) : ""}`],
     ["♿", "pNeeds", 4, tags(needs) || t("none")],
-    ["👤", "pAbout", 4, about.length ? esc(about.join(" · ")) : `<span class="nodata">${t("notGiven")}</span>`],
+    ["🔠", "accessMode", 4, `<span id="profile-access-mode">${accessModeStatus()}</span>`],
   ];
 }
 
@@ -1888,7 +1872,7 @@ async function renderProfile(fresh = false) {
   body.innerHTML = `
     <div class="profile-card">
       <div class="avatar" aria-hidden="true">🙂</div>
-      <div><h1>${t("profileTitle")}</h1><p class="hint">${t("profileLocal")}</p></div>
+      <div><h1>${t("profileTitle")}</h1></div>
     </div>
     <ul class="prof-rows">
       ${profileRows().map(([ico, key, step, val]) => `<li>
@@ -2031,11 +2015,34 @@ function applyLang(requested) {
   persist();
 }
 
+let voiceControls;
+
+function accessModeStatus() {
+  return t(state.profile.simple_mode ? "accessModeOn" : "accessModeOff");
+}
+
+function renderAccessMode() {
+  const enabled = !!state.profile.simple_mode;
+  document.body.classList.toggle("big", enabled);
+  $("#toggle-big").setAttribute("aria-pressed", String(enabled));
+  const checkbox = $("#survey-access-mode");
+  if (checkbox) checkbox.checked = enabled;
+  const status = $("#profile-access-mode");
+  if (status) status.textContent = accessModeStatus();
+}
+
+function setAccessMode(enabled) {
+  state.profile.simple_mode = enabled;
+  renderAccessMode();
+  syncLayout();
+  if (!$("#view-explore").hidden && explore.map) setTimeout(() => explore.map.invalidateSize(), 50);
+  voiceControls?.applyPace();
+  persist();
+}
+
 async function init() {
   applyLang(state.profile.lang || "pl");
-  const big = !!state.profile.simple_mode;
-  document.body.classList.toggle("big", big);
-  $("#toggle-big").setAttribute("aria-pressed", String(big));
+  renderAccessMode();
 
   state.meta = await api("/api/meta");
   $("#foot").innerHTML = `${t("data")}: ${state.meta.sources.map(esc).join(", ")} · ${state.meta.events} · ${esc((state.meta.generated_at || "").slice(0, 16).replace("T", " "))}`;
@@ -2206,20 +2213,13 @@ async function init() {
     else if (visible === "plan") renderPlan().catch(onError);
     else if (visible === "liked") { renderLikedFilter(); renderLikedView(); }
   });
-  $("#toggle-big").addEventListener("click", () => {
-    state.profile.simple_mode = !state.profile.simple_mode;
-    document.body.classList.toggle("big", state.profile.simple_mode);
-    $("#toggle-big").setAttribute("aria-pressed", String(state.profile.simple_mode));
-    syncLayout();
-    if (!$("#view-explore").hidden && explore.map) setTimeout(() => explore.map.invalidateSize(), 50);
-    persist();
-  });
+  $("#toggle-big").addEventListener("click", () => setAccessMode(!state.profile.simple_mode));
 
   if (state.sid) {
     refreshLiked().catch(onError);
   }
   show(location.hash === "#mapa" ? "explore" : "welcome");
-  initVoice(voiceCtx());
+  voiceControls = initVoice(voiceCtx());
 }
 
 // ---------- most dla asystenta głosowego: te same akcje co w UI, więc ekran zmienia się w trakcie rozmowy ----------

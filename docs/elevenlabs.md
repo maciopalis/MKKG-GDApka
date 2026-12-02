@@ -9,8 +9,9 @@ w trakcie rozmowy (wymóg C2: głos + obraz).
 w trakcie rozmowy (`modify_plan` → mapa odświeża się na żywo), bez długich pauz (krótkie „Chwileczkę…” po 3 s,
 statusy narzędzi). Obok asystenta jest szklana **mapa na żywo**: start 🏠 i trasa do omawianego wydarzenia
 (tramwaj/autobus ZTM po kształtach tras GTFS, dojścia pieszo po ulicach – OSRM/OpenStreetMap, porównanie autem),
-a po `plan_*` cały plan. **Tempo**: dla seniorów / „Duży tekst” / przycisk „🐢 Mów wolniej” głos jest wolniejszy
-(TTS speed 0.85) i agent mówi krótszymi zdaniami; wiek nie jest wysyłany – tylko `speech_pace`.
+a po `plan_*` cały plan. **Tryb ułatwionego dostępu** powiększa tekst i ustawia wolniejszą mowę asystenta
+(TTS speed 0.85). W trakcie rozmowy zmienia się wskazówka dotycząca stylu mówienia, a ustawienie TTS
+obowiązuje od kolejnego połączenia. Poza tym trybem tempo można wybrać przyciskiem „Mów wolniej”.
 
 ## 1. Klucze w `.env` (nigdy w gicie)
 
@@ -103,5 +104,4 @@ Nazwy muszą być **dokładnie** takie, bo w kodzie są w `frontend/js/voice.js`
 | `show_event` | Pokazuje jedno wydarzenie obok rozmowy (karta „O tym mówię” + wierzch talii) i zwraca jego pełne dane ze źródła: opis, cenę normalną/ulgową, zniżki, pod dachem, dostępność, dojazd. Wołaj ZANIM zaczniesz o nim opowiadać. | `event_id` (string, wymagany – ID z search) |
 | `show_view` | Przełącza ekran. | `view` (string: karty / mapa / plan / profil / wybrane) |
 
-Wiek i płeć **nie są wysyłane** do ElevenLabs (zostają w przeglądarce). Agent dostaje tylko datę, start,
-budżet i zainteresowania jako *dynamic variables*.
+Agent dostaje kontekst rozmowy, w tym datę, start, budżet, zainteresowania i preferowane tempo mówienia.
