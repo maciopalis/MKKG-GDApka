@@ -922,7 +922,13 @@ body[data-view="welcome"] .voice-fab { bottom: 44px; } /* nad podpisem zdjęć *
 .voice-glass[data-state="error"] .blob, .voice-glass[data-state="unconfigured"] .blob { filter: blur(14px) grayscale(1); }
 @keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
 
-.voice-log { max-height: 150px; overflow-y: auto; text-align: left; display: grid; gap: 6px; margin-bottom: 12px; }
+.voice-log { max-height: 150px; overflow-y: auto; text-align: left; display: grid; gap: 6px; margin-bottom: 12px;
+  padding-right: 6px; scrollbar-width: thin; scrollbar-color: rgba(31, 95, 122,.35) transparent;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14px); mask-image: linear-gradient(to bottom, transparent 0, #000 14px); }
+.voice-log::-webkit-scrollbar { width: 6px; }
+.voice-log::-webkit-scrollbar-track { background: transparent; }
+.voice-log::-webkit-scrollbar-thumb { background: rgba(31, 95, 122,.35); border-radius: 999px; }
+.voice-log::-webkit-scrollbar-thumb:hover { background: rgba(31, 95, 122,.6); }
 .voice-log:empty { display: none; }
 .vl { margin: 0; padding: 7px 12px; border-radius: 16px; max-width: 88%; font-size: .9em; line-height: 1.35; backdrop-filter: blur(4px); }
 .vl.ai { background: rgba(255,255,255,.6); justify-self: start; border-bottom-left-radius: 4px; }
@@ -984,7 +990,9 @@ body[data-view="welcome"] .voice-fab { bottom: 44px; } /* nad podpisem zdjęć *
     linear-gradient(160deg, rgba(255,255,255,.62), rgba(255,255,255,.38) 60%, rgba(200,225,250,.4));
 }
 .voice-mic-hint, .voice-hint { color: #2a3a40; font-weight: 600; }
-.voice-glass.live .voice-hint { display: none; }
+.voice-glass.said .voice-hint { display: none; }
+.voice-hint { transition: opacity .25s ease; }
+.voice-hint.swap { opacity: 0; }
 
 /* ---------- scena na środku: propozycja obok asystenta (oba ze szkła) ---------- */
 .voice-stage { display: flex; align-items: center; justify-content: center; gap: 22px; width: 100%; max-height: calc(100dvh - 32px); }
