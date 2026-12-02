@@ -828,8 +828,7 @@ body[data-view="swipe"] #app {
 
 /* telefon, ekran kart: kula między „Nie” i „Chcę” (nie zasłania przycisków ani karty) */
 @media (max-width: 899px) {
-  body[data-view="swipe"] .voice-fab { right: 50%; translate: 50% 0; bottom: calc(var(--tab-h) + 16px); width: 58px; height: 58px; animation: none; }
-  body[data-view="swipe"] .swipe-buttons { gap: 84px; }
+  /* (kula siedzi wtedy w rzędzie przycisków – patrz .voice-fab.inline) */
 }
 body[data-view="welcome"] .voice-fab { bottom: 44px; } /* nad podpisem zdjęć */
 
@@ -1159,3 +1158,10 @@ body[data-view="welcome"] .voice-fab { bottom: 44px; } /* nad podpisem zdjęć *
 .ev-pin.num span { color: #fff; font-weight: 800; font-size: 15px; }
 .leaflet-tooltip.home-tip { font-weight: 700; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ev-pin.home { background: #3a3220; } }
+
+/* wąskie okno, ekran kart: kula asystenta jest elementem rzędu „Nie | 🎙 | Chcę” (nie fixed),
+   więc nie nachodzi na „Cofnij”, stopkę ani menu przy żadnej szerokości / powiększeniu */
+.voice-fab.inline { position: relative; right: auto; bottom: auto; translate: none; flex: none; align-self: center;
+  width: 58px; height: 58px; animation: none; z-index: 1; }
+.swipe-buttons:has(.voice-fab.inline) { gap: 10px; align-items: center; }
+.swipe-buttons:has(.voice-fab.inline) .btn.big { flex: 1 1 0; min-width: 0; }

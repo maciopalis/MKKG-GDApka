@@ -786,6 +786,24 @@ export function initVoice(ctx) {
   });
   document.addEventListener("keyup", (ev) => { if (ev.key === " " && holding && document.activeElement !== micBtn) { ev.preventDefault(); pressEnd(); } });
 
+  // ---------- wąskie okno + ekran kart: kula w rzędzie przycisków „Nie | 🎙 | Chcę” ----------
+  const fabHome = { parent: fab.parentElement, next: fab.nextSibling };
+  const narrowMq = matchMedia("(max-width: 899px)");
+  function placeFab() {
+    const row = document.querySelector("#view-swipe .swipe-buttons");
+    const inline = narrowMq.matches && document.body.dataset.view === "swipe" && row && !row.closest("[hidden]");
+    if (inline && fab.parentElement !== row) {
+      row.insertBefore(fab, row.querySelector("#btn-yes"));
+      fab.classList.add("inline");
+    } else if (!inline && fab.classList.contains("inline")) {
+      fabHome.parent.insertBefore(fab, fabHome.next && fabHome.next.parentNode === fabHome.parent ? fabHome.next : null);
+      fab.classList.remove("inline");
+    }
+  }
+  new MutationObserver(placeFab).observe(document.body, { attributes: true, attributeFilter: ["data-view"] });
+  narrowMq.addEventListener?.("change", placeFab);
+  placeFab();
+
   // ---------- zdarzenia ----------
   fab.addEventListener("click", () => open().catch(console.error));
   $("#voice-x").addEventListener("click", () => close().catch(console.error));
