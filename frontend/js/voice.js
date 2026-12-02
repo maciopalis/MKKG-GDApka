@@ -98,7 +98,7 @@ export function initVoice(ctx) {
     mainBtn.focus();
   }
 
-  // ✕ / Escape / klik obok: tylko CHOWA panel – rozmowa trwa dalej (mikrofon wyciszony). Kończy ją „Zakończ”.
+  // Escape / klik obok: tylko CHOWA panel – rozmowa trwa dalej (mikrofon wyciszony). Kończy ją „Zakończ” albo ✕.
   async function close() {
     shown = false;
     setMuted(true); holding = false; // także gdy dopiero się łączy
@@ -823,7 +823,10 @@ export function initVoice(ctx) {
 
   // ---------- zdarzenia ----------
   fab.addEventListener("click", () => open().catch(console.error));
-  $("#voice-x").addEventListener("click", () => close().catch(console.error));
+  // ✕ w prawym górnym rogu = to samo co „Zakończ”: kończy rozmowę i zamyka panel
+  $("#voice-x").addEventListener("click", async () => {
+    try { if (conv || starting) await stop(); await close(); } catch (err) { console.error(err); }
+  });
   overlay.addEventListener("click", (ev) => { if (ev.target === overlay || ev.target.classList.contains("voice-stage")) close().catch(console.error); });
   // Escape chowa panel (rozmowa trwa w tle, mikrofon wyciszony); kończy ją tylko „Zakończ”
   document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !overlay.hidden && !document.querySelector("dialog[open]")) close().catch(console.error); });
