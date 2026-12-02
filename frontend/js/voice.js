@@ -126,7 +126,7 @@ export function initVoice(ctx) {
       const slow = slowPace();
       const opts = {
         ...(sess.signed_url ? { signedUrl: sess.signed_url } : { agentId: sess.agent_id }),
-        // kontekst dla agenta (bez danych osobowych: wieku i płci nie wysyłamy – tylko „mów wolniej”)
+        // Kontekst dla agenta, w tym preferowane tempo rozmowy.
         dynamicVariables: {
           today: new Date().toISOString().slice(0, 10),
           ui_language: ctx.lang(),
@@ -415,23 +415,29 @@ export function initVoice(ctx) {
   const PACE_KEY = "gnd_voice_slow";
   function slowPace() {
     const p = ctx.getProfile();
+    if (p.simple_mode) return true;
     let manual = null;
     try { manual = localStorage.getItem(PACE_KEY); } catch {}
     if (manual != null) return manual === "1";
-    return !!(p.needs?.senior || (p.age && Number(p.age) > 60) || document.body.classList.contains("big"));
+    return !!p.needs?.senior;
   }
   function renderPace() {
     if (!paceBox) return;
     const on = slowPace();
+    paceBox.disabled = !!ctx.getProfile().simple_mode;
     paceBox.setAttribute("aria-pressed", String(on));
     paceBox.textContent = `🐢 ${t(on ? "vPaceOn" : "vPaceOff")}`;
+  }
+  function applyPace() {
+    renderPace();
+    const on = slowPace();
+    // w trakcie rozmowy: tempo głosu zmieni się od następnej rozmowy, ale styl mówienia od razu
+    try { conv?.sendContextualUpdate(on ? "Użytkownik prosi: mów wolniej, krótkimi i prostymi zdaniami, jedna informacja naraz." : "Użytkownik prosi: możesz mówić normalnym tempem."); } catch {}
   }
   paceBox?.addEventListener("click", () => {
     const on = !slowPace();
     try { localStorage.setItem(PACE_KEY, on ? "1" : "0"); } catch {}
-    renderPace();
-    // w trakcie rozmowy: tempo głosu zmieni się od następnej rozmowy, ale styl mówienia od razu
-    try { conv?.sendContextualUpdate(on ? "Użytkownik prosi: mów wolniej, krótkimi i prostymi zdaniami, jedna informacja naraz." : "Użytkownik prosi: możesz mówić normalnym tempem."); } catch {}
+    applyPace();
   });
   function missingInfo(p) {
     const miss = [];
@@ -845,5 +851,5 @@ export function initVoice(ctx) {
   document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !overlay.hidden && !document.querySelector("dialog[open]")) close().catch(console.error); });
   mainBtn.addEventListener("click", () => (conv || starting ? stop() : start()).catch(console.error));
   setState("idle");
-  return { open, close };
+  return { open, close, applyPace };
 }

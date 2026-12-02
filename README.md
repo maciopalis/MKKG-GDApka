@@ -58,7 +58,7 @@ Myśleliśmy o konkretnych osobach: pani Krystyna (Orunia, laska), Kuba (student
 | Ranking uczący się ze swipe'ów (deterministyczny, bez AI) | Propozycje lepiej pasują po kilku kartach | wszyscy |
 | Uczciwe ceny i zniżki | Ceny i ulgi pokazujemy tylko, gdy podaje je źródło; w innym przypadku „brak danych o zniżce” | studenci, seniorzy, posiadacze Karty Mieszkańca |
 | Dojazd i dystans od dzielnicy/przystanku/GPS | „Za daleko” to najczęstszy powód rezygnacji | pani Krystyna, rodziny |
-| Duży tekst / tryb uproszczony, interfejs PL/EN | Dostępność i bariera językowa | seniorzy, Olena |
+| Tryb ułatwionego dostępu i interfejs PL/EN | Większy tekst i wolniejsze tempo asystenta po włączeniu jednego ustawienia | seniorzy, Olena |
 | Plan wieczoru / całego dnia z polubionych | Z kilku „chcę” powstaje harmonogram: punkty się nie nakładają, z dojazdem (pieszo/komunikacją), przerwami, powrotem do domu i kosztem wobec budżetu; trasa na mapie | wszyscy, zwłaszcza rodziny i seniorzy |
 | Propozycje „pasuje w wolny czas” | Plan z dwóch punktów ma luki – podpowiadamy wydarzenia, które się w nie zmieszczą (z dojazdem), dodawane jednym kliknięciem | wszyscy |
 | „Nie zmieściło się” z powodem | Uczciwie mówimy, dlaczego coś odpadło: koliduje z X, nie zdążysz dojechać, brak godziny w źródle, ponad budżet | wszyscy |
