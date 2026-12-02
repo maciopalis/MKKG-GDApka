@@ -6,7 +6,7 @@ GDApka pomaga znaleźć wydarzenia w Gdańsku i ułożyć z nich plan dnia. Po k
 
 ### Wersja konkursowa w przeglądarce
 
-Jeśli wolisz uruchomić GDApkę bez pobierania repozytorium i instalowania Pythona, otwórz publiczny link HTTPS udostępniony na kanale drużyny na Discordzie. Link działa na komputerze i telefonie. Aby skorzystać z asystenta głosowego, pozwól przeglądarce użyć mikrofonu.
+Jeśli wolisz uruchomić GDApkę bez pobierania repozytorium i instalowania Pythona, otwórz publiczny link https://abilities-lab-compressed-obligation.trycloudflare.com/. Link działa na komputerze i telefonie. Aby skorzystać z asystenta głosowego, pozwól przeglądarce użyć mikrofonu.
 
 **Dostęp przez link wyłączymy po zakończeniu konkursu.** GDApkę nadal będzie można uruchomić lokalnie z repozytorium.
 
