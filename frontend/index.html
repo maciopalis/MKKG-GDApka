@@ -9,7 +9,8 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.css">
-  <link rel="preload" as="image" href="/static/img/hero-4-karuzela.jpg">
+  <link rel="preload" as="image" href="/static/img/hero-4-m.jpg" media="(max-width: 899px)">
+  <link rel="preload" as="image" href="/static/img/hero-4-karuzela.jpg" media="(min-width: 900px)">
   <link rel="stylesheet" href="/static/css/app.css">
 </head>
 <body>
@@ -52,7 +53,12 @@
         </p>
       </div>
 
+      <!-- ekran 2: to samo tło co na ekranie 1 (te same zdjęcia, rozmyte i przyciemnione) -->
       <div class="welcome-choose" id="welcome-choose">
+        <div class="slides choose-bg" aria-hidden="true"><div class="slide s1"></div></div>
+        <div class="choose-shade" aria-hidden="true"></div>
+        <div class="choose-inner">
+        <button type="button" class="scroll-up" id="scroll-up" data-i18n-label="scrollUp" aria-label="Wróć do góry"><span aria-hidden="true">↑</span></button>
         <h2 data-i18n="chooseTitle">Jak chcesz szukać?</h2>
         <div class="welcome-actions">
           <button type="button" class="btn primary choice" id="w-swipe">
@@ -69,6 +75,8 @@
             <span class="cal-count" id="w-cal-count" hidden></span>
           </button>
           <button type="button" class="linkish" id="w-plan" hidden></button>
+        </div>
+        <p class="welcome-foot" id="welcome-foot"></p>
         </div>
       </div>
     </section>

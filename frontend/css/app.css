@@ -273,27 +273,53 @@ body.on-welcome.scrolled .topbar { background: linear-gradient(90deg, var(--bran
   38% { opacity: 0; transform: scale(1.14) translateX(-1.5%); }
   100% { opacity: 0; transform: scale(1.14) translateX(-1.5%); }
 }
-.hero-shade { background: linear-gradient(180deg, rgba(20, 28, 32,.5) 0%, rgba(20, 28, 32,.05) 30%, rgba(20, 28, 32,.2) 52%, rgba(6,26,48,.9) 100%); }
+.hero-shade { background: linear-gradient(180deg, rgba(20, 28, 32,.5) 0%, rgba(20, 28, 32,.05) 30%, rgba(20, 28, 32,.2) 52%, rgba(8,28,40,.9) 90%, #081c28 100%); }
 .hero-content { position: relative; width: 100%; max-width: 760px; margin: 0 auto; padding: 0 20px 118px; }
 .eyebrow { margin: 0 0 10px; font-size: .85em; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-light); text-shadow: 0 1px 2px rgba(0,0,0,.9), 0 0 14px rgba(0,0,0,.6); animation: fadeup .7s .1s ease-out both; }
-.eyebrow .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--gold-light); vertical-align: middle; margin-right: 4px; animation: live 1.6s ease-in-out infinite; }
+.eyebrow .dot { position: relative; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--gold-light); vertical-align: middle; margin-right: 4px; }
+.eyebrow .dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: rgba(242,193,78,.7); will-change: transform, opacity; animation: dotPing 1.6s ease-out infinite; }
+@keyframes dotPing { from { transform: scale(1); opacity: .8; } to { transform: scale(2.6); opacity: 0; } }
 .hero-title { margin: 0 0 14px; font-size: clamp(2.5rem, 9vw, 4.8rem); line-height: 1.02; font-weight: 800; letter-spacing: -.02em; text-shadow: 0 4px 24px rgba(0,0,0,.35); }
 .hero-title span { display: inline-block; animation: wordUp .8s cubic-bezier(.2,.8,.2,1.1) both; animation-delay: calc(.3s + var(--i) * .16s); }
 .hero-title span:last-child { color: var(--gold-light); }
 .hero-lead { margin: 0 0 22px; max-width: 34ch; white-space: pre-line; font-size: clamp(1.05rem, 2.6vw, 1.35rem); text-shadow: 0 2px 12px rgba(0,0,0,.5); animation: fadeup .8s 1.1s ease-out both; }
-.btn.hero-cta { background: var(--gold-light); color: #123d52; border-radius: 999px; padding: 14px 26px; min-height: 56px; font-size: 1.05em; box-shadow: 0 8px 24px rgba(0,0,0,.3); animation: fadeup .8s 1.4s ease-out both, glow 2.8s 2.4s ease-in-out infinite; }
+.btn.hero-cta { position: relative; isolation: isolate; background: var(--gold-light); color: #123d52; border-radius: 999px; padding: 14px 26px; min-height: 56px; font-size: 1.05em; box-shadow: 0 8px 24px rgba(0,0,0,.3); animation: fadeup .8s 1.4s ease-out both; }
+/* poświata przycisku: stały cień na osobnej warstwie, animujemy tylko opacity (GPU, bez przemalowywania) */
+.btn.hero-cta::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 8px 30px 4px rgba(242,193,78,.65); opacity: 0; will-change: opacity; animation: ctaGlow 2.8s 2.4s ease-in-out infinite; }
+@keyframes ctaGlow { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 .scroll-cue { position: absolute; left: 50%; bottom: 34px; translate: -50% 0; width: 30px; height: 50px; border: 2px solid rgba(255,255,255,.85); border-radius: 18px; background: rgba(20, 28, 32,.2); cursor: pointer; padding: 0; animation: fadeup .8s 1.8s ease-out both; }
 .scroll-cue span { position: absolute; left: 50%; top: 9px; width: 4px; height: 10px; margin-left: -2px; border-radius: 2px; background: #fff; animation: wheel 1.8s ease-in-out infinite; }
 .credit { position: absolute; right: 10px; bottom: 6px; margin: 0; font-size: 11px; color: rgba(255,255,255,.75); text-align: right; max-width: 70%; }
 .credit a { color: inherit; }
 @keyframes wordUp { from { opacity: 0; transform: translateY(40px) rotate(3deg); } to { opacity: 1; transform: none; } }
-@keyframes live { 0%, 100% { box-shadow: 0 0 0 0 rgba(242,193,78,.7); } 50% { box-shadow: 0 0 0 7px rgba(242,193,78,0); } }
-@keyframes glow { 0%, 100% { box-shadow: 0 8px 24px rgba(0,0,0,.3); } 50% { box-shadow: 0 8px 30px rgba(242,193,78,.6); } }
 @keyframes wheel { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(16px); } }
 @keyframes fadeup { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
-.welcome-choose { max-width: 640px; margin: 0 auto; padding: 32px 16px 20px; scroll-margin-top: 64px; }
-.welcome-choose h2 { text-align: center; font-size: 1.5em; margin: 0 0 16px; }
+/* strona główna = dwa pełne ekrany: 1) zdjęcia z wydarzeń + pytanie, 2) „Jak chcesz szukać?” na tym samym,
+   rozmytym tle. Lekkie przewinięcie albo przycisk przenosi na następny ekran (scroll-snap). */
+body.on-welcome .foot { display: none; }
+.welcome-choose { position: relative; min-height: 100svh; overflow: hidden; color: #fff; background: #0e2836;
+  display: grid; align-items: center; scroll-margin-top: 0; }
+.choose-bg { position: absolute; inset: -40px; }
+/* gotowe rozmyte kopie zdjęć (480 px, ~7 KB) – zero kosztu GPU w porównaniu z filter: blur na żywo */
+.choose-bg .slide { animation: none; }
+.choose-bg .s1 { background-image: url("/static/img/hero-4-blur.jpg"); opacity: 1; }
+.choose-bg .s2, .choose-bg .s3 { display: none; }
+.choose-shade { position: absolute; inset: 0;
+  background: linear-gradient(180deg, #081c28 0%, rgba(8,28,40,.9) 10%, rgba(14,40,54,.72) 32%, rgba(14,40,54,.7) 70%, rgba(6,20,30,.92) 100%); }
+.choose-inner { position: relative; width: 100%; max-width: 640px; margin: 0 auto; padding: 84px 16px 28px; box-sizing: border-box; }
+.welcome-choose h2 { text-align: center; font-size: clamp(1.6em, 4.5vw, 2.2em); margin: 0 0 22px; text-shadow: 0 2px 14px rgba(0,0,0,.4); }
+.scroll-up { display: grid; place-items: center; width: 44px; height: 44px; margin: 0 auto 14px; border-radius: 50%; cursor: pointer;
+  color: #fff; font-size: 1.2em; border: 1px solid rgba(255,255,255,.45); background: rgba(255,255,255,.14); }
+.scroll-up:hover { background: rgba(255,255,255,.22); }
+.welcome-foot { margin: 22px 0 0; text-align: center; font-size: .8em; color: rgba(255,255,255,.7); }
+/* przyciski na ciemnym, rozmytym tle: „szkło” zamiast białych kart */
+.welcome-choose .btn.choice.alt { background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.4); }
+.welcome-choose .btn.choice.alt:hover { background: rgba(255,255,255,.2); }
+.welcome-choose .btn.choice.cal { border-color: #f2c14e; }
+.welcome-choose .btn.choice.primary { box-shadow: 0 10px 30px rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.25); }
+.welcome-choose .linkish { color: #ffd98a; }
 .welcome-actions { display: grid; gap: 12px; }
 .welcome-actions > * { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1); }
 .welcome-choose.in .welcome-actions > * { opacity: 1; transform: none; }
@@ -1187,3 +1213,27 @@ body[data-view="welcome"] .voice-fab { bottom: 44px; } /* nad podpisem zdjęć *
 .toast.stacked .toast-body { flex: 1 1 0; min-width: 0; }
 .toast.stacked .toast-x { align-self: flex-start; }
 .toast.stacked .toast-act { order: 3; margin-left: 0; flex: 1 1 100%; white-space: normal; }
+
+
+/* przejście ekran 1 -> 2: JS ustawia tylko transform/opacity 4 elementów (raz na klatkę) – płynne także na telefonie */
+.welcome .hero .slides, .welcome .hero-content, .welcome .choose-bg, .welcome .choose-inner { transform: translateZ(0); }
+.welcome-choose h2 { transition: opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1); }
+.welcome-choose:not(.in) h2 { opacity: .6; transform: translateY(10px); }
+.welcome-choose.in .welcome-actions > :nth-child(3) { transition-delay: .24s; }
+.welcome-choose.in .welcome-actions > :nth-child(4) { transition-delay: .36s; }
+/* na ekranie 2 pasek u góry zostaje taki jak na ekranie 1 (przezroczysty), bez niebieskiego tła */
+body.on-welcome.scrolled .topbar { background: linear-gradient(rgba(20, 28, 32,.65), rgba(20, 28, 32,0)); box-shadow: none; }
+
+/* ekran 1 schowany (jesteśmy na ekranie 2) -> pokaz zdjęć stoi; nie liczymy klatek niewidocznych warstw */
+.welcome.on2 .hero .slide, .welcome.on2 .hero-content *, .welcome.on2 .scroll-cue span { animation-play-state: paused; }
+/* telefon: lżejsze zdjęcia (1080 px) i samo przenikanie bez powolnego zoomu – mniej pracy dla GPU */
+@media (max-width: 899px) {
+  .hero .s1 { background-image: url("/static/img/hero-4-m.jpg"); }
+  .hero .s2 { background-image: url("/static/img/hero-5-m.jpg"); }
+  .hero .s3 { background-image: url("/static/img/hero-6-m.jpg"); }
+  .hero .slide { animation-name: heroFade; }
+}
+@keyframes heroFade { 0% { opacity: 0; } 4% { opacity: 1; } 33% { opacity: 1; } 38% { opacity: 0; } 100% { opacity: 0; } }
+
+/* ekrany startowe: palec nie przewija natywnie (przejście robi JS, zsynchronizowane z efektami); zoom szczypaniem zostaje */
+body.on-welcome .hero, body.on-welcome .welcome-choose:not(.can-pan) { touch-action: pinch-zoom; }

@@ -44,6 +44,17 @@ python -m pytest
 
 Testy (`tests/`) sprawdzają: parser poleceń zmiany planu (PL/UA/EN), ceny ze źródeł (bez zgadywania), planer (brak nakładania, dojazd i przerwy, budżet, kolizje i „Zamiast tego możesz”), wyszukiwanie połączeń ZTM (pomijane, gdy rozkład nie jest pobrany) oraz cały przepływ przez API na prawdziwym snapshocie. Uruchom je przed scaleniem zmian do `main`.
 
+### Publiczny link (bez instalowania czegokolwiek u odbiorcy)
+
+```bash
+bash scripts/tunnel.sh
+```
+
+Skrypt uruchamia serwer i tunel Cloudflare (bez konta) i wypisuje link `https://….trycloudflare.com`, który działa na
+każdym telefonie i komputerze – razem z asystentem głosowym (mikrofon wymaga https). Klucz ElevenLabs zostaje na
+komputerze z serwerem. Komputer musi być włączony; po ponownym uruchomieniu link jest inny. Każda rozmowa
+z asystentem zużywa kredyty ElevenLabs właściciela klucza.
+
 ## b) Co to jest i dla kogo
 
 Cyfrowy pomocnik mieszkańca Gdańska, który odpowiada na pytanie *„Mam trochę wolnego czasu. Co ciekawego mogę dziś zrobić?”*. Uwzględnia czas, punkt startu, budżet, zainteresowania i potrzeby (laska/wózek, bez przesiadek, dzieci, senior, język interfejsu PL/EN).
