@@ -60,7 +60,7 @@ function resolveWhen(w) {
 function dayLabel(offset) {
   const d = new Date(`${warsawDay(new Date())}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + offset);
-  const loc = { pl: "pl-PL", en: "en-GB" }[getLang()];
+  const loc = { pl: "pl-PL", uk: "uk-UA", en: "en-GB" }[getLang()];
   return d.toLocaleDateString(loc, { weekday: "short", day: "numeric", month: "numeric", timeZone: "UTC" });
 }
 
@@ -450,7 +450,7 @@ async function finishSurvey() {
 
 // ---------- karta ----------
 function fmtWhen(e) {
-  const loc = { pl: "pl-PL", en: "en-GB" }[getLang()];
+  const loc = { pl: "pl-PL", uk: "uk-UA", en: "en-GB" }[getLang()];
   if (e.start) {
     const d = new Date(e.start);
     let s = d.toLocaleString(loc, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -560,7 +560,7 @@ function whyChips(e) {
 
 // Karta w talii: duże zdjęcie + tylko podstawy (co, kiedy, ile, jak daleko). Reszta w panelu z dołu po dotknięciu.
 function shortWhen(e) {
-  const loc = { pl: "pl-PL", en: "en-GB" }[getLang()];
+  const loc = { pl: "pl-PL", uk: "uk-UA", en: "en-GB" }[getLang()];
   if (e.start) {
     const d = new Date(e.start);
     return `${d.toLocaleDateString(loc, { weekday: "short", day: "numeric", month: "numeric" })} · ${d.toLocaleTimeString(loc, { hour: "2-digit", minute: "2-digit" })}`;
@@ -692,7 +692,7 @@ function renderDeck(animate = false) {
 }
 
 // ---------- komunikaty u góry ekranu (budżet, kolizje) ----------
-const zl = (v) => `${Number(v).toLocaleString({ pl: "pl-PL", en: "en-GB" }[getLang()], { maximumFractionDigits: 2 })} zł`;
+const zl = (v) => `${Number(v).toLocaleString({ pl: "pl-PL", uk: "uk-UA", en: "en-GB" }[getLang()], { maximumFractionDigits: 2 })} zł`;
 
 function toast(html, kind = "info", ms = 5000, action = null, key = null) {
   const box = $("#toasts");
@@ -760,7 +760,7 @@ async function afterLike(e, r) {
 }
 
 // ---------- okno „kolizja w czasie” ----------
-const fmtDay = (iso) => new Date(iso).toLocaleDateString({ pl: "pl-PL", en: "en-GB" }[getLang()], { weekday: "long", day: "numeric", month: "long" });
+const fmtDay = (iso) => new Date(iso).toLocaleDateString({ pl: "pl-PL", uk: "uk-UA", en: "en-GB" }[getLang()], { weekday: "long", day: "numeric", month: "long" });
 
 function conflictReason(c) {
   const until = `${c.end_estimated ? "~" : ""}${hm(c.end)}`;
@@ -860,7 +860,7 @@ function gcalLink(e) {
 async function openCalendar() {
   const dlg = $("#cal-dlg");
   const evs = state.sid ? (await api(`/api/session/${state.sid}/liked`)).events.filter((e) => e.start || e.date_from) : [];
-  const loc = { pl: "pl-PL", en: "en-GB" }[getLang()];
+  const loc = { pl: "pl-PL", uk: "uk-UA", en: "en-GB" }[getLang()];
   const dayKey = (e) => (e.start ? isoDay(new Date(e.start)) : e.date_from.slice(0, 10));
   const days = new Map();
   evs.forEach((e) => { const k = dayKey(e); if (!days.has(k)) days.set(k, []); days.get(k).push(e); });
@@ -898,7 +898,7 @@ async function openBudget(given = null) {
     refreshAfterBudget();
     return;
   }
-  const loc = { pl: "pl-PL", en: "en-GB" }[getLang()];
+  const loc = { pl: "pl-PL", uk: "uk-UA", en: "en-GB" }[getLang()];
   const when = (i) => i.start ? new Date(i.start).toLocaleString(loc, { weekday: "short", day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" }) : (i.date || "");
   const suggest = Math.ceil(b.spent);
   dlg.innerHTML = `<form method="dialog" class="dlg">
@@ -1156,7 +1156,7 @@ function flexibleVisit(e) {
 }
 
 function shortVisitDay(day) {
-  const loc = { pl: "pl-PL", en: "en-GB" }[getLang()];
+  const loc = { pl: "pl-PL", uk: "uk-UA", en: "en-GB" }[getLang()];
   return new Date(`${day}T12:00:00Z`).toLocaleDateString(loc, { day: "numeric", month: "short", timeZone: "UTC" });
 }
 
@@ -1247,7 +1247,7 @@ function savedGroups(events) {
 
 function savedDateLabel(day, monthOnly = false) {
   if (!day) return t("savedNoDate");
-  const locale = { pl: "pl-PL", en: "en-GB" }[getLang()];
+  const locale = { pl: "pl-PL", uk: "uk-UA", en: "en-GB" }[getLang()];
   return new Date(`${day}T12:00:00Z`).toLocaleDateString(locale, {
     month: "long", year: "numeric", ...(monthOnly ? {} : { day: "numeric" }), timeZone: "UTC",
   });
@@ -1461,7 +1461,7 @@ async function renderPlan(given = null, feedback = "") {
     </div>`;
   })();
 
-  const loc = { pl: "pl-PL", en: "en-GB" }[getLang()];
+  const loc = { pl: "pl-PL", uk: "uk-UA", en: "en-GB" }[getLang()];
   const dayName = new Date(`${p.date}T12:00:00`).toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long" });
   body.innerHTML = `${p.horizon && p.horizon.length > 1 ? `<div class="week-strip" id="week-strip" role="tablist" aria-label="${t("wholeWeek")}"></div>` : ""}<header class="plan-head"><h2>${esc(dayName.charAt(0).toUpperCase() + dayName.slice(1))}</h2>
     <p>${hm(p.window.from)}–${hm(p.window.to)} · ${t("start")}: ${esc(state.profile.start.name || "—")}</p>
@@ -1556,7 +1556,7 @@ async function renderWeekStrip(p) {
   const w = await api(`/api/session/${state.sid}/week`);
   const strip = $("#week-strip");
   if (!strip) return;
-  const loc = { pl: "pl-PL", en: "en-GB" }[getLang()];
+  const loc = { pl: "pl-PL", uk: "uk-UA", en: "en-GB" }[getLang()];
   strip.innerHTML = w.days.map((d) => {
     const dt = new Date(`${d.date}T12:00:00`);
     const sel = d.date === p.state.date;
@@ -1690,7 +1690,7 @@ const fill = (key, n) => t(key).replace("{n}", n);
 async function renderWelcome() {
   // Tytuł słowo po słowie (animacja w CSS), data dnia i liczba prawdziwych wydarzeń na dziś.
   $("#hero-title").innerHTML = t("heroTitle").split(" ").map((w, i) => `<span style="--i:${i}">${esc(w)}</span>`).join(" ");
-  const loc = { pl: "pl-PL", en: "en-GB" }[getLang()];
+  const loc = { pl: "pl-PL", uk: "uk-UA", en: "en-GB" }[getLang()];
   $("#hero-date").textContent = `Gdańsk · ${new Date().toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long" })}`;
   const planLink = $("#w-plan");
   planLink.hidden = true;

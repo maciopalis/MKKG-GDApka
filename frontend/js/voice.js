@@ -129,7 +129,7 @@ export function initVoice(ctx) {
         // kontekst dla agenta (bez danych osobowych: wieku i płci nie wysyłamy – tylko „mów wolniej”)
         dynamicVariables: {
           today: new Date().toISOString().slice(0, 10),
-          ui_language: ctx.lang(),
+          ui_language: ctx.lang() === "uk" ? "pl" : ctx.lang(),
           start_place: p.start?.name || "",
           budget_pln: p.budget ?? "brak limitu",
           interests: (p.interests || []).join(", "),

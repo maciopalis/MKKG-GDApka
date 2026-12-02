@@ -31,7 +31,7 @@ i otwórz adres `https://…trycloudflare.com`.
 
 ## 2. Agent w panelu ElevenLabs (Agents → Create agent)
 
-- **Język**: polski. W panelu agenta można też włączyć angielski.
+- **Język**: polski. W panelu agenta można też włączyć angielski. Przy ukraińskim interfejsie aplikacja przekazuje agentowi polski jako język rozmowy.
 - **Głos**: ciepły, spokojny; mówi wolniej i prościej do seniorów (to jest w prompcie niżej).
 - **First message**: `Cześć! Jestem asystentem GDApki. Masz trochę wolnego czasu? Powiedz, kiedy i ile chcesz wydać, a coś znajdę.`
 - **Security**: włącz *Enable authentication* (wtedy działa tylko przez nasz podpisany adres).
