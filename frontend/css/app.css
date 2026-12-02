@@ -275,7 +275,7 @@ body.on-welcome.scrolled .topbar { background: linear-gradient(90deg, var(--bran
 }
 .hero-shade { background: linear-gradient(180deg, rgba(20, 28, 32,.5) 0%, rgba(20, 28, 32,.05) 30%, rgba(20, 28, 32,.2) 52%, rgba(6,26,48,.9) 100%); }
 .hero-content { position: relative; width: 100%; max-width: 760px; margin: 0 auto; padding: 0 20px 118px; }
-.eyebrow { margin: 0 0 10px; font-size: .85em; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-light); text-shadow: 0 1px 2px rgba(0,0,0,.9), 0 0 14px rgba(0,0,0,.6); animation: fadeup .7s .1s ease-out both; }
+.eyebrow { margin: 0 0 10px; font-size: .85em; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-light); text-shadow: 0 2px 4px rgba(0,0,0,.95), 0 0 12px rgba(0,0,0,.8); animation: fadeup .7s .1s ease-out both; }
 .eyebrow .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--gold-light); vertical-align: middle; margin-right: 4px; animation: live 1.6s ease-in-out infinite; }
 .hero-title { margin: 0 0 14px; font-size: clamp(2.5rem, 9vw, 4.8rem); line-height: 1.02; font-weight: 800; letter-spacing: -.02em; text-shadow: 0 2px 6px rgba(0,0,0,.6), 0 4px 24px rgba(0,0,0,.35); }
 .hero-title span { display: inline-block; animation: wordUp .8s cubic-bezier(.2,.8,.2,1.1) both; animation-delay: calc(.3s + var(--i) * .16s); }
@@ -1184,8 +1184,9 @@ body[data-view="welcome"] .voice-fab { bottom: 44px; } /* nad podpisem zdjęć *
 .step-err { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; font-weight: 700; color: #8e1426;
   background: color-mix(in srgb, var(--no) 10%, var(--card)); border: 1px solid color-mix(in srgb, var(--no) 35%, transparent); }
 
-/* kolizja: tekst na całą szerokość, przycisk pod spodem */
+/* kolizja: tekst na całą szerokość, działania pod spodem */
 .toast.stacked { flex-wrap: wrap; }
 .toast.stacked .toast-body { flex: 1 1 0; min-width: 0; }
 .toast.stacked .toast-x { align-self: flex-start; }
-.toast.stacked .toast-act { order: 3; margin-left: 0; flex: 1 1 100%; white-space: normal; }
+.toast.stacked .toast-act { order: 3; margin-left: 0; flex: 1 1 100%; min-height: 44px; white-space: normal; }
+.toast-act.neutral { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
