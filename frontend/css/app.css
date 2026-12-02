@@ -47,9 +47,12 @@ a { color: var(--brand); }
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   padding: 10px 16px; background: linear-gradient(90deg, var(--brand-dark), #1f5f7a); color: var(--brand-ink);
 }
-.brand { background: none; border: 0; color: inherit; font-weight: 800; font-size: 1.15em; padding: 0; cursor: pointer; }
-.brand-logo { width: 24px; height: 24px; margin-right: 6px; }
-.brand span { color: #ffd98a; font-weight: 600; }
+.brand {
+  display: inline-flex; align-items: center; gap: 2px;
+  background: none; border: 0; color: inherit; font-weight: 800; font-size: 1.15em; padding: 0; cursor: pointer;
+}
+.brand-logo { flex: none; width: 40px; height: 40px; }
+.brand-accent { color: #fdc61e; }
 .topbar-actions { display: flex; gap: 8px; }
 .topbar select, .pill {
   background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.4); color: #fff;
