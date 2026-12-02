@@ -68,7 +68,10 @@ export function initVoice(ctx) {
       { duration: reduce ? 1 : reverse ? 360 : 560, easing: "cubic-bezier(.2,.9,.25,1)", fill: "both" }).finished;
   }
 
-  async function open() {
+  let opener = fab;
+  async function open(trigger = fab) {
+    if (shown) return;
+    opener = trigger;
     shown = true;
     fab.classList.remove("live");
     overlay.hidden = false;
@@ -107,7 +110,7 @@ export function initVoice(ctx) {
     await flip(true);
     overlay.hidden = true;
     fab.classList.remove("away");
-    fab.focus();
+    (opener.getClientRects().length ? opener : fab).focus();
   }
 
   // ---------- rozmowa ----------
@@ -830,7 +833,9 @@ export function initVoice(ctx) {
   placeFab();
 
   // ---------- zdarzenia ----------
-  fab.addEventListener("click", () => open().catch(console.error));
+  for (const trigger of [fab, $("#hero-voice")]) {
+    trigger.addEventListener("click", () => open(trigger).catch(console.error));
+  }
   // ✕ w prawym górnym rogu = to samo co „Zakończ”: kończy rozmowę i zamyka panel
   $("#voice-x").addEventListener("click", async () => {
     try { if (conv || starting) await stop(); await close(); } catch (err) { console.error(err); }

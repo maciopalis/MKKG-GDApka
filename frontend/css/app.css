@@ -275,19 +275,22 @@ body.on-welcome.scrolled .topbar { background: linear-gradient(90deg, var(--bran
 }
 .hero-shade { background: linear-gradient(180deg, rgba(20, 28, 32,.5) 0%, rgba(20, 28, 32,.05) 30%, rgba(20, 28, 32,.2) 52%, rgba(8,28,40,.9) 90%, #081c28 100%); }
 .hero-content { position: relative; width: 100%; max-width: 760px; margin: 0 auto; padding: 0 20px 118px; }
-.eyebrow { margin: 0 0 10px; font-size: .85em; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-light); text-shadow: 0 1px 2px rgba(0,0,0,.9), 0 0 14px rgba(0,0,0,.6); animation: fadeup .7s .1s ease-out both; }
+.eyebrow { margin: 0 0 10px; font-size: .85em; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold-light); text-shadow: 0 2px 4px rgba(0,0,0,.95), 0 0 12px rgba(0,0,0,.8); animation: fadeup .7s .1s ease-out both; }
 .eyebrow .dot { position: relative; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--gold-light); vertical-align: middle; margin-right: 4px; }
 .eyebrow .dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: rgba(242,193,78,.7); will-change: transform, opacity; animation: dotPing 1.6s ease-out infinite; }
 @keyframes dotPing { from { transform: scale(1); opacity: .8; } to { transform: scale(2.6); opacity: 0; } }
-.hero-title { margin: 0 0 14px; font-size: clamp(2.5rem, 9vw, 4.8rem); line-height: 1.02; font-weight: 800; letter-spacing: -.02em; text-shadow: 0 4px 24px rgba(0,0,0,.35); }
+.hero-title { margin: 0 0 14px; font-size: clamp(2.5rem, 9vw, 4.8rem); line-height: 1.02; font-weight: 800; letter-spacing: -.02em; text-shadow: 0 2px 6px rgba(0,0,0,.6), 0 4px 24px rgba(0,0,0,.35); }
 .hero-title span { display: inline-block; animation: wordUp .8s cubic-bezier(.2,.8,.2,1.1) both; animation-delay: calc(.3s + var(--i) * .16s); }
 .hero-title span:last-child { color: var(--gold-light); }
-.hero-lead { margin: 0 0 22px; max-width: 34ch; white-space: pre-line; font-size: clamp(1.05rem, 2.6vw, 1.35rem); text-shadow: 0 2px 12px rgba(0,0,0,.5); animation: fadeup .8s 1.1s ease-out both; }
-.btn.hero-cta { position: relative; isolation: isolate; background: var(--gold-light); color: #123d52; border-radius: 999px; padding: 14px 26px; min-height: 56px; font-size: 1.05em; box-shadow: 0 8px 24px rgba(0,0,0,.3); animation: fadeup .8s 1.4s ease-out both; }
+.hero-lead { margin: 0 0 22px; max-width: 34ch; white-space: pre-line; font-size: clamp(1.05rem, 2.6vw, 1.35rem); text-shadow: 0 1px 5px rgba(0,0,0,.72), 0 2px 12px rgba(0,0,0,.5); animation: fadeup .8s 1.1s ease-out both; }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.btn.hero-cta { max-width: 100%; position: relative; isolation: isolate; background: var(--gold-light); color: #123d52; border-radius: 999px; padding: 14px 26px; min-height: 56px; font-size: 1.05em; box-shadow: 0 8px 24px rgba(0,0,0,.3); animation: fadeup .8s 1.4s ease-out both; }
 /* poświata przycisku: stały cień na osobnej warstwie, animujemy tylko opacity (GPU, bez przemalowywania) */
 .btn.hero-cta::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
   box-shadow: 0 8px 30px 4px rgba(242,193,78,.65); opacity: 0; will-change: opacity; animation: ctaGlow 2.8s 2.4s ease-in-out infinite; }
 @keyframes ctaGlow { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+.btn.hero-voice { background: #f5fbff; animation: fadeup .8s 1.4s ease-out both; }
+.btn.hero-voice::after { display: none; } /* poświata tylko dla żółtego przycisku */
 .scroll-cue { position: absolute; left: 50%; bottom: 34px; translate: -50% 0; width: 30px; height: 50px; border: 2px solid rgba(255,255,255,.85); border-radius: 18px; background: rgba(20, 28, 32,.2); cursor: pointer; padding: 0; animation: fadeup .8s 1.8s ease-out both; }
 .scroll-cue span { position: absolute; left: 50%; top: 9px; width: 4px; height: 10px; margin-left: -2px; border-radius: 2px; background: #fff; animation: wheel 1.8s ease-in-out infinite; }
 .credit { position: absolute; right: 10px; bottom: 6px; margin: 0; font-size: 11px; color: rgba(255,255,255,.75); text-align: right; max-width: 70%; }
@@ -1208,11 +1211,12 @@ body[data-view="welcome"] .voice-fab { bottom: 44px; } /* nad podpisem zdjęć *
 .step-err { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; font-weight: 700; color: #8e1426;
   background: color-mix(in srgb, var(--no) 10%, var(--card)); border: 1px solid color-mix(in srgb, var(--no) 35%, transparent); }
 
-/* kolizja: tekst na całą szerokość, przycisk pod spodem */
+/* kolizja: tekst na całą szerokość, działania pod spodem */
 .toast.stacked { flex-wrap: wrap; }
 .toast.stacked .toast-body { flex: 1 1 0; min-width: 0; }
 .toast.stacked .toast-x { align-self: flex-start; }
-.toast.stacked .toast-act { order: 3; margin-left: 0; flex: 1 1 100%; white-space: normal; }
+.toast.stacked .toast-act { order: 3; margin-left: 0; flex: 1 1 100%; min-height: 44px; white-space: normal; }
+.toast-act.neutral { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
 
 
 /* przejście ekran 1 -> 2: JS ustawia tylko transform/opacity 4 elementów (raz na klatkę) – płynne także na telefonie */
@@ -1237,3 +1241,5 @@ body.on-welcome.scrolled .topbar { background: linear-gradient(rgba(20, 28, 32,.
 
 /* ekrany startowe: palec nie przewija natywnie (przejście robi JS, zsynchronizowane z efektami); zoom szczypaniem zostaje */
 body.on-welcome .hero, body.on-welcome .welcome-choose:not(.can-pan) { touch-action: pinch-zoom; }
+/* asystent otwarty: strona pod spodem się nie przewija (kółko/palec nad panelem nie „przelatuje” do strony) */
+html:has(.voice-overlay:not([hidden])) { overflow: hidden; }

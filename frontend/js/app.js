@@ -701,34 +701,56 @@ function toast(html, kind = "info", ms = 5000, action = null, key = null) {
   el.className = `toast ${kind}`;
   if (key) el.dataset.key = key;
   el.setAttribute("role", kind === "info" ? "status" : "alert");
-  el.innerHTML = `<div class="toast-body">${html}</div>${action ? `<button type="button" class="toast-act">${esc(action.label)}</button>` : ""}
+  const actions = Array.isArray(action) ? action : action ? [action] : [];
+  el.innerHTML = `<div class="toast-body">${html}</div>
+    ${actions.map((a) => `<button type="button" class="toast-act${a.neutral ? " neutral" : ""}">${esc(a.label)}</button>`).join("")}
     <button type="button" class="toast-x" aria-label="${t("close")}">✕</button>`;
   const close = () => { el.classList.add("out"); setTimeout(() => el.remove(), 250); };
   el.querySelector(".toast-x").addEventListener("click", close);
-  if (action) el.querySelector(".toast-act").addEventListener("click", () => { close(); action.run(); });
+  el.querySelectorAll(".toast-act").forEach((button, i) => button.addEventListener("click", () => {
+    if (el.classList.contains("out")) return;
+    close();
+    actions[i].run?.();
+  }));
   box.prepend(el);
   while (box.children.length > 2) box.lastElementChild.remove();
   setTimeout(close, ms);
 }
 
 // kolizja z już wybranym (ten sam czas albo nie zdążysz dojechać) – od razu, bez blokującego okna
-function showConflictToast(r) {
-  const confl = r.conflicts || [];
-  if (!confl.length) return;
-  const c = confl[0];
-  const more = confl.length > 1 ? ` <span class="est">(+${confl.length - 1})</span>` : "";
-  toast(`⏰ <b>${t("conflictNow")}</b>${more}<br>${conflictReason(c)}<br><small class="est">${t("conflictPlanPicks")}</small>`,
-    "bad stacked", 10000, {
-      label: t("removeOther"),
-      run: async () => {
-        let last;
-        for (const x of confl) last = await api(`/api/session/${state.sid}/unlike`, { method: "POST", body: { event_id: x.id } });
-        if (last) $("#liked-count").textContent = last.liked_count;
-        toast(`✓ ${t("removedPick")}: „${esc(short(c.title))}”`, "ok", 3000, null, "conflict");
-        if (!$("#view-liked").hidden) renderLiked().catch(onError);
-        if (!$("#view-plan").hidden) renderPlan().catch(onError);
-      },
-    }, "conflict");
+function showConflictToast(e, r) {
+  const conflicts = r.conflicts || [];
+  if (!conflicts.length) return;
+  const [first] = conflicts;
+  const more = conflicts.length > 1 ? ` <span class="est">(+${conflicts.length - 1})</span>` : "";
+  const sid = state.sid;
+  const remove = (events) => async () => {
+    const removed = [];
+    let last;
+    try {
+      for (const event of events) {
+        if (state.sid !== sid) return;
+        last = await api(`/api/session/${sid}/unlike`, { method: "POST", body: { event_id: event.id } });
+        removed.push(event);
+      }
+    } catch (error) { onError(error); }
+    if (!last || state.sid !== sid) return;
+    likedChanged(last.liked_count);
+    for (const event of removed) {
+      explore.liked.delete(event.id);
+      refreshPin(event.id);
+    }
+    if (!$("#view-explore").hidden && removed.some((event) => event.id === explore.sel)) openDetail(explore.sel);
+    if (!$("#view-plan").hidden) renderPlan().catch(onError);
+    const names = removed.map((event) => `„${esc(short(event.title))}”`).join(", ");
+    toast(`✓ ${t("removedPick")}: ${names}`, "ok", 3000, null, "conflict");
+  };
+  toast(`⏰ <b>${t("conflictNow")}</b>${more}<br>${conflictReason(first)}<br><small class="est">${t("conflictPlanPicks")}</small>`,
+    "bad stacked", 18000, [
+      { label: t("conflictKeepNew"), run: remove(conflicts) },
+      { label: t("conflictKeepEarlier"), run: remove([e]) },
+      { label: t("conflictKeepAll"), neutral: true },
+    ], "conflict");
 }
 
 async function afterLike(e, r) {
@@ -749,10 +771,8 @@ async function afterLike(e, r) {
   const over = b.budget != null && b.over_by > 0;
   toast(msg, over ? "bad" : "ok", over ? 8000 : p.basis === "free" ? 2500 : 4000, over ? { label: t("whatNow"), run: () => openBudget() } : null, "price");
 
-  // 2) Kolizja: od razu krótki komunikat (bez blokującego okna z #27) – z czym koliduje i dlaczego,
-  //    z jednym przyciskiem „Usuń X” (zostaje nowe). Bez kliknięcia zostają oba, a plan wybierze, co się mieści
-  //    („Zamiast tego możesz…” przy punkcie planu).
-  showConflictToast(r);
+  // 2) Kolizja: powiadomienie z wyborem bez blokującego okna.
+  showConflictToast(e, r);
   // 3) przekroczony budżet -> okno (samo tylko w chwili przekroczenia)
   const nowOver = b.budget != null && b.over_by > 0;
   if (nowOver && !state.wasOver) openBudget(b).catch(onError);
@@ -1824,7 +1844,7 @@ function openDetail(id) {
       });
       likedChanged(r.liked_count);
       announceVisit(e, r.visit_date);
-      showConflictToast(r);
+      showConflictToast(e, r);
       explore.liked.add(id);
       b.textContent = "✓ " + t("addedLiked");
       $("#tabbar").hidden = false;
