@@ -9,6 +9,14 @@ export function initVoice(ctx) {
   const fab = $("#voice-fab"), overlay = $("#voice-overlay"), glass = $("#voice-glass");
   const statusEl = $("#voice-status"), logEl = $("#voice-log"), mainBtn = $("#voice-main"), orb = $("#voice-orb");
   const micBtn = $("#voice-mic"), micHint = $("#voice-mic-hint"), focusEl = $("#voice-focus");
+  const hintEl = $(".voice-hint");
+  let hintIdx = 0;
+  setInterval(() => {
+    if (!hintEl || glass.classList.contains("said") || overlay.hidden) return;
+    hintIdx = (hintIdx + 1) % 4;
+    hintEl.classList.add("swap");
+    setTimeout(() => { hintEl.textContent = t(hintIdx ? `vHint${hintIdx + 1}` : "vHint"); hintEl.classList.remove("swap"); }, 250);
+  }, 6000);
   const mapBox = $("#voice-map"), mapSum = $("#voice-map-sum"), paceBox = $("#voice-pace");
   let conv = null, raf = 0, mode = "listening", config = null;
   let starting = false; // trwa łączenie – drugi start (klik, auto-start) jest ignorowany, inaczej agent wita się 2×
@@ -17,6 +25,7 @@ export function initVoice(ctx) {
   // krótkie dotknięcie = włącz/wyłącz słuchanie. Spacja działa tak samo jak przytrzymanie.
   const HOLD_MS = 350;
   let muted = false, holding = false, pressAt = 0, wasMuted = false, lastPing = 0;
+  let holdShown = false, holdTimer = 0; // czerwony stan „mów…” dopiero po HOLD_MS – krótkie dotknięcie nie miga
 
   const setState = (s, text) => {
     glass.dataset.state = s;
@@ -29,12 +38,16 @@ export function initVoice(ctx) {
   };
   function renderMic() {
     micBtn.hidden = micHint.hidden = !conv;
-    const st = holding ? "holding" : muted ? "muted" : "on";
+    const st = holding && holdShown ? "holding" : muted ? "muted" : "on";
     micBtn.dataset.mic = st;
     micBtn.setAttribute("aria-pressed", String(!muted || holding));
     micBtn.innerHTML = `<span class="mic-ico" aria-hidden="true">${st === "muted" ? "🔇" : "🎙"}</span><span>${t("vMic_" + st)}</span>`;
   }
   const idleStatus = () => (muted ? t("v_muted") : t("v_listening"));
+  // Agent sam odzywa się po kilku sekundach ciszy. Liczymy takie odezwania; po SILENCE_LIMIT z rzędu
+  // (bez żadnej wypowiedzi użytkownika) kończymy rozmowę, zamiast słuchać i ponaglać w nieskończoność.
+  const SILENCE_GAP_MS = 5000, SILENCE_LIMIT = 3;
+  let listenSince = 0, silences = 0;
   // tagi audio ElevenLabs v3 ([happy], [slow], [whispers]…) sterują głosem, ale w czacie ich nie pokazujemy
   const stripAudioTags = (text) => String(text)
     .replace(/\[[^\]]{1,30}\]/g, "")
@@ -119,6 +132,8 @@ export function initVoice(ctx) {
     if (!window.isSecureContext) { setState("error", t("vInsecure")); return; }
     if (conv || starting) return;
     starting = true;
+    silences = 0; listenSince = 0;
+    glass.classList.remove("said"); // nowa rozmowa: znów pokazujemy przykładowe zdania
     setState("connecting");
     try {
       const [{ Conversation }, sess] = await Promise.all([import(SDK_URL), api("/api/voice/session")]);
@@ -144,12 +159,20 @@ export function initVoice(ctx) {
         onDisconnect: () => { conv = null; holding = false; stopMeter(); fab.classList.remove("live"); setState("idle", t("vEnded")); },
         onError: (msg) => { log("sys", `⚠ ${msg}`); },
         onModeChange: ({ mode: m }) => {
+          if (m === "listening" && mode !== "listening") listenSince = performance.now();
           mode = m;
           if (m === "speaking") setState("speaking");
           else if (glass.dataset.state !== "thinking") setState("listening", holding ? t("v_holding") : idleStatus());
         },
         onMessage: ({ source, message }) => {
           if (source === "user") unduck(); // serwer przyjął wypowiedź – następna odpowiedź agenta ma być słyszalna
+          if (source === "user") { silences = 0; glass.classList.add("said"); }
+          else if (!holding && listenSince && performance.now() - listenSince >= SILENCE_GAP_MS && ++silences >= SILENCE_LIMIT) {
+            silences = 0;
+            log("sys", t("vSilenceEnd"));
+            stop().catch(() => {});
+            return;
+          }
           log(source === "user" ? "me" : "ai", message);
           // użytkownik skończył mówić, agent jeszcze nie mówi -> pokaż, że myśli (zamiast ciszy)
           if (source === "user" && mode !== "speaking" && !holding) setState("thinking");
@@ -785,14 +808,17 @@ export function initVoice(ctx) {
     if (!conv || holding) return;
     duck();
     holding = true; pressAt = performance.now(); wasMuted = muted;
-    setMuted(false);
+    setMuted(false); // słuchamy od razu, żeby nie uciąć początku wypowiedzi
     try { conv.sendUserActivity(); } catch {}
     lastPing = performance.now();
-    setState("listening", t("v_holding"));
+    clearTimeout(holdTimer);
+    holdTimer = setTimeout(() => { if (holding) { holdShown = true; setState("listening", t("v_holding")); } }, HOLD_MS);
   }
   function pressEnd() {
     if (!holding) return;
     holding = false;
+    clearTimeout(holdTimer);
+    holdShown = false;
     const held = performance.now() - pressAt;
     if (ducked) { clearTimeout(duckTimer); duckTimer = setTimeout(unduck, 5000); } // awaryjnie: głos wraca najpóźniej po 5 s
     if (held >= HOLD_MS) {
