@@ -1364,7 +1364,6 @@ function drawMap() {
 const hm = (iso) => (iso ? iso.slice(11, 16) : "");
 state.plan = null;
 
-const QUICK = [["near", "qNear"], ["set_to", "qNoEvening", { time: "18:00" }], ["cheaper", "qCheaper"], ["free", "qFree"], ["add", "qAdd"]];
 
 async function renderPlan(given = null, feedback = "") {
   const body = $("#plan-body");
@@ -1478,11 +1477,6 @@ async function renderPlan(given = null, feedback = "") {
       <button type="button" class="btn ghost small" data-qedit="3" aria-label="${t("qeBudget")}" title="${t("qeBudget")}">💰</button>
     </div></header>
     ${wBar}
-    <form id="cmd-form" class="cmd" autocomplete="off">
-      <label for="cmd" class="cmd-label">${t("cmdLabel")}</label>
-      <div class="row"><input id="cmd" placeholder="${esc(t("cmdPlaceholder"))}"><button class="btn primary small" type="submit">${t("cmdGo")}</button></div>
-      <div class="chips">${QUICK.map(([op, k], i) => `<button type="button" class="chip" data-quick="${i}">${t(k)}</button>`).join("")}</div>
-    </form>
     ${feedback ? `<p class="feedback" role="status">${feedback}</p>` : ""}
     ${active.length ? `<p class="est">${t("activeChanges")}: ${active.map(esc).join(" · ")} · <button type="button" class="linkish" id="plan-restore">${t("restore")}</button></p>` : ""}
     <p>${costLine}</p>
@@ -1496,11 +1490,6 @@ async function renderPlan(given = null, feedback = "") {
     if (r.liked_count != null) $("#liked-count").textContent = r.liked_count;
     renderPlan(r.plan, r.understood ? r.applied.map(appliedText).join(" ") : esc(t("notUnderstood")));
   };
-  $("#cmd-form").addEventListener("submit", (ev) => { ev.preventDefault(); const v = $("#cmd").value.trim(); if (v) modify({ command: v }).catch(onError); });
-  body.querySelectorAll("[data-quick]").forEach((b) => b.addEventListener("click", () => {
-    const [op, , extra] = QUICK[Number(b.dataset.quick)];
-    modify({ ops: [{ op, ...(extra || {}) }] }).catch(onError);
-  }));
   $("#toggle-rain")?.addEventListener("click", async () => {
     const next = await api(`/api/session/${state.sid}/plan`, {
       method: "POST", body: { kind: state.planKind, date: state.planDate || null, rain_mode: !p.state.rain_mode },

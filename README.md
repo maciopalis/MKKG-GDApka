@@ -76,7 +76,7 @@ Myśleliśmy o konkretnych osobach: pani Krystyna (Orunia, laska), Kuba (student
 
 Planer jest deterministyczny (ważone planowanie przedziałów z czasem dojazdu). Gotowy harmonogram dostaje **prawdziwe połączenia z rozkładu ZTM** (pieszo do przystanku → tramwaj/autobus, max 1 przesiadka, „bez przesiadek” z ankiety) i wyraźne „Wyjdź o …”. Źródła prawie nigdy nie podają godziny końca, więc czas trwania szacujemy według kategorii i oznaczamy „~ koniec szacunkowo”.
 
-| Zmiana planu jednym zdaniem | „coś bliżej”, „bez wieczoru”, „taniej”, „za darmo”, „zamień 2”, „usuń pierwszy”, „od 14”, „dodaj coś”, „od nowa” – wpisane albo wybrane przyciskiem. Parser tekstu rozpoznaje polecenia po polsku, angielsku i ukraińsku. Agent głosowy korzysta z tego samego endpointu | wszyscy; szybkie przyciski dla osób, które nie chcą pisać |
+| Zmiana planu jednym zdaniem | „coś bliżej”, „bez wieczoru”, „taniej”, „za darmo”, „zamień 2”, „usuń pierwszy”, „od 14”, „dodaj coś”, „od nowa” – wystarczy powiedzieć to asystentowi głosowemu (narzędzie `modify_plan`), a plan i mapa zmieniają się na żywo w trakcie rozmowy. Parser rozpoznaje polecenia po polsku, angielsku i ukraińsku. W planie: „Zamiast tego możesz…” przy kolizjach, przyciski 📅 📍 💰 i plan na deszcz | wszyscy; bez pisania – mówisz, co zmienić |
 | Zamiennik, gdy coś odpada | „Zamień” przy punkcie planu wstawia najlepiej dopasowane wydarzenie z tej samej luki czasowej | wszyscy |
 
 Planowane: plan B na deszcz (Open-Meteo), plan tygodniowy, informacje o barierach z OSM, asystent głosowy ElevenLabs, wspólne wyjście.

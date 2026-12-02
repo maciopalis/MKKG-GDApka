@@ -233,11 +233,6 @@ main { max-width: 640px; margin: 0 auto; padding: 16px; }
 #plan-map { height: 320px; border-radius: var(--radius); overflow: hidden; margin: 8px 0 12px; }
 .num-pin { background: var(--brand); color: #fff; border-radius: 50%; display: grid; place-items: center; font-weight: 800; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
 
-.cmd { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; margin: 8px 0 12px; }
-.cmd-label { display: block; font-weight: 700; margin-bottom: 6px; }
-.cmd input { flex: 1; min-width: 0; border: 2px solid var(--line); background: var(--bg); border-radius: 12px; padding: 10px 12px; min-height: 48px; }
-.cmd .chips { margin-top: 10px; }
-.cmd .chip { min-height: 42px; padding: 6px 14px; }
 .feedback { background: var(--chip); border-left: 4px solid var(--gold); border-radius: 8px; padding: 8px 12px; }
 .linkish { background: none; border: 0; padding: 0; color: var(--brand); text-decoration: underline; cursor: pointer; }
 
