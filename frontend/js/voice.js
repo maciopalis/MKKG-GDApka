@@ -223,6 +223,7 @@ export function initVoice(ctx) {
   const clip = (txt, n) => (txt && txt.length > n ? `${txt.slice(0, n).replace(/\s+\S*$/, "")}…` : txt || null);
   let lastFound = new Map(); // ID -> karta z ostatniego search (ma cenę „dla mnie” i dojazd)
   let current = null;
+  let browsing = "new"; // "new" = nowe propozycje, "skipped" = przeglądamy wcześniej pominięte (show_skipped)
   let currentEvent = null; // pełny obiekt wydarzenia na ekranie (do przeliczenia trasy po zmianie startu)
   let pendingRoute = Promise.resolve(null);
   // trasa dla agenta: czekamy najwyżej chwilę, żeby nie robić długich pauz w rozmowie
@@ -243,7 +244,7 @@ export function initVoice(ctx) {
     focusEl.innerHTML = `
       <div class="vf-img">
         ${e.image_url ? `<img alt="" decoding="async">` : ""}
-        <span class="vf-tag">${esc(t("vNowTalking"))}${n > 1 ? ` · ${i + 1}/${n}` : ""}</span></div>
+        <span class="vf-tag${browsing === "skipped" ? " skipped" : ""}">${esc(t(browsing === "skipped" ? "vSkippedTag" : "vNowTalking"))}${n > 1 ? ` · ${i + 1}/${n}` : ""}</span></div>
       <div class="vf-body">
         <h3>${esc(e.title)}</h3>
         <p class="vf-meta">${meta.map((m) => `<span${m.startsWith("🚋") ? ' class="vf-travel"' : ""}>${esc(m)}</span>`).join("")}</p>
@@ -291,6 +292,7 @@ export function initVoice(ctx) {
   async function nextProposal() {
     let ids = [...lastFound.keys()].filter((id) => !decided.has(id));
     if (!ids.length) {
+      browsing = "new";
       const r = await api(`/api/session/${ctx.getSid()}/cards?n=5`);
       lastFound = new Map(r.cards.map((c, i) => [c.id, { c, i, n: r.cards.length }]));
       ids = [...lastFound.keys()].filter((id) => !decided.has(id));
@@ -608,6 +610,7 @@ export function initVoice(ctx) {
     async search({ n = 5 } = {}) {
       await need();
       const r = await api(`/api/session/${ctx.getSid()}/cards?n=${Math.min(10, Number(n) || 5)}`);
+      browsing = "new";
       lastFound = new Map(r.cards.map((c, i) => [c.id, { c, i, n: r.cards.length }]));
       spotlight(r.cards[0], 0, r.cards.length); // propozycje pokazujemy obok asystenta, bez przełączania ekranu pod spodem
       return JSON.stringify(r.cards.map((c) => ({ ...short(c), about: clip(c.description, 160) })));
@@ -688,6 +691,20 @@ export function initVoice(ctx) {
       const route = await afterStartChange();
       return JSON.stringify({ ok: true, start: s.name, ...(route ? { route_to_current_event: route } : {}),
         note: "Start zmieniony – mapa, trasa i propozycje (dojazd) są już przeliczone na ekranie." });
+    },
+    // „pokaż, co odrzuciłem / co pominąłem” – wcześniej pominięte wracają po kolei do karty obok asystenta
+    async show_skipped({ n = 10 } = {}) {
+      await need();
+      const r = await api(`/api/session/${ctx.getSid()}/skipped`);
+      const list = r.events.slice(0, Math.min(20, Number(n) || 10));
+      if (!list.length) return JSON.stringify({ count: 0, note: "Rozmówca niczego jeszcze nie pominął (albo pominięte już się odbyły)." });
+      browsing = "skipped";
+      list.forEach((e) => decided.delete(e.id)); // znów do oceny: „Nie” pokaże następne pominięte, „Chcę” doda
+      lastFound = new Map(list.map((c, i) => [c.id, { c, i, n: list.length }]));
+      spotlight(list[0], 0, list.length);
+      return JSON.stringify({ count: list.length, shown_first: list[0].id,
+        events: list.map((c) => ({ ...short(c), about: clip(c.description, 140) })),
+        note: "Pierwsze pominięte jest na ekranie. Opowiadaj po kolei (show_event z ID); „jednak chcę” → like_event, „nie” → like_event liked=false (pokaże się następne pominięte)." });
     },
     async resolve_budget({ option } = {}) {
       await need();

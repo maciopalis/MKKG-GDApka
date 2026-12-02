@@ -1168,3 +1168,7 @@ body[data-view="welcome"] .voice-fab { bottom: 44px; } /* nad podpisem zdjęć *
   width: 58px; height: 58px; animation: none; z-index: 1; }
 .swipe-buttons:has(.voice-fab.inline) { gap: 10px; align-items: center; }
 .swipe-buttons:has(.voice-fab.inline) .btn.big { flex: 1 1 0; min-width: 0; }
+
+/* karta „↩ Pominięte wcześniej” (show_skipped) */
+.vf-tag.skipped { background: rgba(120, 72, 20, .85); }
+.vf-tag.skipped::before { background: #ffd98a; }

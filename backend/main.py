@@ -495,6 +495,24 @@ def liked(sid: str):
     return {"events": items}
 
 
+@app.get("/api/session/{sid}/skipped")
+def skipped(sid: str):
+    """Wydarzenia, przy których użytkownik kliknął „Nie” (tylko te, które jeszcze się nie skończyły) –
+    asystent może je pokazać ponownie, gdy rozmówca o to poprosi. Ostatnio pominięte na początku."""
+    s = _session(sid)
+    now = datetime.now(transit.TZ).isoformat()
+    with _lock:
+        ids = [eid for eid, v in s["swipes"].items() if v is False and eid in EVENTS]
+    items = []
+    for eid in reversed(ids):  # słownik zachowuje kolejność swipe'ów -> najnowsze najpierw
+        e = EVENTS[eid]
+        last = e.get("end") or e.get("start") or e.get("date_to") or e.get("date_from")
+        if last and str(last) < now[: len(str(last))]:
+            continue  # już minęło
+        items.append(scoring.annotate(e, s["profile"]))
+    return {"events": items}
+
+
 # ---------- kalendarz: wybrane wydarzenia jako plik .ics (Google / Apple / Outlook) ----------
 
 def _ics_text(v) -> str:
