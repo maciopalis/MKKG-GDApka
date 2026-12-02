@@ -1172,3 +1172,18 @@ body[data-view="welcome"] .voice-fab { bottom: 44px; } /* nad podpisem zdjęć *
 /* karta „↩ Pominięte wcześniej” (show_skipped) */
 .vf-tag.skipped { background: rgba(120, 72, 20, .85); }
 .vf-tag.skipped::before { background: #ffd98a; }
+
+/* szybka zmiana planu (📅 📍 💰) obok linii kontekstu i w nagłówku planu; błędy kroku ankiety */
+.context-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.context-row .context-line { flex: 1; min-width: 0; margin: 0; }
+.quick-edit { display: flex; gap: 6px; flex: none; }
+.quick-edit .btn.small { min-height: 38px; min-width: 42px; padding: 4px 8px; font-size: 1.05em; }
+.plan-head .quick-edit { margin-top: 8px; }
+.step-err { margin: 8px 0 0; padding: 8px 12px; border-radius: 10px; font-weight: 700; color: #8e1426;
+  background: color-mix(in srgb, var(--no) 10%, var(--card)); border: 1px solid color-mix(in srgb, var(--no) 35%, transparent); }
+
+/* kolizja: tekst na całą szerokość, przycisk pod spodem */
+.toast.stacked { flex-wrap: wrap; }
+.toast.stacked .toast-body { flex: 1 1 0; min-width: 0; }
+.toast.stacked .toast-x { align-self: flex-start; }
+.toast.stacked .toast-act { order: 3; margin-left: 0; flex: 1 1 100%; white-space: normal; }

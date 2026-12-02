@@ -235,6 +235,24 @@ def get_session(sid: str):
     return {"profile": s["profile"], "liked": [k for k, v in s["swipes"].items() if v], "swiped": len(s["swipes"])}
 
 
+_slots_cache: dict = {"src": None, "multi": set()}
+
+
+def _plan_view(e: dict) -> dict:
+    """Wydarzenie do planera; multi_slot=True, gdy źródło podaje je tego dnia w kilku godzinach
+    (seanse / godziny otwarcia) – przy kolizji planer woli wtedy jednorazowy punkt. Danych nie zmieniamy."""
+    if _slots_cache["src"] is not EVENTS:
+        cnt: dict = {}
+        for x in EVENTS.values():
+            if x.get("start"):
+                k = (_series(x), x["start"][:10])
+                cnt[k] = cnt.get(k, 0) + 1
+        _slots_cache.update(src=EVENTS, multi={k for k, v in cnt.items() if v > 1})
+    if e.get("start") and (_series(e), e["start"][:10]) in _slots_cache["multi"]:
+        return {**e, "multi_slot": True}
+    return e
+
+
 def _series(e: dict) -> tuple:
     """Klucz „to samo wydarzenie, inny termin”: tytuł + miejsce."""
     return ((e.get("title") or "").strip().lower(), (e.get("venue_name") or e.get("address") or "").strip().lower())
@@ -659,7 +677,7 @@ def _effective_profile(s: dict) -> dict:
 
 def _build(s: dict) -> dict:
     st = _plan_state(s)
-    liked_events = [EVENTS[eid] for eid, v in s["swipes"].items() if v and eid in EVENTS]
+    liked_events = [_plan_view(EVENTS[eid]) for eid, v in s["swipes"].items() if v and eid in EVENTS]
     unseen = [e for eid, e in EVENTS.items() if eid not in s["swipes"]]
     o = st["overrides"]
     # Budżet z profilu: tylko informujemy (użytkownik decyduje). „Taniej”/„za darmo”/„dopasuj”: planer sam dopasowuje.
@@ -706,7 +724,7 @@ def plan_week(sid: str):
     """plan_week – przegląd horyzontu: dla każdego dnia ile punktów zmieści się w planie i za ile."""
     s = _session(sid)
     st = _plan_state(s)
-    liked_events = [EVENTS[eid] for eid, v in s["swipes"].items() if v and eid in EVENTS]
+    liked_events = [_plan_view(EVENTS[eid]) for eid, v in s["swipes"].items() if v and eid in EVENTS]
     days = []
     saved = st.get("date")
     for d in scoring.horizon_days(s["profile"]):
@@ -924,6 +942,17 @@ def events_on_map(days: int = 1, offset: int = 0, sid: Optional[str] = None):
             a["description"] = a["description"][:400]
         out.append(a)
     out.sort(key=lambda e: (e.get("start") or e.get("date_from") or "9999"))
+    # to samo wydarzenie kilka razy tego samego dnia w tym samym miejscu (seanse / godziny ze źródła)
+    # = jedna pinezka z listą godzin, zamiast kilku pinezek jedna na drugiej
+    grouped, first_of = [], {}
+    for a in out:
+        k = (_series(a), (a.get("start") or "")[:10] or "multi")
+        if a.get("start") and k in first_of:
+            first_of[k].setdefault("other_times", []).append(a["start"][11:16])
+            continue
+        first_of[k] = a
+        grouped.append(a)
+    out = grouped
     return {"from": first.isoformat(), "days": len(span), "count": len(out),
             "with_location": sum(1 for e in out if e.get("lat") is not None), "events": out}
 

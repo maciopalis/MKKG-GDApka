@@ -129,6 +129,8 @@ def build_plan(events: list[dict], profile: dict, prefs: dict, kind: str = "day"
             continue
         sc = scoring.score(e, profile, prefs)
         value = 10.0 + (sc[0] if sc else 0.0)  # polubione = wysoka wartość bazowa
+        if e.get("multi_slot"):
+            value -= 3.0  # to samo miejsce w kilku godzinach tego dnia (np. park 5:00 i 20:00) – łatwiej przyjść kiedy indziej
         if e["id"] in pinned_ids:
             value += 100.0  # wybór użytkownika z „Zamiast tego możesz” wygrywa z automatem
         cands.append({"e": e, "start": st, "end": en, "est": est,

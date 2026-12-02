@@ -106,7 +106,14 @@
 
     <!-- SWIPE -->
     <section id="view-swipe" class="view" hidden>
-      <div class="context-line" id="context-line"></div>
+      <div class="context-row">
+        <div class="context-line" id="context-line"></div>
+        <div class="quick-edit" role="group" data-i18n-label="quickEdit" aria-label="Zmień plan">
+          <button type="button" class="btn ghost small" data-qedit="0" data-i18n-label="qeWhen" aria-label="Zmień kiedy" title="Kiedy">📅</button>
+          <button type="button" class="btn ghost small" data-qedit="1" data-i18n-label="qeStart" aria-label="Zmień skąd ruszasz" title="Skąd">📍</button>
+          <button type="button" class="btn ghost small" data-qedit="3" data-i18n-label="qeBudget" aria-label="Zmień budżet" title="Budżet">💰</button>
+        </div>
+      </div>
       <div class="seg price-seg" id="price-seg" role="group" data-i18n-label="price" aria-label="Cena"></div>
       <div class="deck-wrap">
         <div id="deck" class="deck" aria-live="polite"></div>

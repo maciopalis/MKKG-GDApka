@@ -160,6 +160,29 @@ def price_pref_ok(e: dict, profile: dict) -> bool:
         return e.get("is_free") is False
     return True
 
+REACH_BUFFER_MIN = 5  # chwila na wyjście z domu / znalezienie wejścia
+
+
+def reachable(e: dict, profile: dict, st: datetime, w_start: datetime, now: datetime) -> bool:
+    """Czy da się dojechać na start wydarzenia, wychodząc najwcześniej na początku okna (albo teraz)?
+
+    Czas dojazdu = szacunek z odległości od punktu startu (ten sam co na karcie). Bez punktu startu albo
+    bez współrzędnych wydarzenia nie odrzucamy (brak danych ≠ „nie zdążysz”). Wydarzenia trwające
+    (podany koniec) wystarczy złapać na co najmniej 30 min przed końcem.
+    """
+    start = profile.get("start") or {}
+    if start.get("lat") is None or e.get("lat") is None:
+        return True
+    needs = profile.get("needs") or {}
+    tr = travel_estimate(start["lat"], start["lon"], e["lat"], e["lon"],
+                         slow_walker=needs.get("mobility") in ("cane", "wheelchair"))
+    earliest = max(w_start, now) + timedelta(minutes=tr["minutes"] + REACH_BUFFER_MIN)
+    if st >= earliest:
+        return True
+    end = _parse_dt(e.get("end"))
+    return bool(end and end - timedelta(minutes=30) >= earliest)
+
+
 def score(e: dict, profile: dict, prefs: dict, *, rain_mode: bool = False) -> tuple[float, list[str]] | None:
     """Zwraca (wynik, powody) albo None, jeśli wydarzenie nie spełnia twardych warunków."""
     if not price_pref_ok(e, profile):
@@ -177,6 +200,8 @@ def score(e: dict, profile: dict, prefs: dict, *, rain_mode: bool = False) -> tu
         w_start, w_end = day_window(profile, st_day)
         if st < now - timedelta(minutes=10) or not (w_start <= st <= w_end - timedelta(minutes=30)):
             return None
+        if not reachable(e, profile, st, w_start, now):
+            return None  # nie zdążysz dojechać (np. okno od 22:00, a wydarzenie o 22:00 na drugim końcu miasta)
         s += 1.0
         reasons.append("time_ok")
     else:

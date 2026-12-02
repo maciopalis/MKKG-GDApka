@@ -208,9 +208,33 @@ function renderSurvey() {
   bindStep();
 }
 
+// Walidacja kroku ankiety: godzina „do” po „od” (B), wiek w rozsądnym zakresie (C).
+const AGE_MIN = 5, AGE_MAX = 110;
+function stepError() {
+  const p = state.profile;
+  if ($("#t-from") && p.when.slot === "custom" && p.when.from && p.when.to && p.when.to <= p.when.from) {
+    return { at: "#t-to", msg: t("errTimeOrder") };
+  }
+  const a = $("#age");
+  if (a && a.value !== "") {
+    const v = Number(a.value);
+    if (!Number.isInteger(v) || v < AGE_MIN || v > AGE_MAX) return { at: "#age", msg: t("errAge").replace("{min}", AGE_MIN).replace("{max}", AGE_MAX) };
+  }
+  return null;
+}
+function showStepError(err) {
+  document.querySelectorAll(".step-err").forEach((x) => x.remove());
+  const host = $(err.at)?.closest(".row, .field, label") || $("#survey-step");
+  const p = document.createElement("p");
+  p.className = "step-err"; p.setAttribute("role", "alert"); p.textContent = `⚠️ ${err.msg}`;
+  host.after(p);
+  $(err.at)?.focus?.();
+}
+
 // Edycja jednej sekcji profilu (z zakładki Profil): jeden krok ankiety + „Zapisz”.
-function editProfile(step) {
+function editProfile(step, back = "profile") {
   show("survey");
+  state.editBack = back;
   state.editing = true;
   state.step = step;
   renderSurvey();
@@ -295,6 +319,8 @@ function bindStep() {
     p.when.to = readTime(tt) || "20:00";
     document.querySelectorAll('[data-group="slot"] .chip').forEach((c) => c.setAttribute("aria-pressed", "false"));
     persist();
+    document.querySelectorAll(".step-err").forEach((x) => x.remove());
+    const err = stepError(); if (err) showStepError(err);
   };
   [tf, tt].forEach((box) => {
     if (!box) return;
@@ -381,7 +407,13 @@ function bindStep() {
     $("#addr").addEventListener("keydown", (e) => { if (e.key === "Enter") run(); });
   }
   const age = $("#age"), gender = $("#gender");
-  if (age) age.addEventListener("change", () => { p.age = age.value ? Number(age.value) : null; persist(); });
+  if (age) age.addEventListener("change", () => {
+    const v = age.value === "" ? null : Number(age.value);
+    p.age = v != null && Number.isInteger(v) && v >= AGE_MIN && v <= AGE_MAX ? v : null;
+    persist();
+    document.querySelectorAll(".step-err").forEach((x) => x.remove());
+    const err = stepError(); if (err) showStepError(err);
+  });
   if (gender) gender.addEventListener("change", () => { p.gender = gender.value || null; persist(); });
 }
 
@@ -509,7 +541,7 @@ function facts(e, { showVisit = false, inPlan = false } = {}) {
   const district = e.district ? ` <span class="est">(${esc(e.district)})</span>` : "";
   const also = (e.other_sources || []).length ? ` · ${t("alsoAt")}: ${e.other_sources.map((u) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(new URL(u).hostname)}</a>`).join(", ")}` : "";
   return `<ul class="facts">
-    <li><span class="k" title="${t("when")}">🕒</span><span>${showVisit && flexibleVisit(e) ? esc(visitWhen(e)) : fmtWhen(e)}</span></li>
+    <li><span class="k" title="${t("when")}">🕒</span><span>${showVisit && flexibleVisit(e) ? esc(visitWhen(e)) : fmtWhen(e)}${(e.other_times || []).length ? ` <span class="est">· ${t("alsoTimes")} ${e.other_times.map(esc).join(", ")}</span>` : ""}</span></li>
     <li><span class="k" title="${t("where")}">📍</span><span>${where}${district}</span></li>
     <li><span class="k" title="${t("price")}">🎟</span><span>${fmtPrice(e)}</span></li>
     ${inPlan ? "" : `<li><span class="k" title="${t("distance")}">🚋</span><span>${fmtTravel(e)}</span></li>`}
@@ -679,6 +711,26 @@ function toast(html, kind = "info", ms = 5000, action = null, key = null) {
   setTimeout(close, ms);
 }
 
+// kolizja z już wybranym (ten sam czas albo nie zdążysz dojechać) – od razu, bez blokującego okna
+function showConflictToast(r) {
+  const confl = r.conflicts || [];
+  if (!confl.length) return;
+  const c = confl[0];
+  const more = confl.length > 1 ? ` <span class="est">(+${confl.length - 1})</span>` : "";
+  toast(`⏰ <b>${t("conflictNow")}</b>${more}<br>${conflictReason(c)}<br><small class="est">${t("conflictPlanPicks")}</small>`,
+    "bad stacked", 10000, {
+      label: t("removeOther"),
+      run: async () => {
+        let last;
+        for (const x of confl) last = await api(`/api/session/${state.sid}/unlike`, { method: "POST", body: { event_id: x.id } });
+        if (last) $("#liked-count").textContent = last.liked_count;
+        toast(`✓ ${t("removedPick")}: „${esc(short(c.title))}”`, "ok", 3000, null, "conflict");
+        if (!$("#view-liked").hidden) renderLiked().catch(onError);
+        if (!$("#view-plan").hidden) renderPlan().catch(onError);
+      },
+    }, "conflict");
+}
+
 async function afterLike(e, r) {
   announceVisit(e, r.visit_date);
   const p = r.price || {};
@@ -697,9 +749,10 @@ async function afterLike(e, r) {
   const over = b.budget != null && b.over_by > 0;
   toast(msg, over ? "bad" : "ok", over ? 8000 : p.basis === "free" ? 2500 : 4000, over ? { label: t("whatNow"), run: () => openBudget() } : null, "price");
 
-  // 2) Kolizji NIE pokazujemy w trakcie swipe'owania (#27): przy kilku wydarzeniach z jednego wieczoru
-  //    okno wyskakiwałoby prawie przy każdej karcie. Plan sam wybiera, co się mieści, a przy punkcie
-  //    pokazuje „Zamiast tego możesz…” z wyborem jednym kliknięciem.
+  // 2) Kolizja: od razu krótki komunikat (bez blokującego okna z #27) – z czym koliduje i dlaczego,
+  //    z jednym przyciskiem „Usuń X” (zostaje nowe). Bez kliknięcia zostają oba, a plan wybierze, co się mieści
+  //    („Zamiast tego możesz…” przy punkcie planu).
+  showConflictToast(r);
   // 3) przekroczony budżet -> okno (samo tylko w chwili przekroczenia)
   const nowOver = b.budget != null && b.over_by > 0;
   if (nowOver && !state.wasOver) openBudget(b).catch(onError);
@@ -1412,7 +1465,12 @@ async function renderPlan(given = null, feedback = "") {
   const dayName = new Date(`${p.date}T12:00:00`).toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long" });
   body.innerHTML = `${p.horizon && p.horizon.length > 1 ? `<div class="week-strip" id="week-strip" role="tablist" aria-label="${t("wholeWeek")}"></div>` : ""}<header class="plan-head"><h2>${esc(dayName.charAt(0).toUpperCase() + dayName.slice(1))}</h2>
     <p>${hm(p.window.from)}–${hm(p.window.to)} · ${t("start")}: ${esc(state.profile.start.name || "—")}</p>
-    ${planSummary(p)}</header>
+    ${planSummary(p)}
+    <div class="quick-edit" role="group" aria-label="${t("quickEdit")}">
+      <button type="button" class="btn ghost small" data-qedit="0" aria-label="${t("qeWhen")}" title="${t("qeWhen")}">📅</button>
+      <button type="button" class="btn ghost small" data-qedit="1" aria-label="${t("qeStart")}" title="${t("qeStart")}">📍</button>
+      <button type="button" class="btn ghost small" data-qedit="3" aria-label="${t("qeBudget")}" title="${t("qeBudget")}">💰</button>
+    </div></header>
     ${wBar}
     <form id="cmd-form" class="cmd" autocomplete="off">
       <label for="cmd" class="cmd-label">${t("cmdLabel")}</label>
@@ -1764,6 +1822,7 @@ function openDetail(id) {
       });
       likedChanged(r.liked_count);
       announceVisit(e, r.visit_date);
+      showConflictToast(r);
       explore.liked.add(id);
       b.textContent = "✓ " + t("addedLiked");
       $("#tabbar").hidden = false;
@@ -1928,11 +1987,15 @@ async function init() {
   next.addEventListener("click", async () => {
     if (state.editing) {
       next.disabled = true;
-      try { await saveSession(); state.editing = false; show("profile"); }
+      const err = stepError();
+      if (err) { showStepError(err); next.disabled = false; return; }
+      try { await saveSession(); state.editing = false; show(state.editBack || "profile"); state.editBack = null; }
       catch (error) { onError(error); }
       finally { next.disabled = false; }
       return;
     }
+    const err = stepError();
+    if (err) { showStepError(err); return; }
     if (state.step < STEPS.length - 1) { state.step++; renderSurvey(); }
     else {
       next.disabled = true;
@@ -1964,6 +2027,11 @@ async function init() {
   $("#btn-restart").addEventListener("click", () => restart().catch(onError));
   document.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => show(b.dataset.view)));
   $("#go-home").addEventListener("click", () => show("welcome"));
+  // szybka zmiana planu bez wchodzenia w Profil (📅 kiedy · 📍 skąd · 💰 budżet) – po „Zapisz” wracamy tu
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-qedit]");
+    if (b) editProfile(Number(b.dataset.qedit), document.body.dataset.view || "swipe");
+  });
   const toChoose = () => $("#welcome-choose").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   $("#hero-go").addEventListener("click", toChoose);
   $("#scroll-cue").addEventListener("click", toChoose);

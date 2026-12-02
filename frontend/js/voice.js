@@ -741,12 +741,20 @@ export function initVoice(ctx) {
     },
   };
 
-  // podczas wywołania narzędzia pokaż, co agent robi („Szukam wydarzeń…”, „Układam plan…”)
+  // Narzędzia wykonujemy PO KOLEI: agent potrafi zawołać save_profile i search naraz – wtedy search
+  // szukał jeszcze na stary dzień (audyt rozmów: „jutro” dawało wyniki z dziś). Kolejka = zawsze świeży profil.
+  // W trakcie pokazujemy, co agent robi („Szukam wydarzeń…”, „Układam plan…”).
+  let toolQueue = Promise.resolve();
   for (const [name, fn] of Object.entries(tools)) {
-    tools[name] = async (args) => {
-      setState("thinking", t("vTool_" + name) || t("v_thinking"));
-      try { return await fn(args); }
-      finally { if (conv && glass.dataset.state === "thinking") setState("thinking"); }
+    tools[name] = (args) => {
+      const run = async () => {
+        setState("thinking", t("vTool_" + name) || t("v_thinking"));
+        try { return await fn(args); }
+        finally { if (conv && glass.dataset.state === "thinking") setState("thinking"); }
+      };
+      const p = toolQueue.then(run, run);
+      toolQueue = p.catch(() => {});
+      return p;
     };
   }
 
