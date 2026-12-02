@@ -1694,6 +1694,8 @@ function drawPlanMap(p) {
 const fill = (key, n) => t(key).replace("{n}", n);
 
 async function renderWelcome() {
+  welcomeFx.last = -1; welcomeFx.panChecked = 0;
+  requestAnimationFrame(welcomeFrame); // stan efektów + sprawdzenie, czy ekran 2 mieści się w oknie
   // Tytuł słowo po słowie (animacja w CSS), data dnia i liczba prawdziwych wydarzeń na dziś.
   $("#hero-title").innerHTML = t("heroTitle").split(" ").map((w, i) => `<span style="--i:${i}">${esc(w)}</span>`).join(" ");
   const loc = { pl: "pl-PL", en: "en-GB" }[getLang()];
@@ -1955,8 +1957,43 @@ function show(view, { day = null } = {}) {
 
 function syncWelcomeScroll() {
   document.body.classList.toggle("scrolled", window.scrollY > 40);
-  $("#scroll-cue").hidden = window.scrollY > 0;
+  const cue = $("#scroll-cue"), hideCue = window.scrollY > 0;
+  if (cue.hidden !== hideCue) cue.hidden = hideCue;
+  if (document.body.dataset.view !== "welcome" || welcomeFx.queued) return;
+  welcomeFx.queued = true;
+  requestAnimationFrame(welcomeFrame); // najwyżej raz na klatkę
 }
+
+// Przejście ekran 1 -> ekran 2: tylko transform i opacity (kompozytor GPU, bez przeliczania stylów całej strony).
+const welcomeFx = { queued: false, last: -1, els: null, reduce: matchMedia("(prefers-reduced-motion: reduce)") };
+function welcomeFrame() {
+  welcomeFx.queued = false;
+  const h = welcomeFx.h || (welcomeFx.h = $(".hero")?.offsetHeight || innerHeight);
+  const p = Math.min(1, Math.max(0, window.scrollY / h));
+  // przyciski ekranu 2 wjeżdżają po kolei za każdym razem, gdy na niego wchodzimy
+  $("#welcome-choose").classList.toggle("in", p > 0.55);
+  $("#view-welcome").classList.toggle("on2", p > 0.5); // ekran 1 niewidoczny -> zatrzymaj jego animacje
+  if (welcomeFx.panChecked !== innerHeight) { // ekran 2 wyższy niż okno (np. duży tekst) -> pozwól przewijać palcem
+    welcomeFx.panChecked = innerHeight;
+    const ch = $("#welcome-choose");
+    ch.classList.toggle("can-pan", ch.querySelector(".choose-inner").offsetHeight > innerHeight + 4);
+  }
+  if (welcomeFx.reduce.matches || Math.abs(p - welcomeFx.last) < 0.002) return;
+  welcomeFx.last = p;
+  const e = welcomeFx.els || (welcomeFx.els = {
+    slides: $(".hero .slides"), content: $(".hero-content"), cue: $("#scroll-cue"), credit: $(".hero .credit"),
+    bg: $(".choose-bg"), inner: $(".choose-inner"),
+  });
+  e.slides.style.transform = `translate3d(0, ${(p * 30).toFixed(2)}%, 0) scale(${(1 + p * 0.08).toFixed(4)})`;
+  e.content.style.transform = `translate3d(0, ${(-p * 90).toFixed(1)}px, 0) scale(${(1 - p * 0.06).toFixed(4)})`;
+  e.content.style.opacity = Math.max(0, 1 - p * 1.8).toFixed(3);
+  if (e.cue) e.cue.style.opacity = Math.max(0, 1 - p * 3).toFixed(3);
+  if (e.credit) e.credit.style.opacity = Math.max(0, 1 - p * 3).toFixed(3);
+  e.bg.style.transform = `translate3d(0, ${(-(1 - p) * 14).toFixed(2)}%, 0)`;
+  e.inner.style.transform = `translate3d(0, ${((1 - p) * 70).toFixed(1)}px, 0)`;
+  e.inner.style.opacity = Math.min(1, Math.max(0, p * 1.6 - 0.3)).toFixed(3);
+}
+addEventListener("resize", () => { welcomeFx.h = 0; welcomeFx.last = -1; welcomeFx.panChecked = 0; });
 
 function onError(err) {
   console.error(err);
@@ -2009,6 +2046,7 @@ async function init() {
 
   state.meta = await api("/api/meta");
   $("#foot").innerHTML = `${t("data")}: ${state.meta.sources.map(esc).join(", ")} · ${state.meta.events} · ${esc((state.meta.generated_at || "").slice(0, 16).replace("T", " "))}`;
+  $("#welcome-foot").innerHTML = $("#foot").innerHTML; // na ekranie 2 strony głównej (stopka strony jest tam ukryta)
 
   const next = $("#btn-next");
   next.addEventListener("click", async () => {
@@ -2059,14 +2097,60 @@ async function init() {
     const b = ev.target.closest("[data-qedit]");
     if (b) editProfile(Number(b.dataset.qedit), document.body.dataset.view || "swipe");
   });
-  const toChoose = () => $("#welcome-choose").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  const toChoose = () => pageTo($(".hero").offsetHeight); // pageTo – niżej (wywoływane dopiero po kliknięciu)
   $("#hero-go").addEventListener("click", toChoose);
+  // Dwa ekrany strony głównej: małe przewinięcie / przesunięcie palcem / ↓ przenosi na ekran 2, w górę – na ekran 1.
+  const welcomeOn = () => document.body.dataset.view === "welcome";
+  const heroH = () => $(".hero").offsetHeight;
+  let paging = false;
+  // płynne przewinięcie z łagodnym startem i hamowaniem (zamiast szybkiego „smooth” przeglądarki)
+  const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+  let anim = 0;
+  const pageTo = (top) => {
+    cancelAnimationFrame(anim);
+    const from = window.scrollY, dist = top - from;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || Math.abs(dist) < 2) { window.scrollTo(0, top); return; }
+    paging = true;
+    const dur = Math.min(1100, 650 + Math.abs(dist) * 0.35), t0 = performance.now();
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / dur);
+      window.scrollTo(0, from + dist * ease(k));
+      if (k < 1) anim = requestAnimationFrame(step);
+      else paging = false;
+    };
+    anim = requestAnimationFrame(step);
+  };
+  const flip = (dir, ev) => {
+    if (!welcomeOn() || document.querySelector("dialog[open], .voice-overlay:not([hidden])")) return;
+    const y = window.scrollY, h = heroH();
+    if (dir > 0 && y < h - 4) { ev?.preventDefault(); if (!paging) pageTo(h); }          // ekran 1 -> 2
+    else if (dir < 0 && y > 4 && y <= h + 4) { ev?.preventDefault(); if (!paging) pageTo(0); } // góra ekranu 2 -> 1
+  };
+  addEventListener("wheel", (ev) => { if (Math.abs(ev.deltaY) >= 4 && !ev.ctrlKey) flip(Math.sign(ev.deltaY), ev); }, { passive: false });
+  // Dotyk: na ekranach startowych palec NIE przewija strony natywnie (CSS touch-action: pinch-zoom) – natywne
+  // przewijanie idzie innym wątkiem niż efekty i rozjeżdżało się z nimi. Krótkie przesunięcie (~30 px) od razu
+  // uruchamia to samo płynne przejście co przycisk. Nasłuchiwanie pasywne – nie spowalnia przewijania gdzie indziej.
+  let touchY = null;
+  addEventListener("touchstart", (ev) => { touchY = welcomeOn() && ev.touches.length === 1 ? ev.touches[0].clientY : null; }, { passive: true });
+  addEventListener("touchmove", (ev) => {
+    if (touchY == null || paging || !welcomeOn() || ev.touches.length !== 1) return;
+    if (ev.target.closest?.(".welcome-choose.can-pan")) return; // ekran 2 wyższy niż telefon – zwykłe przewijanie
+    const dy = touchY - ev.touches[0].clientY;
+    if (Math.abs(dy) > 30) { touchY = null; flip(Math.sign(dy)); }
+  }, { passive: true });
+  addEventListener("touchend", () => { touchY = null; }, { passive: true });
+  addEventListener("keydown", (ev) => {
+    if (!welcomeOn() || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) return;
+    if (["ArrowDown", "PageDown"].includes(ev.key)) flip(1, ev);
+    if (["ArrowUp", "PageUp"].includes(ev.key)) flip(-1, ev);
+  });
+  $("#scroll-up").addEventListener("click", () => pageTo(0));
   $("#scroll-cue").addEventListener("click", toChoose);
   addEventListener("scroll", syncWelcomeScroll, { passive: true });
   // Opcje wjeżdżają, gdy użytkownik przewinie do nich.
   const choose = $("#welcome-choose");
   if ("IntersectionObserver" in window) {
-    new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) choose.classList.add("in"); }), { threshold: 0.25 }).observe(choose);
+    new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && document.body.dataset.view !== "welcome") choose.classList.add("in"); }), { threshold: 0.25 }).observe(choose);
   } else choose.classList.add("in");
   $("#w-swipe").addEventListener("click", () => show(state.sid ? "swipe" : "survey"));
   $("#w-map").addEventListener("click", () => show("explore"));
